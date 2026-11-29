@@ -114,7 +114,7 @@ function CartaoSugestao({
   controle,
 }: {
   sugestao: SugestaoAcolhimento;
-  hoje: string;
+  hoje?: string;
   atividadesHoje: AtividadeAcolhimento[];
   controle?: ControleFavoritas;
 }) {
@@ -128,6 +128,7 @@ function CartaoSugestao({
   const ocupada = registrar.isPending || remover.isPending;
 
   function aoRegistrar() {
+    if (!hoje) return;
     registrar.mutate(
       { pratica: sugestao.id, dataLocal: hoje },
       { onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.registrada(nome)) },
@@ -150,28 +151,32 @@ function CartaoSugestao({
           <Texto suave>{t.duracao(sugestao.duracaoMinutos)}</Texto>
         </View>
         <Texto suave>{t.comoFazer[sugestao.id]}</Texto>
-        <View style={styles.acoes}>
-          <Botao
-            titulo={ta.registrar}
-            rotuloAcessivel={ta.rotuloRegistrar(nome)}
-            variante="secundario"
-            carregando={registrar.isPending}
-            desabilitado={ocupada}
-            onPress={aoRegistrar}
-          />
-          {contagem > 0 && (
-            <Botao
-              titulo={ta.desfazer(contagem)}
-              rotuloAcessivel={ta.rotuloDesfazer(nome)}
-              variante="link"
-              carregando={remover.isPending}
-              desabilitado={ocupada}
-              onPress={aoDesfazer}
-            />
-          )}
-        </View>
-        {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
-        {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
+        {hoje && (
+          <>
+            <View style={styles.acoes}>
+              <Botao
+                titulo={ta.registrar}
+                rotuloAcessivel={ta.rotuloRegistrar(nome)}
+                variante="secundario"
+                carregando={registrar.isPending}
+                desabilitado={ocupada}
+                onPress={aoRegistrar}
+              />
+              {contagem > 0 && (
+                <Botao
+                  titulo={ta.desfazer(contagem)}
+                  rotuloAcessivel={ta.rotuloDesfazer(nome)}
+                  variante="link"
+                  carregando={remover.isPending}
+                  desabilitado={ocupada}
+                  onPress={aoDesfazer}
+                />
+              )}
+            </View>
+            {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
+            {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
+          </>
+        )}
       </View>
       {controle && (
         <BotaoFavorita
@@ -237,7 +242,7 @@ export function ListaSugestoes({
 }: {
   sugestoes: SugestaoAcolhimento[];
   controle?: ControleFavoritas;
-  hoje: string;
+  hoje?: string;
 }) {
   const [abrindoOutra, setAbrindoOutra] = useState(false);
   const atividadesHoje = useAtividadesDoDia();
@@ -258,10 +263,12 @@ export function ListaSugestoes({
         />
       ))}
 
-      {abrindoOutra ? (
-        <FormularioOutraAtividade hoje={hoje} aoFechar={() => setAbrindoOutra(false)} />
-      ) : (
-        <Botao titulo={ta.outraAtividade} variante="link" onPress={() => setAbrindoOutra(true)} />
+      {hoje && (
+        abrindoOutra ? (
+          <FormularioOutraAtividade hoje={hoje} aoFechar={() => setAbrindoOutra(false)} />
+        ) : (
+          <Botao titulo={ta.outraAtividade} variante="link" onPress={() => setAbrindoOutra(true)} />
+        )
       )}
     </View>
   );
