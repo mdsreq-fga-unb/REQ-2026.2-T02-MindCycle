@@ -88,6 +88,32 @@ export const textos = {
     botao: 'Criar conta',
     irParaEntrar: 'Já tem conta? Entrar',
   },
+  // HU27: o objetivo do sistema, do "Sobre o projeto" do README.
+  proposta: {
+    titulo: 'Boas-vindas ao MindCycle',
+    introducao:
+      'Um jeito de organizar suas tarefas que acompanha o seu ritmo, em vez de tratar todos os dias como iguais.',
+    itens: [
+      {
+        titulo: 'Um dia do tamanho da sua energia',
+        texto:
+          'O plano de hoje leva em conta como você está e a fase do seu ciclo, e pode ficar mais leve quando o dia pesa.',
+      },
+      {
+        titulo: 'Descanso também faz parte',
+        texto:
+          'Oscilar ao longo do ciclo é normal. Aqui não tem pontuação nem contagem do que ficou para depois.',
+      },
+      {
+        titulo: 'Seus dados ficam com você',
+        texto:
+          'O que você registra sobre o ciclo e os sintomas é só seu, longe de gestores ou de qualquer outra pessoa.',
+      },
+    ],
+    comecar: 'Começar',
+    consultar: 'Sobre o MindCycle',
+    voltar: 'Voltar à conta',
+  },
   termos: {
     titulo: 'Antes de começar',
     consultar: 'Termos de uso',

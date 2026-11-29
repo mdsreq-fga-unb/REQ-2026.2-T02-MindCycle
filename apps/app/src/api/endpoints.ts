@@ -47,6 +47,7 @@ export const api = {
   conta: () => pedir<Usuaria>('/conta'),
   atualizarConta: (dados: AtualizacaoContaDto) =>
     pedir<Usuaria>('/conta', { metodo: 'PATCH', corpo: dados }),
+  marcarPropostaVista: () => pedir<void>('/conta/proposta-vista', { metodo: 'POST' }),
   excluirConta: (dados: ExclusaoContaDto) =>
     pedir<void>('/conta/exclusao', { metodo: 'POST', corpo: dados }),
   definirPin: (dados: DefinicaoPinDto) =>
