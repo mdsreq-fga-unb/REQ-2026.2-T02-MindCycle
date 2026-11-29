@@ -85,6 +85,12 @@ const tabelasDaUsuaria: {
       prisma.atividadeFavorita.count({ where: { usuariaId } }),
   },
   {
+    // HU24: a cascata apaga as atividades de acolhimento junto com a conta.
+    tabela: 'atividades_acolhimento',
+    contar: (prisma, usuariaId) =>
+      prisma.atividadeAcolhimento.count({ where: { usuariaId } }),
+  },
+  {
     // Sem FK: a cascata não alcança, a exclusão apaga explicitamente.
     tabela: 'refresh_tokens',
     contar: (prisma, userId) =>
@@ -197,6 +203,12 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .post('/auth/recuperacao')
       .send({ email: tokens.email })
       .expect(202);
+    // HU24: registra uma atividade para garantir que a cascata a apaga (HU36/CA8).
+    await request(servidor())
+      .post('/acolhimento/atividades')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ pratica: 'beber_agua', dataLocal: '2026-01-10' })
+      .expect(201);
     const { body } = await request(servidor())
       .get('/conta')
       .auth(tokens.accessToken, { type: 'bearer' })

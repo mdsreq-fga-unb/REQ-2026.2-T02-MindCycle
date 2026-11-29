@@ -7,6 +7,7 @@ import {
   MENSAGENS_ACOLHIMENTO,
   PRATICAS_ACOLHIMENTO,
   SUGESTOES_POR_DIA,
+  type AtividadeAcolhimento,
   type AtividadesFavoritas,
   type SugestaoAcolhimento,
 } from '@mindcycle/shared';
@@ -360,5 +361,232 @@ describe('Acolhimento: atividades favoritas (HU33, RNF02, RNF03)', () => {
         .delete('/acolhimento/favoritas/beber_agua')
         .expect(401);
     });
+  });
+});
+
+describe('Acolhimento: registrar atividades (HU24)', () => {
+  let app: INestApplication<App>;
+  // 02:30 UTC de 15/11: ainda 14/11 em São Paulo (UTC-3), já 15/11 em Tóquio.
+  const INSTANTE = new Date('2026-11-15T02:30:00Z');
+  const relogio = new RelogioFixo(INSTANTE);
+  const HOJE_SP = '2026-11-14';
+
+  beforeAll(async () => {
+    app = await criarApp({ relogio });
+  });
+
+  afterEach(() => {
+    relogio.ajustar(INSTANTE);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const servidor = () => app.getHttpServer();
+
+  async function novaConta(fuso = 'America/Sao_Paulo') {
+    const tokens = await cadastrar(app);
+    const auth = (req: request.Test) => req.auth(tokens.accessToken, { type: 'bearer' });
+
+    if (fuso !== 'America/Sao_Paulo') {
+      await auth(request(servidor()).patch('/conta')).send({ fuso }).expect(200);
+    }
+
+    await auth(request(servidor()).post('/termos/aceite'))
+      .send({ versao: TERMOS.versao })
+      .expect(204);
+
+    return {
+      registrar: (corpo: object) =>
+        auth(request(servidor()).post('/acolhimento/atividades')).send(corpo),
+      listar: (dataLocal?: string) => {
+        const url = dataLocal
+          ? `/acolhimento/atividades?dataLocal=${dataLocal}`
+          : '/acolhimento/atividades';
+        return auth(request(servidor()).get(url));
+      },
+      remover: (id: string) =>
+        auth(request(servidor()).delete(`/acolhimento/atividades/${id}`)),
+    };
+  }
+
+  // ── POST /acolhimento/atividades ─────────────────────────────────────────
+
+  it('registra uma prática e devolve os dados com 201', async () => {
+    const conta = await novaConta();
+
+    const { body } = await conta
+      .registrar({ pratica: 'respiracao_lenta', dataLocal: HOJE_SP })
+      .expect(201);
+
+    expect(body.id).toBeTruthy();
+    expect(body.pratica).toBe('respiracao_lenta');
+    expect(body.dataLocal).toBe(HOJE_SP);
+    expect(body.registradoEm).toBeTruthy();
+  });
+
+  // CA2: pode registrar a mesma prática mais de uma vez no mesmo dia.
+  it('aceita registrar a mesma prática várias vezes no mesmo dia', async () => {
+    const conta = await novaConta();
+
+    await conta.registrar({ pratica: 'beber_agua', dataLocal: HOJE_SP }).expect(201);
+    await conta.registrar({ pratica: 'beber_agua', dataLocal: HOJE_SP }).expect(201);
+
+    const { body } = await conta.listar(HOJE_SP).expect(200);
+    expect((body as AtividadeAcolhimento[]).filter((a) => a.pratica === 'beber_agua')).toHaveLength(2);
+  });
+
+  // CA4: data futura é rejeitada (o "hoje" é calculado no fuso da usuária).
+  it('rejeita data futura com 400', async () => {
+    const conta = await novaConta();
+
+    const { body } = await conta
+      .registrar({ pratica: 'pausa_sem_tela', dataLocal: '2026-11-15' })
+      .expect(400);
+
+    expect(body.codigo).toBe(CodigoErro.DataNoFuturo);
+  });
+
+  // T2: "hoje" respeita o fuso da usuária. 2026-11-15 é passado para Tóquio mas
+  // futuro para São Paulo — a rejeição depende de quem pergunta.
+  it('usa o fuso da usuária para decidir se a data é futura', async () => {
+    const saoPaulo = await novaConta('America/Sao_Paulo');
+    const tokyo = await novaConta('Asia/Tokyo');
+
+    await saoPaulo
+      .registrar({ pratica: 'alongamento_curto', dataLocal: '2026-11-15' })
+      .expect(400);
+
+    await tokyo
+      .registrar({ pratica: 'alongamento_curto', dataLocal: '2026-11-15' })
+      .expect(201);
+  });
+
+  it('rejeita prática inválida com 400', async () => {
+    const conta = await novaConta();
+
+    await conta
+      .registrar({ pratica: 'nao_existe', dataLocal: HOJE_SP })
+      .expect(400);
+  });
+
+  it('exige autenticação para registrar', async () => {
+    await request(servidor())
+      .post('/acolhimento/atividades')
+      .send({ pratica: 'beber_agua', dataLocal: HOJE_SP })
+      .expect(401);
+  });
+
+  it('exige aceite dos termos para registrar (ConsentGuard)', async () => {
+    const { accessToken } = await cadastrar(app);
+
+    await request(servidor())
+      .post('/acolhimento/atividades')
+      .auth(accessToken, { type: 'bearer' })
+      .send({ pratica: 'beber_agua', dataLocal: HOJE_SP })
+      .expect(403);
+  });
+
+  // ── GET /acolhimento/atividades ──────────────────────────────────────────
+
+  it('lista as atividades do dia atual da usuária por padrão', async () => {
+    const conta = await novaConta();
+    await conta.registrar({ pratica: 'musica_calma', dataLocal: HOJE_SP }).expect(201);
+
+    const { body } = await conta.listar().expect(200);
+
+    expect(Array.isArray(body)).toBe(true);
+    expect((body as AtividadeAcolhimento[]).some((a) => a.pratica === 'musica_calma')).toBe(true);
+  });
+
+  it('devolve lista vazia quando não há atividades no dia', async () => {
+    const conta = await novaConta();
+
+    const { body } = await conta.listar(HOJE_SP).expect(200);
+
+    expect(body).toEqual([]);
+  });
+
+  it('aceita dataLocal como parâmetro e lista só as atividades desse dia', async () => {
+    const conta = await novaConta();
+    await conta.registrar({ pratica: 'caminhada_curta', dataLocal: '2026-11-01' }).expect(201);
+    await conta.registrar({ pratica: 'beber_agua', dataLocal: HOJE_SP }).expect(201);
+
+    const { body } = await conta.listar('2026-11-01').expect(200);
+
+    expect(body as AtividadeAcolhimento[]).toHaveLength(1);
+    expect((body as AtividadeAcolhimento[])[0].pratica).toBe('caminhada_curta');
+  });
+
+  // RNF03: cada conta só enxerga suas próprias atividades.
+  it('uma conta não vê as atividades da outra (RNF03)', async () => {
+    const a = await novaConta();
+    const b = await novaConta();
+
+    await a.registrar({ pratica: 'anotar_tres_coisas', dataLocal: HOJE_SP }).expect(201);
+
+    const { body } = await b.listar(HOJE_SP).expect(200);
+
+    expect(body).toEqual([]);
+  });
+
+  it('exige autenticação para listar', async () => {
+    await request(servidor()).get('/acolhimento/atividades').expect(401);
+  });
+
+  // ── DELETE /acolhimento/atividades/:id (CA3) ─────────────────────────────
+
+  it('remove a atividade e responde 204', async () => {
+    const conta = await novaConta();
+    const { body: criada } = await conta
+      .registrar({ pratica: 'compressa_morna', dataLocal: HOJE_SP })
+      .expect(201);
+
+    await conta.remover(criada.id).expect(204);
+
+    const { body } = await conta.listar(HOJE_SP).expect(200);
+    expect((body as AtividadeAcolhimento[]).find((a) => a.id === criada.id)).toBeUndefined();
+  });
+
+  it('responde 404 para id inexistente', async () => {
+    const conta = await novaConta();
+    const idFalso = '00000000-0000-0000-0000-000000000000';
+
+    const { body } = await conta.remover(idFalso).expect(404);
+    expect(body.codigo).toBe(CodigoErro.NaoEncontrado);
+  });
+
+  // RNF03/CA7: uma conta não pode remover a atividade de outra.
+  it('responde 404 ao tentar remover atividade de outra conta (RNF03)', async () => {
+    const a = await novaConta();
+    const b = await novaConta();
+
+    const { body: atividade } = await a
+      .registrar({ pratica: 'pausa_sem_tela', dataLocal: HOJE_SP })
+      .expect(201);
+
+    const { body } = await b.remover(atividade.id).expect(404);
+    expect(body.codigo).toBe(CodigoErro.NaoEncontrado);
+
+    const { body: listaA } = await a.listar(HOJE_SP).expect(200);
+    expect((listaA as AtividadeAcolhimento[]).find((x) => x.id === atividade.id)).toBeTruthy();
+  });
+
+  it('exige autenticação para remover', async () => {
+    const idQualquer = '00000000-0000-0000-0000-000000000000';
+    await request(servidor())
+      .delete(`/acolhimento/atividades/${idQualquer}`)
+      .expect(401);
+  });
+
+  it('exige aceite dos termos para remover (ConsentGuard)', async () => {
+    const { accessToken } = await cadastrar(app);
+    const idQualquer = '00000000-0000-0000-0000-000000000000';
+
+    await request(servidor())
+      .delete(`/acolhimento/atividades/${idQualquer}`)
+      .auth(accessToken, { type: 'bearer' })
+      .expect(403);
   });
 });
