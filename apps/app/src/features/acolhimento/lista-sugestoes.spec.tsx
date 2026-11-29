@@ -1,5 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import {
   DURACAO_MAXIMA_PRATICA_MINUTOS,
   PRATICAS_ACOLHIMENTO,
@@ -48,6 +49,68 @@ describe('ListaSugestoes (HU21)', () => {
     );
 
     expect(screen.getByLabelText('Caminhada curta, 10 min')).toBeTruthy();
+  });
+
+  // HU33: enquanto as favoritas não chegam, a opção some em vez de aparecer
+  // desmarcada para uma prática que talvez já seja favorita.
+  it('só oferece guardar como favorita quando sabe quais já são', async () => {
+    const sugestoes: SugestaoAcolhimento[] = [{ id: 'beber_agua', duracaoMinutos: 1 }];
+    await render(<ListaSugestoes sugestoes={sugestoes} />);
+    expect(screen.queryByRole('button')).toBeNull();
+
+    await render(
+      <ListaSugestoes
+        sugestoes={sugestoes}
+        controle={{ favoritas: new Set(['beber_agua']), aoAlternar: () => {} }}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Tirar Um copo de água das favoritas' }).props
+        .accessibilityState,
+    ).toMatchObject({ selected: true });
+  });
+
+  // O controle é só um coração, sem texto ao lado: o desenho muda (vazado ou
+  // cheio) e o leitor de tela recebe o nome da prática e o que o toque faz.
+  it('mostra um coração vazado para guardar e cheio para a favorita', async () => {
+    const aoAlternar = jest.fn();
+    await render(
+      <ListaSugestoes
+        sugestoes={[
+          { id: 'beber_agua', duracaoMinutos: 1 },
+          { id: 'respiracao_lenta', duracaoMinutos: 3 },
+        ]}
+        controle={{ favoritas: new Set(['beber_agua']), aoAlternar }}
+      />,
+    );
+
+    const vazado = screen.getByRole('button', { name: 'Guardar Respiração lenta como favorita' });
+    const cheio = screen.getByRole('button', { name: 'Tirar Um copo de água das favoritas' });
+    expect(vazado.props.accessibilityState).toMatchObject({ selected: false });
+    expect(within(vazado).getByTestId('coracao-vazado')).toBeTruthy();
+    expect(within(cheio).getByTestId('coracao-cheio')).toBeTruthy();
+    expect(screen.queryByText('Favorita')).toBeNull();
+
+    await fireEvent.press(vazado);
+    expect(aoAlternar).toHaveBeenCalledWith('respiracao_lenta', true);
+    await fireEvent.press(cheio);
+    expect(aoAlternar).toHaveBeenCalledWith('beber_agua', false);
+  });
+
+  // RNF10: a área de toque do coração tem pelo menos 48 x 48.
+  it('dá ao coração uma área de toque de pelo menos 48 x 48', async () => {
+    await render(
+      <ListaSugestoes
+        sugestoes={[{ id: 'beber_agua', duracaoMinutos: 1 }]}
+        controle={{ favoritas: new Set(), aoAlternar: () => {} }}
+      />,
+    );
+
+    const estilo = StyleSheet.flatten(
+      screen.getByRole('button', { name: 'Guardar Um copo de água como favorita' }).props.style,
+    );
+    expect(estilo.minWidth).toBeGreaterThanOrEqual(48);
+    expect(estilo.minHeight).toBeGreaterThanOrEqual(48);
   });
 
   it('avisa quando o dia não tem sugestão', async () => {

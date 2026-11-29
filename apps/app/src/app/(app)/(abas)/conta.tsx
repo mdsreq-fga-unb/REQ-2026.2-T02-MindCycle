@@ -31,6 +31,11 @@ export default function Conta() {
           onPress={() => router.push('/diagnosticos')}
         />
       </View>
+      <Botao
+        titulo={textos.proposta.consultar}
+        variante="link"
+        onPress={() => router.push('/proposta-consultar')}
+      />
       <Botao titulo={textos.termos.consultar} variante="link" onPress={() => router.push('/termos-consultar')} />
       <Botao titulo={textos.conta.sair} variante="link" onPress={sair} />
       <Botao

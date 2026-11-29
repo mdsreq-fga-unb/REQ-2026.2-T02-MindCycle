@@ -12,6 +12,7 @@ export * from './fases.js';
 export * from './medicacoes.js';
 export * from './pin.js';
 export * from './planejamento.js';
+export * from './relatorio-sintomas.js';
 export * from './sintomas-da-fase.js';
 export * from './sobrecarga.js';
 export * from './tarefas.js';
