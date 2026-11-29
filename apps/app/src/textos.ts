@@ -590,10 +590,10 @@ export const textos = {
       titulo: 'Suas favoritas',
       vazio: 'Quando uma prática fizer bem, você pode guardá-la aqui para encontrar depois.',
       carregando: 'Carregando as suas favoritas...',
-      guardar: 'Guardar como favorita',
-      guardada: 'Favorita',
-      // Lido pelo leitor de tela junto do estado marcado ou não.
-      rotuloAcessivel: (nome: string) => `Favorita: ${nome}`,
+      // O controle é só um coração: estes rótulos são o que o leitor de tela lê,
+      // junto do estado "selecionado", e dizem o que o toque vai fazer.
+      guardar: (nome: string) => `Guardar ${nome} como favorita`,
+      tirar: (nome: string) => `Tirar ${nome} das favoritas`,
     },
   },
   conta: {

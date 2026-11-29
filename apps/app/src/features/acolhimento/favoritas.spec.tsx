@@ -95,21 +95,21 @@ describe('Atividades de acolhimento favoritas (HU33)', () => {
     mocks.marcarFavorita.mockResolvedValue(lista('beber_agua'));
     await render(naAba());
 
-    const opcao = await screen.findByRole('checkbox', { name: t.rotuloAcessivel(nomes.beber_agua) });
-    expect(opcao.props.accessibilityState).toMatchObject({ checked: false });
-    await fireEvent.press(opcao);
+    const coracao = await screen.findByRole('button', { name: t.guardar(nomes.beber_agua) });
+    expect(coracao.props.accessibilityState).toMatchObject({ selected: false });
+    await fireEvent.press(coracao);
 
     expect(mocks.marcarFavorita).toHaveBeenCalledWith('beber_agua');
     const secao = await secaoFavoritas();
     expect(await secao.findByText(nomes.beber_agua)).toBeTruthy();
-    const marcadas = screen.getAllByRole('checkbox', {
-      name: t.rotuloAcessivel(nomes.beber_agua),
-    });
-    for (const marcada of marcadas) {
-      expect(marcada.props.accessibilityState).toMatchObject({ checked: true });
+    // O coração da sugestão e o da seção passam a dizer que ela já é favorita:
+    // o estado chega ao leitor de tela pelo rótulo e pelo "selecionado".
+    const marcados = screen.getAllByRole('button', { name: t.tirar(nomes.beber_agua) });
+    expect(marcados).toHaveLength(2);
+    for (const marcado of marcados) {
+      expect(marcado.props.accessibilityState).toMatchObject({ selected: true });
     }
-    // O estado não fica só na cor: o texto da opção muda.
-    expect(screen.getAllByText(t.guardada).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: t.guardar(nomes.beber_agua) })).toBeNull();
   });
 
   it('desmarcar tira a prática das favoritas', async () => {
@@ -120,7 +120,7 @@ describe('Atividades de acolhimento favoritas (HU33)', () => {
     await secao.findByText(nomes.beber_agua);
 
     await fireEvent.press(
-      secao.getByRole('checkbox', { name: t.rotuloAcessivel(nomes.beber_agua) }),
+      secao.getByRole('button', { name: t.tirar(nomes.beber_agua) }),
     );
 
     expect(mocks.desmarcarFavorita).toHaveBeenCalledWith('beber_agua');
@@ -134,16 +134,16 @@ describe('Atividades de acolhimento favoritas (HU33)', () => {
     await render(naAba());
 
     await fireEvent.press(
-      await screen.findByRole('checkbox', { name: t.rotuloAcessivel(nomes.beber_agua) }),
+      await screen.findByRole('button', { name: t.guardar(nomes.beber_agua) }),
     );
 
     expect(
       await screen.findByText(textos.erros[CodigoErro.ConsentimentoPendente]),
     ).toBeTruthy();
     expect(
-      screen.getByRole('checkbox', { name: t.rotuloAcessivel(nomes.beber_agua) }).props
+      screen.getByRole('button', { name: t.guardar(nomes.beber_agua) }).props
         .accessibilityState,
-    ).toMatchObject({ checked: false });
+    ).toMatchObject({ selected: false });
     expect(screen.getByText(t.vazio)).toBeTruthy();
   });
 
@@ -151,10 +151,9 @@ describe('Atividades de acolhimento favoritas (HU33)', () => {
     const exibidos = [
       t.titulo,
       t.vazio,
-      t.guardar,
-      t.guardada,
       t.carregando,
-      t.rotuloAcessivel('Respiração lenta'),
+      t.guardar('Respiração lenta'),
+      t.tirar('Respiração lenta'),
       textos.acolhimento.sugestoes.rodape,
     ];
     for (const texto of exibidos) {
