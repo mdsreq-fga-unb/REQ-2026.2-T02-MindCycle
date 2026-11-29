@@ -43,29 +43,45 @@ describe('GerenciarDiagnosticos (HU34)', () => {
     jest.clearAllMocks();
   });
 
-  it('sem diagnósticos, diz que a lista está vazia e já oferece o registro', async () => {
+  it('sem diagnósticos, diz que a lista está vazia e oferece o registro', async () => {
     await abrir([]);
     expect(await screen.findByText(t.vazio.titulo)).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.adicionar })).toBeTruthy();
+  });
+
+  it('o formulário só aparece depois de tocar em adicionar, e cancelar o fecha', async () => {
+    await abrir([]);
+    await screen.findByRole('button', { name: t.adicionar });
+    expect(screen.queryByLabelText(t.campoNome)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: t.adicionar }));
     expect(screen.getByLabelText(t.campoNome)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t.cancelar }));
+
+    expect(screen.queryByLabelText(t.campoNome)).toBeNull();
+    expect(mock.registrarDiagnostico).not.toHaveBeenCalled();
   });
 
   it('registra o nome digitado', async () => {
     await abrir([]);
 
-    await fireEvent.changeText(await screen.findByLabelText(t.campoNome), '  Hipotireoidismo ');
+    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
+    await fireEvent.changeText(screen.getByLabelText(t.campoNome), '  Hipotireoidismo ');
     await fireEvent.press(screen.getByRole('button', { name: t.salvar }));
 
     await waitFor(() =>
       expect(mock.registrarDiagnostico).toHaveBeenCalledWith({ nome: 'Hipotireoidismo' }),
     );
     expect(await screen.findByText(t.registrado)).toBeTruthy();
-    expect(screen.getByLabelText(t.campoNome).props.value).toBe('');
+    // Como nas medicações: salvar fecha o formulário.
+    expect(screen.queryByLabelText(t.campoNome)).toBeNull();
   });
 
   it('tocar num exemplo preenche o nome, e salvar registra esse nome', async () => {
     await abrir([]);
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Hipertensão' }));
+    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Hipertensão' }));
     expect(screen.getByLabelText(t.campoNome).props.value).toBe('Hipertensão');
     await fireEvent.press(screen.getByRole('button', { name: t.salvar }));
 
@@ -76,7 +92,8 @@ describe('GerenciarDiagnosticos (HU34)', () => {
 
   it('não oferece como exemplo um diagnóstico já registrado', async () => {
     await abrir([enxaqueca]);
-    expect(await screen.findByText('Enxaqueca')).toBeTruthy();
+    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
+    expect(screen.getByText('Enxaqueca')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Enxaqueca' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Diabetes' })).toBeTruthy();
   });
@@ -84,7 +101,8 @@ describe('GerenciarDiagnosticos (HU34)', () => {
   it('sem nome, avisa o que falta e não chama a API', async () => {
     await abrir([]);
 
-    await fireEvent.press(await screen.findByRole('button', { name: t.salvar }));
+    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
+    await fireEvent.press(screen.getByRole('button', { name: t.salvar }));
 
     expect(await screen.findByText(t.nomeVazio)).toBeTruthy();
     expect(mock.registrarDiagnostico).not.toHaveBeenCalled();

@@ -24,12 +24,14 @@ export function GerenciarDiagnosticos() {
   const [erroLocal, setErroLocal] = useState<string>();
   const [confirmacao, setConfirmacao] = useState<string>();
   const [removendoId, setRemovendoId] = useState<string>();
+  // Como nas medicações (HU30): o formulário só abre pelo botão "Adicionar".
+  const [adicionando, setAdicionando] = useState(false);
   const atualizarLista = () => queryClient.invalidateQueries({ queryKey: chaveDiagnosticos });
   const registro = useMutation({
     mutationFn: (nomeDigitado: string) => api.registrarDiagnostico({ nome: nomeDigitado }),
     onSuccess: async () => {
       await atualizarLista();
-      setNome('');
+      fecharFormulario();
       setConfirmacao(t.registrado);
     },
   });
@@ -52,13 +54,27 @@ export function GerenciarDiagnosticos() {
     registro.reset();
   }
 
+  function abrirFormulario() {
+    if (ocupado) return;
+    remocao.reset();
+    setRemovendoId(undefined);
+    setConfirmacao(undefined);
+    setAdicionando(true);
+  }
+
+  function fecharFormulario() {
+    setAdicionando(false);
+    setNome('');
+    setErroLocal(undefined);
+    registro.reset();
+  }
+
   function salvar() {
     if (ocupado) return;
     if (nome.trim() === '') {
       setErroLocal(t.nomeVazio);
       return;
     }
-    setRemovendoId(undefined);
     registro.mutate(nome.trim());
   }
 
@@ -66,6 +82,7 @@ export function GerenciarDiagnosticos() {
     if (ocupado) return;
     remocao.reset();
     setConfirmacao(undefined);
+    fecharFormulario();
     setRemovendoId(id);
   }
 
@@ -87,7 +104,7 @@ export function GerenciarDiagnosticos() {
           />
         </>
       )}
-      {diagnosticos?.length === 0 && (
+      {diagnosticos?.length === 0 && !adicionando && (
         <View style={styles.vazio}>
           <Texto style={styles.nome}>{t.vazio.titulo}</Texto>
           <Texto suave>{t.vazio.texto}</Texto>
@@ -107,10 +124,13 @@ export function GerenciarDiagnosticos() {
         />
       ))}
       <Aviso>{remocao.isError && mensagemDeErro(remocao.error)}</Aviso>
-      {diagnosticos && (
+      {diagnosticos && !adicionando && (
+        <Botao titulo={t.adicionar} onPress={abrirFormulario} />
+      )}
+      {diagnosticos && adicionando && (
         <View style={styles.cartao}>
           <Texto accessibilityRole="header" style={styles.nome}>
-            {t.registrarTitulo}
+            {t.novoTitulo}
           </Texto>
           <Campo
             rotulo={t.campoNome}
@@ -145,6 +165,12 @@ export function GerenciarDiagnosticos() {
           )}
           <Aviso>{erroLocal ?? (registro.isError ? mensagemDeErro(registro.error) : undefined)}</Aviso>
           <Botao titulo={t.salvar} carregando={registro.isPending} onPress={salvar} />
+          <Botao
+            titulo={t.cancelar}
+            variante="link"
+            desabilitado={registro.isPending}
+            onPress={fecharFormulario}
+          />
         </View>
       )}
     </>
