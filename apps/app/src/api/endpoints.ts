@@ -1,5 +1,6 @@
 import type {
   AdiamentoTarefaDto,
+  AtividadesFavoritas,
   AtualizacaoContaDto,
   AtualizacaoTarefaDto,
   CadastroDto,
@@ -17,6 +18,7 @@ import type {
   PerfilCiclo,
   PerfilCicloDto,
   Pin,
+  PraticaAcolhimento,
   RecomendacaoReajustada,
   RegistroCheckinDto,
   SinalizacaoSobrecarga,
@@ -82,6 +84,11 @@ export const api = {
     pedir<Checkin>('/checkins', { metodo: 'POST', corpo: dados }),
   sugestoesAcolhimento: () => pedir<SugestoesDoDia>('/acolhimento/sugestoes'),
   mensagemAcolhimento: () => pedir<MensagemAcolhimentoDoDia>('/acolhimento/mensagem'),
+  favoritasAcolhimento: () => pedir<AtividadesFavoritas>('/acolhimento/favoritas'),
+  marcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'PUT' }),
+  desmarcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'DELETE' }),
   corrigirCheckin: (id: string, dados: RegistroCheckinDto) =>
     pedir<Checkin>(`/checkins/${id}`, { metodo: 'PUT', corpo: dados }),
   sinalizarSobrecarga: () =>

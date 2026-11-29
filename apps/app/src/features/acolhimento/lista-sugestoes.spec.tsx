@@ -50,6 +50,25 @@ describe('ListaSugestoes (HU21)', () => {
     expect(screen.getByLabelText('Caminhada curta, 10 min')).toBeTruthy();
   });
 
+  // HU33: enquanto as favoritas não chegam, a opção some em vez de aparecer
+  // desmarcada para uma prática que talvez já seja favorita.
+  it('só oferece guardar como favorita quando sabe quais já são', async () => {
+    const sugestoes: SugestaoAcolhimento[] = [{ id: 'beber_agua', duracaoMinutos: 1 }];
+    await render(<ListaSugestoes sugestoes={sugestoes} />);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+
+    await render(
+      <ListaSugestoes
+        sugestoes={sugestoes}
+        controle={{ favoritas: new Set(['beber_agua']), aoAlternar: () => {} }}
+      />,
+    );
+    expect(
+      screen.getByRole('checkbox', { name: 'Favorita: Um copo de água' }).props
+        .accessibilityState,
+    ).toMatchObject({ checked: true });
+  });
+
   it('avisa quando o dia não tem sugestão', async () => {
     await render(<ListaSugestoes sugestoes={[]} />);
 
