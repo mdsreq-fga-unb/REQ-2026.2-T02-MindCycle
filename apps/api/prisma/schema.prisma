@@ -26,6 +26,8 @@ model Usuaria {
   pinTentativas   Int       @default(0) @map("pin_tentativas")
   /// Enquanto no futuro, toda verificação do PIN é recusada.
   pinBloqueadoAte DateTime? @map("pin_bloqueado_ate") @db.Timestamptz
+  /// HU27: quando a usuária passou pela apresentação do sistema; nulo até lá.
+  propostaVistaEm DateTime? @map("proposta_vista_em") @db.Timestamptz
 
   consentimentos          Consentimento[]
   inicios                 InicioMenstruacao[]
@@ -35,6 +37,7 @@ model Usuaria {
   checkins                Checkin[]
   sobrecargas             SinalizacaoSobrecarga[]
   preferenciasNotificacao PreferenciasNotificacao?
+  favoritas               AtividadeFavorita[]
 
   @@map("usuarias")
 }
@@ -254,4 +257,19 @@ model PreferenciasNotificacao {
   usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
 
   @@map("preferencias_notificacao")
+}
+
+// HU33. Uma linha por prática de acolhimento que a usuária marcou como de sua
+// preferência; desmarcar apaga a linha. A chave composta impede a mesma prática
+// duas vezes na conta.
+model AtividadeFavorita {
+  usuariaId String   @map("usuaria_id") @db.Uuid
+  /// Id estável da lista PRATICAS_ACOLHIMENTO de @mindcycle/shared.
+  pratica   String
+  marcadaEm DateTime @default(now()) @map("marcada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@id([usuariaId, pratica])
+  @@map("atividades_favoritas")
 }

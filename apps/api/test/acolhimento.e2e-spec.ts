@@ -2,12 +2,16 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import {
+  CodigoErro,
   DURACAO_MAXIMA_PRATICA_MINUTOS,
   MENSAGENS_ACOLHIMENTO,
   PRATICAS_ACOLHIMENTO,
   SUGESTOES_POR_DIA,
+  type AtividadesFavoritas,
   type SugestaoAcolhimento,
 } from '@mindcycle/shared';
+import { TERMOS } from '../src/modules/consent/termos.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cadastrar, criarApp } from './app.js';
 import { RelogioFixo } from './relogio-fixo.js';
 
@@ -198,5 +202,163 @@ describe('Acolhimento: mensagens de acolhimento (HU22)', () => {
 
   it('recusa quem não está autenticada', async () => {
     await request(servidor()).get('/acolhimento/mensagem').expect(401);
+  });
+});
+
+describe('Acolhimento: atividades favoritas (HU33, RNF02, RNF03)', () => {
+  let app: INestApplication<App>;
+
+  beforeAll(async () => {
+    app = await criarApp();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  const servidor = () => app.getHttpServer();
+
+  async function novaConta({ aceitar = true } = {}) {
+    const { accessToken } = await cadastrar(app);
+    const auth = (req: request.Test) => req.auth(accessToken, { type: 'bearer' });
+    if (aceitar) {
+      await auth(request(servidor()).post('/termos/aceite'))
+        .send({ versao: TERMOS.versao })
+        .expect(204);
+    }
+    const { body } = await auth(request(servidor()).get('/conta')).expect(200);
+    return {
+      id: body.id as string,
+      favoritas: () => auth(request(servidor()).get('/acolhimento/favoritas')),
+      marcar: (pratica: string) =>
+        auth(request(servidor()).put(`/acolhimento/favoritas/${pratica}`)),
+      desmarcar: (pratica: string) =>
+        auth(request(servidor()).delete(`/acolhimento/favoritas/${pratica}`)),
+    };
+  }
+
+  const ids = (body: AtividadesFavoritas) => body.favoritas.map((f) => f.id);
+
+  it('começa sem favorita', async () => {
+    const conta = await novaConta();
+
+    const { body } = await conta.favoritas().expect(200);
+
+    expect(body).toEqual({ favoritas: [] });
+  });
+
+  // O critério de aceite: a prática só é favorita quando fica marcada como de
+  // preferência da usuária, e a marcação continua lá na consulta seguinte.
+  it('guarda a prática marcada e a devolve com a duração', async () => {
+    const conta = await novaConta();
+
+    const { body: marcada } = await conta.marcar('caminhada_curta').expect(200);
+    expect(marcada).toEqual({
+      favoritas: [{ id: 'caminhada_curta', duracaoMinutos: 10 }],
+    });
+
+    const { body } = await conta.favoritas().expect(200);
+    expect(body).toEqual(marcada);
+  });
+
+  it('lista as favoritas na ordem das práticas, sem repetir', async () => {
+    const conta = await novaConta();
+    await conta.marcar('musica_calma').expect(200);
+    await conta.marcar('respiracao_lenta').expect(200);
+    // Marcar de novo não cria outra favorita.
+    await conta.marcar('musica_calma').expect(200);
+
+    const { body } = await conta.favoritas().expect(200);
+
+    expect(ids(body)).toEqual(['respiracao_lenta', 'musica_calma']);
+  });
+
+  it('desmarcar tira a prática das favoritas e mantém as outras', async () => {
+    const conta = await novaConta();
+    await conta.marcar('beber_agua').expect(200);
+    await conta.marcar('pausa_sem_tela').expect(200);
+
+    const { body: depois } = await conta.desmarcar('beber_agua').expect(200);
+    expect(ids(depois)).toEqual(['pausa_sem_tela']);
+
+    const { body } = await conta.favoritas().expect(200);
+    expect(ids(body)).toEqual(['pausa_sem_tela']);
+  });
+
+  it('desmarcar o que não era favorita não muda nada', async () => {
+    const conta = await novaConta();
+    await conta.marcar('beber_agua').expect(200);
+
+    const { body } = await conta.desmarcar('compressa_morna').expect(200);
+
+    expect(ids(body)).toEqual(['beber_agua']);
+  });
+
+  it('recusa prática fora da lista com 400 e não grava', async () => {
+    const conta = await novaConta();
+
+    await conta.marcar('maratona').expect(400);
+    await conta.desmarcar('maratona').expect(400);
+
+    expect((await conta.favoritas().expect(200)).body).toEqual({ favoritas: [] });
+  });
+
+  // RNF02: a preferência é dado da usuária, e nada é gravado antes do aceite.
+  it('sem o aceite dos termos, não marca, mas consulta e desmarca', async () => {
+    const conta = await novaConta({ aceitar: false });
+
+    const { body } = await conta.marcar('beber_agua').expect(403);
+    expect(body.codigo).toBe(CodigoErro.ConsentimentoPendente);
+
+    await conta.favoritas().expect(200);
+    await conta.desmarcar('beber_agua').expect(200);
+  });
+
+  it('apaga as favoritas junto com a usuária', async () => {
+    const conta = await novaConta();
+    await conta.marcar('beber_agua').expect(200);
+    const prisma = app.get(PrismaService);
+    expect(
+      await prisma.atividadeFavorita.count({ where: { usuariaId: conta.id } }),
+    ).toBe(1);
+
+    await prisma.usuaria.delete({ where: { id: conta.id } });
+
+    expect(
+      await prisma.atividadeFavorita.count({ where: { usuariaId: conta.id } }),
+    ).toBe(0);
+  });
+
+  describe('RNF03: acesso exclusivo da usuária', () => {
+    // A rota não leva id de conta: quem marca, desmarca e consulta é sempre a
+    // conta da sessão, e a de outra pessoa não alcança as favoritas alheias.
+    it('a sessão de outra conta não vê nem desmarca as favoritas alheias', async () => {
+      const dona = await novaConta();
+      const outra = await novaConta();
+      await dona.marcar('respiracao_lenta').expect(200);
+      await dona.marcar('caminhada_curta').expect(200);
+
+      expect((await outra.favoritas().expect(200)).body).toEqual({ favoritas: [] });
+      await outra.desmarcar('respiracao_lenta').expect(200);
+      await outra.marcar('beber_agua').expect(200);
+
+      expect(ids((await dona.favoritas().expect(200)).body)).toEqual([
+        'respiracao_lenta',
+        'caminhada_curta',
+      ]);
+      expect(ids((await outra.favoritas().expect(200)).body)).toEqual([
+        'beber_agua',
+      ]);
+    });
+
+    it('nega acesso sem sessão', async () => {
+      await request(servidor()).get('/acolhimento/favoritas').expect(401);
+      await request(servidor())
+        .put('/acolhimento/favoritas/beber_agua')
+        .expect(401);
+      await request(servidor())
+        .delete('/acolhimento/favoritas/beber_agua')
+        .expect(401);
+    });
   });
 });
