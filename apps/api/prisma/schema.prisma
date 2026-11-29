@@ -34,6 +34,7 @@ model Usuaria {
   tarefas        Tarefa[]
   checkins       Checkin[]
   sobrecargas    SinalizacaoSobrecarga[]
+  favoritas      AtividadeFavorita[]
 
   @@map("usuarias")
 }
@@ -239,4 +240,19 @@ model MovimentacaoTarefa {
 
   @@index([tarefaId, criadaEm])
   @@map("movimentacoes_tarefa")
+}
+
+// HU33. Uma linha por prática de acolhimento que a usuária marcou como de sua
+// preferência; desmarcar apaga a linha. A chave composta impede a mesma prática
+// duas vezes na conta.
+model AtividadeFavorita {
+  usuariaId String   @map("usuaria_id") @db.Uuid
+  /// Id estável da lista PRATICAS_ACOLHIMENTO de @mindcycle/shared.
+  pratica   String
+  marcadaEm DateTime @default(now()) @map("marcada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@id([usuariaId, pratica])
+  @@map("atividades_favoritas")
 }
