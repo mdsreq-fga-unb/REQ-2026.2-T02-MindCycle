@@ -79,4 +79,6 @@ export interface Usuaria {
   termosAceitos: boolean;
   /** Tipo do PIN que protege a conta (HU11), ou null sem PIN: o app mostra a trava ao abrir. */
   tipoPin: TipoPin | null;
+  /** Já passou pela apresentação do sistema (HU27): o app só a mostra no primeiro uso. */
+  propostaVista: boolean;
 }
