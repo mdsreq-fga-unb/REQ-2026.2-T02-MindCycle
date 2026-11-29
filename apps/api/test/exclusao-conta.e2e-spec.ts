@@ -99,6 +99,11 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
   /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
+    // HU27: fica numa coluna de `usuarias`, que sai com a linha da conta.
+    await request(servidor())
+      .post('/conta/proposta-vista')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .expect(204);
     await request(servidor())
       .post('/termos/aceite')
       .auth(tokens.accessToken, { type: 'bearer' })

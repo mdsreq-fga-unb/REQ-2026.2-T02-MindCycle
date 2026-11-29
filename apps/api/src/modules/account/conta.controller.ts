@@ -37,6 +37,17 @@ export class ContaController {
     );
   }
 
+  // HU27. A apresentação vem antes dos termos, então sem ConsentGuard: marcar
+  // que foi vista não é dado de ciclo, sintoma ou disposição (RNF02). Sem id na
+  // rota (RNF03): a conta marcada é sempre a da sessão.
+  @Post('proposta-vista')
+  @HttpCode(204)
+  async marcarPropostaVista(
+    @CurrentUser() usuaria: UsuariaAutenticada,
+  ): Promise<void> {
+    await this.usuarias.marcarPropostaVista(usuaria.id, this.relogio.agora());
+  }
+
   // HU36. Sem ConsentGuard: excluir não pode depender de aceite. Sem id na rota
   // (RNF03): a conta excluída é sempre a da sessão.
   @Post('exclusao')
@@ -56,6 +67,7 @@ export class ContaController {
         usuaria.id,
       ),
       tipoPin: await this.usuarias.tipoPin(usuaria.id),
+      propostaVista: await this.usuarias.propostaVista(usuaria.id),
     };
   }
 }

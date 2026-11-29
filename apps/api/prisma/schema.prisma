@@ -26,6 +26,8 @@ model Usuaria {
   pinTentativas   Int       @default(0) @map("pin_tentativas")
   /// Enquanto no futuro, toda verificação do PIN é recusada.
   pinBloqueadoAte DateTime? @map("pin_bloqueado_ate") @db.Timestamptz
+  /// HU27: quando a usuária passou pela apresentação do sistema; nulo até lá.
+  propostaVistaEm DateTime? @map("proposta_vista_em") @db.Timestamptz
 
   consentimentos Consentimento[]
   inicios        InicioMenstruacao[]
