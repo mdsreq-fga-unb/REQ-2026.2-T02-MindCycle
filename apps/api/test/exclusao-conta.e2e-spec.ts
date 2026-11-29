@@ -75,6 +75,11 @@ const tabelasDaUsuaria: {
       prisma.sinalizacaoSobrecarga.count({ where: { usuariaId } }),
   },
   {
+    tabela: 'preferencias_notificacao',
+    contar: (prisma, usuariaId) =>
+      prisma.preferenciasNotificacao.count({ where: { usuariaId } }),
+  },
+  {
     tabela: 'atividades_favoritas',
     contar: (prisma, usuariaId) =>
       prisma.atividadeFavorita.count({ where: { usuariaId } }),
@@ -101,7 +106,7 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await app.close();
   });
 
-  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, atividade favorita e um pedido de recuperação de acesso. */
+  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, preferências de notificação, atividade favorita e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
     // HU27: fica numa coluna de `usuarias`, que sai com a linha da conta.
@@ -177,6 +182,12 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .post(`/tarefas/${tarefa.id}/conclusao`)
       .auth(tokens.accessToken, { type: 'bearer' })
       .send({})
+      .expect(200);
+    // HU29: a linha só nasce na primeira mudança das preferências.
+    await request(servidor())
+      .put('/notificacoes/preferencias')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ ativas: true, detalhesDoCiclo: false })
       .expect(200);
     await request(servidor())
       .put('/acolhimento/favoritas/respiracao_lenta')

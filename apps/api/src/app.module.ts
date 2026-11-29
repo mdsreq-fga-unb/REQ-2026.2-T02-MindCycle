@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CheckinModule } from './modules/checkin/checkin.module.js';
 import { ConsentModule } from './modules/consent/consent.module.js';
 import { CycleModule } from './modules/cycle/cycle.module.js';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { PlanningModule } from './modules/planning/planning.module.js';
 import { TasksModule } from './modules/tasks/tasks.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -56,6 +57,7 @@ import { SaudeController } from './saude.controller.js';
     TasksModule,
     AcolhimentoModule,
     PlanningModule,
+    NotificationsModule,
   ],
   controllers: [SaudeController],
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],
