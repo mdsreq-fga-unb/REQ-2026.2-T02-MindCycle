@@ -12,6 +12,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "start", "-w", "@mindcycle/app"],
       "port": 8081
+    },
+    {
+      "name": "app-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "web", "-w", "@mindcycle/app"],
+      "port": 8082,
+      "url": "http://localhost:8082"
     }
   ]
 }
