@@ -77,27 +77,6 @@ describe('GerenciarDiagnosticos (HU34)', () => {
     expect(screen.queryByLabelText(t.campoNome)).toBeNull();
   });
 
-  it('tocar num exemplo preenche o nome, e salvar registra esse nome', async () => {
-    await abrir([]);
-
-    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Hipertensão' }));
-    expect(screen.getByLabelText(t.campoNome).props.value).toBe('Hipertensão');
-    await fireEvent.press(screen.getByRole('button', { name: t.salvar }));
-
-    await waitFor(() =>
-      expect(mock.registrarDiagnostico).toHaveBeenCalledWith({ nome: 'Hipertensão' }),
-    );
-  });
-
-  it('não oferece como exemplo um diagnóstico já registrado', async () => {
-    await abrir([enxaqueca]);
-    await fireEvent.press(await screen.findByRole('button', { name: t.adicionar }));
-    expect(screen.getByText('Enxaqueca')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Enxaqueca' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Diabetes' })).toBeTruthy();
-  });
-
   it('sem nome, avisa o que falta e não chama a API', async () => {
     await abrir([]);
 

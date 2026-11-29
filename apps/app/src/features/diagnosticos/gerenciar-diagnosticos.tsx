@@ -1,11 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import {
-  NOME_DIAGNOSTICO_MAXIMO,
-  normalizarNomeDiagnostico,
-  type Diagnostico,
-} from '@mindcycle/shared';
+import { StyleSheet, View } from 'react-native';
+import { NOME_DIAGNOSTICO_MAXIMO, type Diagnostico } from '@mindcycle/shared';
 
 import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
@@ -87,8 +83,6 @@ export function GerenciarDiagnosticos() {
   }
 
   const diagnosticos = consulta.data;
-  const registrados = new Set(diagnosticos?.map((d) => normalizarNomeDiagnostico(d.nome)));
-  const sugestoes = t.sugestoes.filter((s) => !registrados.has(normalizarNomeDiagnostico(s)));
 
   return (
     <>
@@ -143,26 +137,6 @@ export function GerenciarDiagnosticos() {
             returnKeyType="done"
             onSubmitEditing={salvar}
           />
-          {sugestoes.length > 0 && (
-            <View style={styles.sugestoes}>
-              <Texto suave>{t.sugestoesRotulo}</Texto>
-              <View style={styles.linhaSugestoes}>
-                {sugestoes.map((sugestao) => (
-                  <Pressable
-                    key={sugestao}
-                    accessibilityRole="button"
-                    accessibilityLabel={sugestao}
-                    accessibilityHint={t.dicaSugestao}
-                    disabled={registro.isPending}
-                    onPress={() => mudarNome(sugestao)}
-                    hitSlop={espaco.xs}
-                    style={({ pressed }) => [styles.sugestao, pressed && styles.pressionada]}>
-                    <Text style={styles.sugestaoTexto}>{sugestao}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
           <Aviso>{erroLocal ?? (registro.isError ? mensagemDeErro(registro.error) : undefined)}</Aviso>
           <Botao titulo={t.salvar} carregando={registro.isPending} onPress={salvar} />
           <Botao
@@ -232,17 +206,4 @@ const styles = StyleSheet.create({
   vazio: { gap: espaco.xs, paddingVertical: espaco.sm },
   nome: { fontWeight: '700' },
   nomeFlexivel: { flexShrink: 1 },
-  sugestoes: { gap: espaco.xs },
-  linhaSugestoes: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm },
-  sugestao: {
-    minHeight: 40,
-    paddingHorizontal: espaco.md,
-    borderRadius: raio.botao,
-    borderWidth: 1,
-    borderColor: cores.inkSoft,
-    backgroundColor: cores.ground,
-    justifyContent: 'center',
-  },
-  pressionada: { opacity: 0.8 },
-  sugestaoTexto: { fontSize: 16, color: cores.ink },
 });
