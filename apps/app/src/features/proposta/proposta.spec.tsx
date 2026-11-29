@@ -15,8 +15,12 @@ jest.mock('@/api/endpoints', () => ({ api: { marcarPropostaVista: jest.fn() } })
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), canGoBack: () => false },
 }));
-// A seção do PIN tem testes e dados próprios: aqui a aba Conta é só o caminho.
+// As seções do PIN e das notificações têm testes e dados próprios: aqui a aba
+// Conta é só o caminho.
 jest.mock('@/features/conta/secao-pin', () => ({ SecaoPin: () => null }));
+jest.mock('@/features/notificacoes/secao-notificacoes', () => ({
+  SecaoNotificacoes: () => null,
+}));
 jest.mock('@/sessao/sessao', () => ({
   useSessao: () => ({ conta: undefined, sair: jest.fn() }),
 }));
