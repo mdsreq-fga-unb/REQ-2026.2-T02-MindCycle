@@ -34,6 +34,7 @@ model Usuaria {
   tarefas        Tarefa[]
   checkins       Checkin[]
   sobrecargas    SinalizacaoSobrecarga[]
+  medicacoes     Medicacao[]
 
   @@map("usuarias")
 }
@@ -239,4 +240,27 @@ model MovimentacaoTarefa {
 
   @@index([tarefaId, criadaEm])
   @@map("movimentacoes_tarefa")
+}
+
+enum UsoMedicacao {
+  diario
+  esporadico
+
+  @@map("uso_medicacao")
+}
+
+// HU30. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Alterar troca nome e uso na mesma linha, sem criar outra.
+model Medicacao {
+  id           String       @id @default(uuid()) @db.Uuid
+  usuariaId    String       @map("usuaria_id") @db.Uuid
+  nome         String
+  uso          UsoMedicacao
+  criadaEm     DateTime     @default(now()) @map("criada_em") @db.Timestamptz
+  atualizadaEm DateTime     @updatedAt @map("atualizada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@index([usuariaId])
+  @@map("medicacoes")
 }

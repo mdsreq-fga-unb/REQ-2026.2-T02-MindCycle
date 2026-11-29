@@ -2,6 +2,7 @@ import type {
   AdiamentoTarefaDto,
   AtualizacaoContaDto,
   AtualizacaoTarefaDto,
+  CadastroMedicacaoDto,
   CadastroDto,
   CadastroTarefaDto,
   Checkin,
@@ -12,6 +13,7 @@ import type {
   EntradaDto,
   ExclusaoContaDto,
   InicioMenstruacao,
+  Medicacao,
   MensagemAcolhimentoDoDia,
   PedidoRecuperacaoDto,
   PerfilCiclo,
@@ -64,6 +66,12 @@ export const api = {
   removerInicio: (id: string) => pedir<void>(`/ciclo/inicios/${id}`, { metodo: 'DELETE' }),
   informarPerfil: (dados: PerfilCicloDto) =>
     pedir<PerfilCiclo>('/ciclo/perfil', { metodo: 'PUT', corpo: dados }),
+  medicacoes: () => pedir<Medicacao[]>('/medicacoes'),
+  cadastrarMedicacao: (dados: CadastroMedicacaoDto) =>
+    pedir<Medicacao>('/medicacoes', { metodo: 'POST', corpo: dados }),
+  alterarMedicacao: (id: string, dados: CadastroMedicacaoDto) =>
+    pedir<Medicacao>(`/medicacoes/${id}`, { metodo: 'PUT', corpo: dados }),
+  excluirMedicacao: (id: string) => pedir<void>(`/medicacoes/${id}`, { metodo: 'DELETE' }),
   tarefas: () => pedir<Tarefa[]>('/tarefas'),
   tarefasConcluidas: () => pedir<Tarefa[]>('/tarefas/concluidas'),
   tarefa: (id: string) => pedir<Tarefa>(`/tarefas/${id}`),
