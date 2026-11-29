@@ -4,7 +4,9 @@ import {
   MENSAGENS_ACOLHIMENTO,
   PRATICAS_ACOLHIMENTO,
   SUGESTOES_POR_DIA,
+  favoritasDaLista,
   mensagemDoDia,
+  praticaAcolhimentoSchema,
   sugestoesDoDia,
 } from './acolhimento.js';
 import { somarDias } from './datas.js';
@@ -107,5 +109,34 @@ describe('mensagens de acolhimento (HU22)', () => {
       data = somarDias(data, 1);
     }
     expect(vistas.size).toBe(MENSAGENS_ACOLHIMENTO.length);
+  });
+});
+
+describe('atividades favoritas (HU33)', () => {
+  it('aceita só id de prática da lista', () => {
+    for (const pratica of PRATICAS_ACOLHIMENTO) {
+      expect(praticaAcolhimentoSchema.safeParse(pratica.id).success).toBe(true);
+    }
+    expect(praticaAcolhimentoSchema.safeParse('maratona').success).toBe(false);
+    expect(praticaAcolhimentoSchema.safeParse('').success).toBe(false);
+  });
+
+  it('devolve as favoritas na ordem da lista, com a duração de cada prática', () => {
+    expect(favoritasDaLista(['caminhada_curta', 'respiracao_lenta'])).toEqual([
+      { id: 'respiracao_lenta', duracaoMinutos: 3 },
+      { id: 'caminhada_curta', duracaoMinutos: 10 },
+    ]);
+  });
+
+  // A lista é provisória (#78): uma prática que sair dela deixa de aparecer,
+  // mesmo que a marcação antiga continue gravada.
+  it('ignora id que não está mais na lista e não repete prática', () => {
+    expect(
+      favoritasDaLista(['beber_agua', 'pratica_retirada', 'beber_agua']),
+    ).toEqual([{ id: 'beber_agua', duracaoMinutos: 1 }]);
+  });
+
+  it('sem marcação, não há favorita', () => {
+    expect(favoritasDaLista([])).toEqual([]);
   });
 });
