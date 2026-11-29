@@ -54,14 +54,61 @@ describe('Proposta do sistema no primeiro uso (HU27)', () => {
     marcar.mockReset();
   });
 
-  it('mostra o objetivo do sistema e como ele ajuda', async () => {
+  it('mostra o objetivo do sistema e todos os pontos, recolhidos', async () => {
     await abrir();
 
     expect(screen.getByRole('header', { name: t.titulo })).toBeTruthy();
     expect(screen.getByText(t.introducao)).toBeTruthy();
+    expect(t.itens.map((item) => item.id)).toEqual([
+      'hoje',
+      'ciclo',
+      'tarefas',
+      'acolhimento',
+      'conta',
+    ]);
     for (const item of t.itens) {
-      expect(screen.getByText(item.titulo)).toBeTruthy();
-      expect(screen.getByText(item.texto)).toBeTruthy();
+      const ponto = screen.getByRole('button', { name: t.rotuloPonto(item) });
+      expect(ponto.props.accessibilityState).toMatchObject({ expanded: false });
+      // O título e o resumo estão à vista e são lidos pelo botão, uma vez só.
+      expect(screen.getByText(item.titulo, { includeHiddenElements: true })).toBeTruthy();
+      expect(screen.queryByText(item.titulo)).toBeNull();
+      expect(screen.queryByText(item.passos[0])).toBeNull();
+    }
+  });
+
+  it('cada ponto abre e fecha os passos da tela correspondente', async () => {
+    await abrir();
+
+    for (const item of t.itens) {
+      const nome = t.rotuloPonto(item);
+      await fireEvent.press(screen.getByRole('button', { name: nome }));
+
+      expect(screen.getByRole('button', { name: nome }).props.accessibilityState).toMatchObject({
+        expanded: true,
+      });
+      for (const passo of item.passos) {
+        expect(screen.getByText(passo)).toBeTruthy();
+      }
+
+      await fireEvent.press(screen.getByRole('button', { name: nome }));
+
+      expect(screen.getByRole('button', { name: nome }).props.accessibilityState).toMatchObject({
+        expanded: false,
+      });
+      expect(screen.queryByText(item.passos[0])).toBeNull();
+    }
+    // Abrir e fechar os pontos não conta como ter visto a apresentação.
+    expect(marcar).not.toHaveBeenCalled();
+  });
+
+  it('a prévia de cada tela é decorativa para o leitor de tela', async () => {
+    await abrir();
+
+    for (const item of t.itens) {
+      // A miniatura existe na tela, mas fica fora da árvore de acessibilidade:
+      // quem usa leitor de tela recebe a mesma informação pelo texto.
+      expect(screen.getByTestId(`miniatura-${item.id}`, { includeHiddenElements: true })).toBeTruthy();
+      expect(screen.queryByTestId(`miniatura-${item.id}`)).toBeNull();
     }
   });
 
@@ -103,11 +150,21 @@ describe('Rever a proposta em Conta (HU27)', () => {
     expect(router.push).toHaveBeenCalledWith('/proposta-consultar');
   });
 
-  it('mostra o mesmo texto e volta à conta sem marcar nada de novo', async () => {
+  it('mostra os mesmos pontos, abre os detalhes e volta à conta sem marcar nada de novo', async () => {
     await render(<PropostaConsultar />);
 
     expect(screen.getByRole('header', { name: t.titulo })).toBeTruthy();
     expect(screen.getByText(t.introducao)).toBeTruthy();
+    for (const item of t.itens) {
+      expect(screen.getByRole('button', { name: t.rotuloPonto(item) })).toBeTruthy();
+    }
+    const [primeiro] = t.itens;
+    await fireEvent.press(
+      screen.getByRole('button', { name: t.rotuloPonto(primeiro) }),
+    );
+    expect(screen.getByText(primeiro.passos[0])).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t.comecar })).toBeNull();
+
     await fireEvent.press(screen.getByRole('button', { name: t.voltar }));
 
     expect(router.replace).toHaveBeenCalledWith('/conta');
