@@ -29,6 +29,13 @@ export default function Registros() {
           />
         </View>
       )}
+      {historico.data && historico.data.length > 0 && (
+        <Botao
+          titulo={textos.checkin.registros.relatorio}
+          variante="secundario"
+          onPress={() => router.push('/relatorio-sintomas')}
+        />
+      )}
       {historico.data && conta && <ListaCheckins checkins={historico.data} fuso={conta.fuso} />}
       <Botao titulo={textos.checkin.registros.voltar} variante="link" onPress={voltar} />
     </Tela>

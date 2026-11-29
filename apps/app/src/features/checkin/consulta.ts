@@ -7,6 +7,7 @@ import { chavePlanoDoDia } from '@/features/plano-do-dia/consulta';
 export const chaveCheckins = ['checkins'];
 const chaveHoje = [...chaveCheckins, 'hoje'];
 const chaveHistorico = [...chaveCheckins, 'historico'];
+const chaveRelatorio = [...chaveCheckins, 'relatorio'];
 
 export function useCheckinsDoDia() {
   return useQuery({ queryKey: chaveHoje, queryFn: api.checkinsDeHoje });
@@ -14,6 +15,14 @@ export function useCheckinsDoDia() {
 
 export function useHistoricoCheckins() {
   return useQuery({ queryKey: chaveHistorico, queryFn: api.historicoCheckins });
+}
+
+/** HU35. Um registro novo ou corrigido invalida os relatórios de todos os períodos. */
+export function useRelatorioSintomas(dias: number) {
+  return useQuery({
+    queryKey: [...chaveRelatorio, dias],
+    queryFn: () => api.relatorioSintomas(dias),
+  });
 }
 
 /**
@@ -40,6 +49,7 @@ export function useAplicarCheckin() {
     });
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: chaveHistorico }),
+      queryClient.invalidateQueries({ queryKey: chaveRelatorio }),
       queryClient.invalidateQueries({ queryKey: chavePlanoDoDia }),
     ]);
   };
