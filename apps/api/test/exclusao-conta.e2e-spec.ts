@@ -80,6 +80,11 @@ const tabelasDaUsuaria: {
       prisma.medicacao.count({ where: { usuariaId } }),
   },
   {
+    tabela: 'atividades_favoritas',
+    contar: (prisma, usuariaId) =>
+      prisma.atividadeFavorita.count({ where: { usuariaId } }),
+  },
+  {
     // Sem FK: a cascata não alcança, a exclusão apaga explicitamente.
     tabela: 'refresh_tokens',
     contar: (prisma, userId) =>
@@ -101,9 +106,14 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await app.close();
   });
 
-  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, medicação e um pedido de recuperação de acesso. */
+  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, atividade favorita, medicação e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
+    // HU27: fica numa coluna de `usuarias`, que sai com a linha da conta.
+    await request(servidor())
+      .post('/conta/proposta-vista')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .expect(204);
     await request(servidor())
       .post('/termos/aceite')
       .auth(tokens.accessToken, { type: 'bearer' })
@@ -178,6 +188,10 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .auth(tokens.accessToken, { type: 'bearer' })
       .send({ nome: 'Dipirona', uso: 'esporadico' })
       .expect(201);
+    await request(servidor())
+      .put('/acolhimento/favoritas/respiracao_lenta')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .expect(200);
     await request(servidor())
       .post('/auth/recuperacao')
       .send({ email: tokens.email })

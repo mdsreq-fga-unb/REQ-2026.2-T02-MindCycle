@@ -2,6 +2,8 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   CodigoErro,
   SINTOMAS,
+  montarRelatorioSintomas,
+  periodoDoRelatorio,
   type Checkin,
   type CheckinsDoDia,
   type DataLocal,
@@ -9,6 +11,7 @@ import {
   type Nivel,
   type OrigemCheckin,
   type RegistroCheckinDto,
+  type RelatorioSintomas,
   type Sintoma,
 } from '@mindcycle/shared';
 import { erro } from '../../common/erro.js';
@@ -46,7 +49,9 @@ function paraResposta(checkin: CheckinComSintomas): Checkin {
         sintoma: s.sintoma as Sintoma,
         intensidade: s.intensidade as Intensidade,
       }))
-      .sort((a, b) => SINTOMAS.indexOf(a.sintoma) - SINTOMAS.indexOf(b.sintoma)),
+      .sort(
+        (a, b) => SINTOMAS.indexOf(a.sintoma) - SINTOMAS.indexOf(b.sintoma),
+      ),
     origem: checkin.origem as OrigemCheckin,
   };
 }
@@ -141,6 +146,39 @@ export class CheckinService {
       include: incluirSintomas,
     });
     return checkins.map(paraResposta);
+  }
+
+  /**
+   * HU35: os sintomas dos últimos `dias` dias, hoje incluído, pela regra de
+   * `montarRelatorioSintomas`. Lê só as colunas que o relatório usa.
+   */
+  async relatorio(
+    usuaria: UsuariaAutenticada,
+    dias: number,
+  ): Promise<RelatorioSintomas> {
+    const periodo = periodoDoRelatorio(this.relogio.hoje(usuaria.fuso), dias);
+    const checkins = await this.prisma.checkin.findMany({
+      where: {
+        usuariaId: usuaria.id,
+        dataLocal: { gte: paraData(periodo.de), lte: paraData(periodo.ate) },
+      },
+      select: {
+        dataLocal: true,
+        semSintomas: true,
+        sintomas: { select: { sintoma: true, intensidade: true } },
+      },
+    });
+    return montarRelatorioSintomas(
+      checkins.map((checkin) => ({
+        dataLocal: deData(checkin.dataLocal),
+        semSintomas: checkin.semSintomas,
+        sintomas: checkin.sintomas.map((s) => ({
+          sintoma: s.sintoma as Sintoma,
+          intensidade: s.intensidade as Intensidade,
+        })),
+      })),
+      periodo,
+    );
   }
 
   /**

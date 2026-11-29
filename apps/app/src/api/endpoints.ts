@@ -1,5 +1,6 @@
 import type {
   AdiamentoTarefaDto,
+  AtividadesFavoritas,
   AtualizacaoContaDto,
   AtualizacaoTarefaDto,
   CadastroMedicacaoDto,
@@ -19,8 +20,10 @@ import type {
   PerfilCiclo,
   PerfilCicloDto,
   Pin,
+  PraticaAcolhimento,
   RecomendacaoReajustada,
   RegistroCheckinDto,
+  RelatorioSintomas,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
   Tarefa,
@@ -49,6 +52,7 @@ export const api = {
   conta: () => pedir<Usuaria>('/conta'),
   atualizarConta: (dados: AtualizacaoContaDto) =>
     pedir<Usuaria>('/conta', { metodo: 'PATCH', corpo: dados }),
+  marcarPropostaVista: () => pedir<void>('/conta/proposta-vista', { metodo: 'POST' }),
   excluirConta: (dados: ExclusaoContaDto) =>
     pedir<void>('/conta/exclusao', { metodo: 'POST', corpo: dados }),
   definirPin: (dados: DefinicaoPinDto) =>
@@ -86,10 +90,17 @@ export const api = {
     pedir<Tarefa>('/tarefas', { metodo: 'POST', corpo: dados }),
   checkinsDeHoje: () => pedir<CheckinsDoDia>('/checkins/hoje'),
   historicoCheckins: () => pedir<Checkin[]>('/checkins'),
+  relatorioSintomas: (dias: number) =>
+    pedir<RelatorioSintomas>(`/checkins/relatorio?dias=${dias}`),
   registrarCheckin: (dados: RegistroCheckinDto) =>
     pedir<Checkin>('/checkins', { metodo: 'POST', corpo: dados }),
   sugestoesAcolhimento: () => pedir<SugestoesDoDia>('/acolhimento/sugestoes'),
   mensagemAcolhimento: () => pedir<MensagemAcolhimentoDoDia>('/acolhimento/mensagem'),
+  favoritasAcolhimento: () => pedir<AtividadesFavoritas>('/acolhimento/favoritas'),
+  marcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'PUT' }),
+  desmarcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'DELETE' }),
   corrigirCheckin: (id: string, dados: RegistroCheckinDto) =>
     pedir<Checkin>(`/checkins/${id}`, { metodo: 'PUT', corpo: dados }),
   sinalizarSobrecarga: () =>

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { diasEntre, type DataLocal } from './datas.js';
 
 // HU21. O que torna uma sugestão válida é ela apresentar uma prática BREVE de
@@ -70,6 +71,36 @@ export function sugestoesDoDia(
   return Array.from(
     { length: quantas },
     (_, i) => PRATICAS_ACOLHIMENTO[(inicio + i) % total]!,
+  );
+}
+
+// HU33. A usuária marca as práticas de que gosta, e a marcação fica guardada na
+// conta dela. Só o id é gravado: a duração e os textos continuam vindo da lista
+// acima, então trocar a lista não deixa favorita com duração antiga.
+
+const IDS_PRATICAS = PRATICAS_ACOLHIMENTO.map((pratica) => pratica.id) as [
+  PraticaAcolhimento,
+  ...PraticaAcolhimento[],
+];
+
+/** Id de prática aceito pela API ao marcar ou desmarcar uma favorita. */
+export const praticaAcolhimentoSchema = z.enum(IDS_PRATICAS);
+
+export interface AtividadesFavoritas {
+  /** Na ordem de PRATICAS_ACOLHIMENTO, sem repetição. */
+  favoritas: SugestaoAcolhimento[];
+}
+
+/**
+ * As práticas favoritas na ordem da lista, com a duração de cada uma. Um id que
+ * saiu da lista (ela é provisória, #78) é ignorado em vez de virar erro.
+ */
+export function favoritasDaLista(
+  ids: readonly string[],
+): SugestaoAcolhimento[] {
+  const marcadas = new Set(ids);
+  return PRATICAS_ACOLHIMENTO.filter((pratica) => marcadas.has(pratica.id)).map(
+    (pratica) => ({ id: pratica.id, duracaoMinutos: pratica.duracaoMinutos }),
   );
 }
 
