@@ -659,6 +659,24 @@ export const textos = {
   },
   acolhimento: {
     titulo: 'Acolhimento',
+    // HU24. Sem contador nem cobrança: registrar é opcional e não gera pontuação.
+    atividades: {
+      registrar: 'Eu fiz!',
+      rotuloRegistrar: (nome: string) => `Registrar que fiz ${nome}`,
+      registrada: (nome: string) => `${nome} registrada.`,
+      desfazer: (contagem: number) => `${contagem}×`,
+      rotuloDesfazer: (nome: string) => `Desfazer último registro de ${nome}`,
+      desfeita: (nome: string) => `Registro de ${nome} removido.`,
+      // Seção para registrar práticas fora das sugestões do dia.
+      outraAtividade: 'Registrar outra atividade',
+      selecionarPratica: 'Qual prática você fez?',
+      selecionarData: 'Quando foi?',
+      formatoData: 'DD/MM/AAAA',
+      salvar: 'Registrar',
+      cancelar: 'Cancelar',
+      dataInvalida: 'Confira a data: use o formato dia/mês/ano.',
+      dataFutura: 'Essa data ainda não chegou. Escolha hoje ou um dia que já passou.',
+    },
     // HU22. Mensagens de apoio sem linguagem de cobrança ou de culpa. Lista
     // provisória aguardando validação final da cliente (#77).
     mensagem: {
