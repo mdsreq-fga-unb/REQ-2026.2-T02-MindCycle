@@ -8,6 +8,7 @@ import { api } from '@/api/endpoints';
 import { textos } from '@/textos';
 
 import { agendadorDoAparelho } from './agendador';
+import { registroDoAparelho } from './registro';
 import { SecaoNotificacoes } from './secao-notificacoes';
 
 jest.mock('expo-notifications', () => ({}));
@@ -19,9 +20,15 @@ jest.mock('./agendador', () => ({
     permissao: jest.fn(),
     pedirPermissao: jest.fn(),
     agendar: jest.fn(),
+    cancelar: jest.fn(),
+    pendentes: jest.fn(),
     cancelarTodos: jest.fn(),
   },
 }));
+jest.mock('./registro', () => {
+  const real = jest.requireActual<typeof import('./registro')>('./registro');
+  return { ...real, registroDoAparelho: real.criarRegistroEmMemoria() };
+});
 
 const t = textos.notificacoes;
 const consultar = jest.mocked(api.preferenciasNotificacao);
@@ -147,6 +154,35 @@ describe('Gerenciar notificações na aba Conta (HU29)', () => {
     );
     expect(agendador.cancelarTodos).toHaveBeenCalled();
     expect(agendador.pedirPermissao).not.toHaveBeenCalled();
+  });
+
+  it('desligar os detalhes reescreve na hora o aviso já agendado, antes da API responder', async () => {
+    consultar.mockResolvedValue(prefs(true, true));
+    agendador.permissao.mockResolvedValue('concedida');
+    agendador.pendentes.mockResolvedValue(['resumo']);
+    atualizar.mockImplementation(() => new Promise(() => {}));
+    await registroDoAparelho.limpar();
+    await registroDoAparelho.guardar({
+      conteudo: {
+        tipo: 'resumo',
+        neutro: { titulo: 'Seu dia', corpo: 'Seu plano de hoje está pronto.' },
+        comDetalhes: { titulo: 'Seu dia', corpo: 'Fase lútea, disposição baixa.' },
+      },
+      em: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    });
+    const { detalhes } = await abrir();
+
+    await fireEvent(detalhes, 'valueChange', false);
+
+    await waitFor(() =>
+      expect(agendador.agendar).toHaveBeenCalledWith(
+        { titulo: 'Seu dia', corpo: 'Seu plano de hoje está pronto.', dados: { tipo: 'resumo' } },
+        expect.anything(),
+        'resumo',
+      ),
+    );
+    expect(agendador.cancelar).toHaveBeenCalledWith('resumo');
+    await registroDoAparelho.limpar();
   });
 
   it('liga os detalhes do ciclo sem mexer nas notificações', async () => {

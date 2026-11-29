@@ -6,6 +6,7 @@ import { api } from '@/api/endpoints';
 
 import { agendadorDoAparelho } from './agendador';
 import { useSincronizarNotificacoes } from './consulta';
+import { registroDoAparelho } from './registro';
 
 jest.mock('expo-notifications', () => ({}));
 jest.mock('@/api/endpoints', () => ({ api: { preferenciasNotificacao: jest.fn() } }));
@@ -14,12 +15,19 @@ jest.mock('./agendador', () => ({
     permissao: jest.fn(),
     pedirPermissao: jest.fn(),
     agendar: jest.fn(),
+    cancelar: jest.fn(),
+    pendentes: jest.fn(),
     cancelarTodos: jest.fn(),
   },
 }));
+jest.mock('./registro', () => {
+  const real = jest.requireActual<typeof import('./registro')>('./registro');
+  return { ...real, registroDoAparelho: real.criarRegistroEmMemoria() };
+});
 
 const consultar = jest.mocked(api.preferenciasNotificacao);
 const cancelarTodos = jest.mocked(agendadorDoAparelho.cancelarTodos);
+const agendador = jest.mocked(agendadorDoAparelho);
 
 function Sincroniza() {
   useSincronizarNotificacoes();
@@ -54,5 +62,27 @@ describe('Sincronização das preferências neste aparelho (HU29)', () => {
     await sincronizar();
     await waitFor(() => expect(consultar).toHaveBeenCalled());
     expect(cancelarTodos).not.toHaveBeenCalled();
+  });
+
+  it('detalhes desligados em outro aparelho: os avisos daqui perdem as informações do ciclo', async () => {
+    agendador.pendentes.mockResolvedValue(['lembrete']);
+    await registroDoAparelho.guardar({
+      conteudo: {
+        tipo: 'lembrete',
+        neutro: { titulo: 'MindCycle', corpo: 'Quando quiser, conte como está hoje.' },
+        comDetalhes: { titulo: 'MindCycle', corpo: 'Fase folicular: conte como está hoje.' },
+      },
+      em: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    });
+    consultar.mockResolvedValue({ ativas: true, detalhesDoCiclo: false, atualizadoEm: 'x' });
+    await sincronizar();
+    await waitFor(() =>
+      expect(agendador.agendar).toHaveBeenCalledWith(
+        expect.objectContaining({ corpo: 'Quando quiser, conte como está hoje.' }),
+        expect.anything(),
+        'lembrete',
+      ),
+    );
+    await registroDoAparelho.limpar();
   });
 });

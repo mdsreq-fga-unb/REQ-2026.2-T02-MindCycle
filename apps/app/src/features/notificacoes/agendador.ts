@@ -19,7 +19,12 @@ export interface Gatilho {
 export interface Agendador {
   permissao(): Promise<EstadoPermissao>;
   pedirPermissao(): Promise<EstadoPermissao>;
-  agendar(notificacao: NotificacaoComposta, gatilho: Gatilho): Promise<string>;
+  /** Agenda com o identificador dado; quem chama cancela antes um anterior de mesmo id. */
+  agendar(notificacao: NotificacaoComposta, gatilho: Gatilho, id: string): Promise<string>;
+  /** Cancela um agendamento; sem efeito se ele já disparou ou não existe. */
+  cancelar(id: string): Promise<void>;
+  /** Identificadores dos agendamentos que ainda não dispararam. */
+  pendentes(): Promise<string[]>;
   /** Cancela todos os agendamentos deste aparelho. Não restaura nada depois. */
   cancelarTodos(): Promise<void>;
 }
@@ -35,10 +40,14 @@ function paraEstado(status: Notifications.NotificationPermissionsStatus): Estado
 export const agendadorDoAparelho: Agendador = {
   permissao: async () => paraEstado(await Notifications.getPermissionsAsync()),
   pedirPermissao: async () => paraEstado(await Notifications.requestPermissionsAsync()),
-  agendar: (notificacao, gatilho) =>
+  agendar: (notificacao, gatilho, id) =>
     Notifications.scheduleNotificationAsync({
+      identifier: id,
       content: { title: notificacao.titulo, body: notificacao.corpo, data: notificacao.dados },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: gatilho.em },
     }),
+  cancelar: (id) => Notifications.cancelScheduledNotificationAsync(id),
+  pendentes: async () =>
+    (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancelarTodos: () => Notifications.cancelAllScheduledNotificationsAsync(),
 };

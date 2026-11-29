@@ -6,10 +6,11 @@ import { api } from '@/api/endpoints';
 
 import { agendadorDoAparelho } from './agendador';
 import { criarControleNotificacoes } from './controle';
+import { registroDoAparelho } from './registro';
 
 export const chavePreferenciasNotificacao = ['notificacoes', 'preferencias'] as const;
 
-export const controleNotificacoes = criarControleNotificacoes(agendadorDoAparelho);
+export const controleNotificacoes = criarControleNotificacoes(agendadorDoAparelho, registroDoAparelho);
 
 export function usePreferenciasNotificacao() {
   return useQuery({
@@ -37,11 +38,13 @@ export function useAtualizarPreferenciasNotificacao() {
   return useMutation({
     mutationFn: (dados: PreferenciasNotificacaoDto) =>
       api.atualizarPreferenciasNotificacao(dados),
-    // Desligou: cancela já neste aparelho, sem esperar a resposta da API (decisão
-    // da HU29). Se o PUT falhar, nada se perde: religar não restaura avisos antigos.
+    // Mudança que protege mais (desligar as notificações ou as informações do
+    // ciclo) vale já neste aparelho, sem esperar a API (RNF01): se o PUT falhar,
+    // os avisos ficam mais discretos que a tela, nunca menos. Ligar os detalhes
+    // só reescreve os avisos depois de gravado, pela sincronização.
     onMutate: async (dados) => {
-      if (!dados.ativas) {
-        await controleNotificacoes.limpar().catch(avisarEmDev);
+      if (!dados.ativas || !dados.detalhesDoCiclo) {
+        await controleNotificacoes.aplicar(dados).catch(avisarEmDev);
       }
     },
     onSuccess: (gravadas: PreferenciasNotificacao) => {
