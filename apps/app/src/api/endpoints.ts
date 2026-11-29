@@ -19,6 +19,7 @@ import type {
   Pin,
   RecomendacaoReajustada,
   RegistroCheckinDto,
+  RelatorioSintomas,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
   Tarefa,
@@ -78,6 +79,8 @@ export const api = {
     pedir<Tarefa>('/tarefas', { metodo: 'POST', corpo: dados }),
   checkinsDeHoje: () => pedir<CheckinsDoDia>('/checkins/hoje'),
   historicoCheckins: () => pedir<Checkin[]>('/checkins'),
+  relatorioSintomas: (dias: number) =>
+    pedir<RelatorioSintomas>(`/checkins/relatorio?dias=${dias}`),
   registrarCheckin: (dados: RegistroCheckinDto) =>
     pedir<Checkin>('/checkins', { metodo: 'POST', corpo: dados }),
   sugestoesAcolhimento: () => pedir<SugestoesDoDia>('/acolhimento/sugestoes'),

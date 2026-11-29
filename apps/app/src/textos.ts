@@ -40,6 +40,11 @@ const NOMES_FASE = {
   lutea: 'Lútea',
 } satisfies Record<Fase, string>;
 
+/** "1 dia", "3 dias". */
+function emDias(dias: number): string {
+  return dias === 1 ? '1 dia' : `${dias} dias`;
+}
+
 /** "a, b e c", em minúsculas, para listas no meio da frase. */
 function emLista(nomes: string[]): string {
   const itens = nomes.map((n) => n.toLowerCase());
@@ -208,7 +213,41 @@ export const textos = {
       corrigir: 'Corrigir',
       rotuloCorrigir: (data: string, hora: string) => `Corrigir o registro de ${data} às ${hora}`,
       voltar: 'Voltar',
+      relatorio: 'Exportar relatório de sintomas',
     },
+  },
+  // HU35. O texto compartilhado vai para uma profissional de saúde: o cabeçalho,
+  // as linhas dos sintomas e as notas finais saem destas mesmas frases.
+  relatorioSintomas: {
+    titulo: 'Relatório de sintomas',
+    subtitulo:
+      'Um resumo dos sintomas que você registrou, para levar a uma consulta se quiser.',
+    rotuloPeriodo: 'Período',
+    opcaoPeriodo: (dias: number) => `Últimos ${dias} dias`,
+    carregando: 'Montando o seu relatório...',
+    cabecalho: 'Relatório de sintomas (MindCycle)',
+    periodo: (de: string, ate: string) => `De ${de} a ${ate}`,
+    resumo: (diasComRegistro: number, diasSemSintomas: number) => {
+      const comRegistro = `${emDias(diasComRegistro)} com registro`;
+      return diasSemSintomas > 0
+        ? `${comRegistro}, ${diasSemSintomas === 1 ? '1 deles' : `${diasSemSintomas} deles`} sem sintomas.`
+        : `${comRegistro}.`;
+    },
+    sintoma: (nome: string, dias: number, intensidades: string[]) =>
+      `${nome}: ${emDias(dias)} (${intensidades.join(', ')})`,
+    porIntensidade: (intensidade: string, dias: number) => `${intensidade} em ${dias}`,
+    primeiroEUltimo: (primeiro: string, ultimo: string) =>
+      primeiro === ultimo ? `  Em ${primeiro}` : `  Primeiro em ${primeiro}, último em ${ultimo}`,
+    comoLer:
+      'Frequência em dias. Num dia com mais de um registro, vale a maior intensidade dele.',
+    naoEDiagnostico: 'Feito a partir dos registros no aplicativo MindCycle. Não é um diagnóstico.',
+    vazio: 'Não há registros nesse período. Quando você registrar como está, eles aparecem aqui.',
+    semSintomasNoPeriodo: 'Nesse período, os seus registros não trazem sintomas.',
+    privacidade:
+      'O relatório só sai do MindCycle quando você escolhe com quem compartilhar.',
+    compartilhar: 'Compartilhar relatório',
+    erroAoCompartilhar: 'Não deu para abrir o compartilhamento agora. Tente de novo em instantes.',
+    voltar: 'Voltar',
   },
   // HU02. A sinalização conta como disposição baixa até o próximo registro.
   sobrecarga: {
