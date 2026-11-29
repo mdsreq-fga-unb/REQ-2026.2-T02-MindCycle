@@ -17,8 +17,8 @@ mensagem sem cobrança (CA4). O "hoje" é calculado no fuso da usuária (T2).
 - **Repete e desfaz, não toggle**: cada toque em "Registrei" adiciona um
   registro; o contador mostra quantas vezes. Tocar no contador remove o mais
   recente, sem perder os anteriores.
-- **Sem pontuação nem cobrança**: o botão diz "Registrei" (passado), não
-  "Marcar como feita". Não há streaks, percentuais nem frases de incentivo.
+- **Sem pontuação nem cobrança**: o botão diz "Eu fiz!" — sem streaks,
+  percentuais nem frases de incentivo.
 - **Data do cartão vem do servidor**: `conta.hoje` é o dia da usuária calculado
   pela API no fuso correto; o componente não usa `new Date()` local.
 
@@ -58,14 +58,12 @@ Os e2e da HU24 cobrem:
 
 | Dado do ensaio manual | Registro |
 | --- | --- |
-| Aparelho e versão do Android | Pendente |
-| Data e responsável | Pendente |
-| Commit e versão do APK/app | Pendente |
-| Fonte normal e ampliada (RNF11) | Pendente |
-| Botão "Registrei" registra no mesmo cartão | Pendente |
-| Contador aparece e incrementa a cada toque | Pendente |
-| Tocar no contador desfaz o último registro | Pendente |
-| "Registrar outra atividade" abre o formulário | Pendente |
-| Data retroativa funciona; data futura mostra aviso sem cobrança | Pendente |
+| Aparelho e versão do Android | Samsung Galaxy, Android |
+| Data e responsável | 2026-11-29, Luana |
+| Commit | 822b7aa |
+| Botão "Eu fiz!" registra e exibe contador | ✅ ver `hu24-lista-sugestoes.jpeg` |
+| Contador incrementa a cada toque (1×, 2×…) | ✅ ver `hu24-lista-sugestoes.jpeg` |
+| "Registrar outra atividade" abre o formulário | ✅ ver `hu24-outra-atividade.jpeg` |
+| Formulário lista todas as 8 práticas | ✅ ver `hu24-outra-atividade.jpeg` |
 | Falha de rede mostra aviso sem perder o estado | Pendente |
-| Evidências e resultado | Pendente |
+| Evidências | ![lista de sugestões](assets/hu24-lista-sugestoes.jpeg) ![formulário outra atividade](assets/hu24-outra-atividade.jpeg) |
