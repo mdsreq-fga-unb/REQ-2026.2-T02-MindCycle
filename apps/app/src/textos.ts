@@ -93,23 +93,84 @@ export const textos = {
     titulo: 'Boas-vindas ao MindCycle',
     introducao:
       'Um jeito de organizar suas tarefas que acompanha o seu ritmo, em vez de tratar todos os dias como iguais.',
+    dica: 'Toque em cada parte para ver como ela funciona.',
+    // Dados fixos das prévias de cada tela: só ilustram, não são da usuária.
+    exemplos: {
+      email: 'ana@exemplo.com',
+      tarefas: [
+        { titulo: 'Revisar o relatório', detalhe: 'Prazo: 05/12 · Energia alta' },
+        { titulo: 'Responder os e-mails', detalhe: 'Prazo: 01/12 · Energia baixa' },
+      ],
+    },
+    // Um ponto por aba do app, na ordem da barra de abas. A prévia de cada um
+    // é desenhada em features/proposta/miniaturas.
     itens: [
       {
+        id: 'hoje',
+        aba: 'Hoje',
         titulo: 'Um dia do tamanho da sua energia',
         texto:
-          'O plano de hoje leva em conta como você está e a fase do seu ciclo, e pode ficar mais leve quando o dia pesa.',
+          'O plano de hoje leva em conta como você está e pode ficar mais leve quando o dia pesa.',
+        passos: [
+          'Conte como você está: escolha sua disposição e marque o que está sentindo.',
+          'Veja suas tarefas de hoje numa ordem sugerida pela sua disposição, pelos prazos e pelas prioridades.',
+          'Se o dia pesar, avise que está sobrecarregada. O que pede mais energia pode ficar para amanhã, com o mesmo prazo.',
+        ],
       },
       {
+        id: 'ciclo',
+        aba: 'Ciclo',
+        titulo: 'Seu ciclo, fase a fase',
+        texto: 'Acompanhe o dia e a fase do seu ciclo, sempre como uma estimativa, sem diagnóstico.',
+        passos: [
+          'Conte quando começou sua última menstruação e quantos dias o ciclo costuma durar. O app mostra o dia do ciclo e a fase estimada.',
+          'Quando a menstruação começar de novo, toque em "Minha menstruação começou" para registrar o novo início.',
+          'No calendário, cada dia mostra a cor e a inicial da fase. Embaixo, textos curtos ajudam a entender o seu momento.',
+        ],
+      },
+      {
+        id: 'tarefas',
+        aba: 'Tarefas',
         titulo: 'Descanso também faz parte',
         texto:
           'Oscilar ao longo do ciclo é normal. Aqui não tem pontuação nem contagem do que ficou para depois.',
+        passos: [
+          'Crie uma tarefa e conte a prioridade, o prazo e quanta energia ela pede.',
+          'Quando terminar, conclua a tarefa. As concluídas ficam numa lista à parte.',
+          'Precisa de outro dia? Adie para a data que fizer sentido, sem aviso de atraso.',
+        ],
       },
       {
+        id: 'acolhimento',
+        aba: 'Acolhimento',
+        titulo: 'Um respiro quando precisar',
+        texto: 'Práticas curtas de cuidado para o dia, como um convite, nunca como tarefa.',
+        passos: [
+          'Veja as práticas sugeridas para hoje, cada uma com o tempo que leva.',
+          'Cada cartão explica, em poucas palavras, como fazer. Fazer ou não é escolha sua.',
+          'As sugestões mudam a cada dia, e nada disso fica registrado.',
+        ],
+      },
+      {
+        id: 'conta',
+        aba: 'Conta',
         titulo: 'Seus dados ficam com você',
         texto:
           'O que você registra sobre o ciclo e os sintomas é só seu, longe de gestores ou de qualquer outra pessoa.',
+        passos: [
+          'Proteja o app com um PIN: quatro dígitos ou quatro toques nas pétalas de uma flor.',
+          'Releia quando quiser os termos de uso, que explicam como seus dados são usados.',
+          'Se decidir sair de vez, exclua a conta e tudo o que você registrou é apagado.',
+        ],
       },
-    ],
+    ] as const,
+    onde: (aba: string) => `Na aba ${aba}`,
+    abrir: 'Ver como funciona',
+    fechar: 'Mostrar menos',
+    // O leitor de tela lê o ponto inteiro de uma vez e anuncia se está aberto.
+    rotuloPonto: ({ aba, titulo, texto }: { aba: string; titulo: string; texto: string }) =>
+      `${titulo}. ${texto} Na aba ${aba}.`,
+    dicaPonto: 'Mostra ou esconde os passos desta parte do app',
     comecar: 'Começar',
     consultar: 'Sobre o MindCycle',
     voltar: 'Voltar à conta',
