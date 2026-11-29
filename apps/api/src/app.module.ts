@@ -12,6 +12,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { CheckinModule } from './modules/checkin/checkin.module.js';
 import { ConsentModule } from './modules/consent/consent.module.js';
 import { CycleModule } from './modules/cycle/cycle.module.js';
+import { DiagnosesModule } from './modules/diagnoses/diagnoses.module.js';
 import { MedicationsModule } from './modules/medications/medications.module.js';
 import { PlanningModule } from './modules/planning/planning.module.js';
 import { TasksModule } from './modules/tasks/tasks.module.js';
@@ -58,6 +59,7 @@ import { SaudeController } from './saude.controller.js';
     AcolhimentoModule,
     PlanningModule,
     MedicationsModule,
+    DiagnosesModule,
   ],
   controllers: [SaudeController],
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],

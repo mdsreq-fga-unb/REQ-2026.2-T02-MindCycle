@@ -7,7 +7,7 @@ import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { espaco } from '@/ui/tema';
 
-// Dados da conta, saída, exclusão (HU36), PIN (HU11) e dados de saúde (HU30).
+// Dados da conta, saída, exclusão (HU36), PIN (HU11) e dados de saúde (HU30, HU34).
 export default function Conta() {
   const { conta, sair } = useSessao();
 
@@ -24,6 +24,11 @@ export default function Conta() {
           titulo={textos.conta.medicacoes}
           variante="secundario"
           onPress={() => router.push('/medicacoes')}
+        />
+        <Botao
+          titulo={textos.conta.diagnosticos}
+          variante="secundario"
+          onPress={() => router.push('/diagnosticos')}
         />
       </View>
       <Botao titulo={textos.termos.consultar} variante="link" onPress={() => router.push('/termos-consultar')} />
