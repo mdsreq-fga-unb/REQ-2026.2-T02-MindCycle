@@ -31,16 +31,28 @@ export function SecaoNotificacoes() {
   };
   const faltaPermissao = atuais.ativas && permissao.estado !== null &&
     permissao.estado !== 'concedida';
+  const bloqueada = permissao.estado === 'bloqueada';
   const ocupada = atualizacao.isPending || pedindoPermissao;
 
-  async function pedirPermissao() {
+  async function pedirPermissao(): Promise<EstadoPermissao | null> {
     setPedindoPermissao(true);
     try {
-      permissao.atualizar(await agendadorDoAparelho.pedirPermissao());
+      const estado = await agendadorDoAparelho.pedirPermissao();
+      permissao.atualizar(estado);
+      return estado;
     } catch (erro) {
       avisarEmDev(erro);
+      return null;
     } finally {
       setPedindoPermissao(false);
+    }
+  }
+
+  // A pessoa pediu para permitir. Se o sistema não mostra mais o diálogo, o único
+  // caminho são as configurações: abre direto, em vez de um toque sem efeito.
+  async function tentarPermitir() {
+    if ((await pedirPermissao()) === 'bloqueada') {
+      await Linking.openSettings().catch(avisarEmDev);
     }
   }
 
@@ -72,17 +84,19 @@ export function SecaoNotificacoes() {
       />
       {faltaPermissao && (
         <>
-          <Texto>{permissao.estado === 'negada' ? t.bloqueadas : t.permissaoPendente}</Texto>
-          <Botao
-            titulo={t.tentarPermissao}
-            variante="secundario"
-            desabilitado={ocupada}
-            onPress={() => void pedirPermissao()}
-          />
+          <Texto>{bloqueada ? t.bloqueadas : t.permissaoPendente}</Texto>
+          {!bloqueada && (
+            <Botao
+              titulo={t.tentarPermissao}
+              variante="secundario"
+              desabilitado={ocupada}
+              onPress={() => void tentarPermitir()}
+            />
+          )}
           <Botao
             titulo={t.abrirConfiguracoes}
             variante="secundario"
-            onPress={() => void Linking.openSettings()}
+            onPress={() => void Linking.openSettings().catch(avisarEmDev)}
           />
         </>
       )}

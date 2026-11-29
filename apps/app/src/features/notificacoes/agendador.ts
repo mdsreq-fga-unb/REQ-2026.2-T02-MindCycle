@@ -4,7 +4,12 @@ import type { NotificacaoComposta } from '@mindcycle/shared';
 // HU29. A única porta do app para o agendador do sistema: o resto do código fala
 // com esta interface, e os testes trocam a implementação por uma falsa.
 
-export type EstadoPermissao = 'concedida' | 'negada' | 'indeterminada';
+/**
+ * `pode-pedir`: o sistema ainda mostra o diálogo de permissão.
+ * `bloqueada`: o sistema não mostra mais o diálogo (no Android, depois de recusas
+ * ou do diálogo fechado algumas vezes); só as configurações do aparelho liberam.
+ */
+export type EstadoPermissao = 'concedida' | 'pode-pedir' | 'bloqueada';
 
 /** Quando disparar: o instante exato fica com HU03/HU14; aqui vale qualquer data. */
 export interface Gatilho {
@@ -23,7 +28,8 @@ function paraEstado(status: Notifications.NotificationPermissionsStatus): Estado
   if (status.granted) {
     return 'concedida';
   }
-  return status.status === 'undetermined' ? 'indeterminada' : 'negada';
+  // Pedir de novo com canAskAgain falso volta "negada" na hora, sem diálogo.
+  return status.canAskAgain ? 'pode-pedir' : 'bloqueada';
 }
 
 export const agendadorDoAparelho: Agendador = {

@@ -75,7 +75,7 @@ describe('Controle de notificações (HU29)', () => {
     expect(n.dados).toEqual({ tipo: 'resumo' });
   });
 
-  it.each(['negada', 'indeterminada'] as const)(
+  it.each(['bloqueada', 'pode-pedir'] as const)(
     'sem permissão (%s) não agenda, mas a preferência continua valendo',
     async (estado) => {
       agendador.estado = estado;

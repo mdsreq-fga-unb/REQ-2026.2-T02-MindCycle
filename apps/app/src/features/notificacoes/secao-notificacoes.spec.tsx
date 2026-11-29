@@ -55,7 +55,7 @@ describe('Gerenciar notificações na aba Conta (HU29)', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     jest.clearAllMocks();
-    agendador.permissao.mockResolvedValue('indeterminada');
+    agendador.permissao.mockResolvedValue('pode-pedir');
     agendador.cancelarTodos.mockResolvedValue();
     atualizar.mockImplementation(async (dados) => ({ ...dados, atualizadoEm: 'agora' }));
   });
@@ -82,7 +82,7 @@ describe('Gerenciar notificações na aba Conta (HU29)', () => {
 
   it('com a permissão negada, mantém ligada, explica e oferece as configurações', async () => {
     consultar.mockResolvedValue(prefs(false, false));
-    agendador.pedirPermissao.mockResolvedValue('negada');
+    agendador.pedirPermissao.mockResolvedValue('bloqueada');
     const abrirConfiguracoes = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
     const { ativas } = await abrir();
     await fireEvent(ativas, 'valueChange', true);
@@ -93,26 +93,46 @@ describe('Gerenciar notificações na aba Conta (HU29)', () => {
     expect(abrirConfiguracoes).toHaveBeenCalled();
   });
 
-  it.each(['indeterminada', 'negada'] as const)(
-    'permite pedir novamente a permissão quando o primeiro pedido retorna %s',
-    async (estado) => {
-      consultar.mockResolvedValue(prefs(false, false));
-      agendador.pedirPermissao.mockResolvedValueOnce(estado).mockResolvedValueOnce('concedida');
-      const { ativas } = await abrir();
-      await fireEvent(ativas, 'valueChange', true);
+  it('com o diálogo fechado sem resposta, permite pedir a permissão de novo', async () => {
+    consultar.mockResolvedValue(prefs(false, false));
+    agendador.pedirPermissao
+      .mockResolvedValueOnce('pode-pedir')
+      .mockResolvedValueOnce('concedida');
+    const { ativas } = await abrir();
+    await fireEvent(ativas, 'valueChange', true);
 
-      await fireEvent.press(await screen.findByText(t.tentarPermissao));
-      expect(agendador.pedirPermissao).toHaveBeenCalledTimes(2);
-      await waitFor(() =>
-        expect(screen.queryByText(t.tentarPermissao)).toBeNull(),
-      );
-      expect(atualizar).toHaveBeenCalledTimes(1);
-    },
-  );
+    await fireEvent.press(await screen.findByText(t.tentarPermissao));
+    expect(agendador.pedirPermissao).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(screen.queryByText(t.tentarPermissao)).toBeNull());
+    expect(atualizar).toHaveBeenCalledTimes(1);
+  });
+
+  it('bloqueada no sistema, não oferece um pedido que não abre diálogo', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('bloqueada');
+    await abrir();
+    expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
+    expect(screen.queryByText(t.tentarPermissao)).toBeNull();
+    expect(screen.getByText(t.abrirConfiguracoes)).toBeTruthy();
+  });
+
+  it('se o sistema deixa de mostrar o diálogo ao tentar de novo, abre as configurações', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('pode-pedir');
+    agendador.pedirPermissao.mockResolvedValue('bloqueada');
+    const abrirConfiguracoes = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    await abrir();
+
+    await fireEvent.press(await screen.findByText(t.tentarPermissao));
+
+    await waitFor(() => expect(abrirConfiguracoes).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
+    expect(screen.queryByText(t.tentarPermissao)).toBeNull();
+  });
 
   it('revogada nas configurações, avisa do bloqueio ao abrir a tela', async () => {
     consultar.mockResolvedValue(prefs(true, false));
-    agendador.permissao.mockResolvedValue('negada');
+    agendador.permissao.mockResolvedValue('bloqueada');
     await abrir();
     expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
   });
@@ -142,7 +162,7 @@ describe('Gerenciar notificações na aba Conta (HU29)', () => {
 
   it('relê a permissão ao voltar ao app e tira o aviso se ela foi liberada', async () => {
     consultar.mockResolvedValue(prefs(true, false));
-    agendador.permissao.mockResolvedValue('negada');
+    agendador.permissao.mockResolvedValue('bloqueada');
     const ouvintes: ((estado: string) => void)[] = [];
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_tipo, ouvinte) => {
       ouvintes.push(ouvinte as (estado: string) => void);
