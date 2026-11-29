@@ -680,7 +680,7 @@ export const textos = {
     // o que é contexto, e não conteúdo, desceu para o rodapé.
     sugestoes: {
       convite: 'Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.',
-      rodape: 'As sugestões mudam a cada dia. Nada fica registrado.',
+      rodape: 'As sugestões mudam a cada dia. Só as práticas que você guardar ficam registradas.',
       carregando: 'Carregando as sugestões de hoje...',
       vazio: 'Hoje não há sugestões.',
       duracao: (minutos: number) => duracaoPorExtenso(minutos),
@@ -709,6 +709,17 @@ export const textos = {
         anotar_tres_coisas: 'Escreva três coisas boas de hoje, mesmo pequenas.',
         compressa_morna: 'Deixe uma bolsa ou toalha morna onde o corpo pedir.',
       } satisfies Record<PraticaAcolhimento, string>,
+    },
+    // HU33. Guardar é escolha da usuária, nunca pedido do app: não há contagem
+    // nem lembrete, e a seção vazia só explica para que ela serve.
+    favoritas: {
+      titulo: 'Suas favoritas',
+      vazio: 'Quando uma prática fizer bem, você pode guardá-la aqui para encontrar depois.',
+      carregando: 'Carregando as suas favoritas...',
+      // O controle é só um coração: estes rótulos são o que o leitor de tela lê,
+      // junto do estado "selecionado", e dizem o que o toque vai fazer.
+      guardar: (nome: string) => `Guardar ${nome} como favorita`,
+      tirar: (nome: string) => `Tirar ${nome} das favoritas`,
     },
   },
   conta: {
