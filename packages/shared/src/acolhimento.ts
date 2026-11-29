@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { diasEntre, type DataLocal } from './datas.js';
+import { diasEntre, dataLocalSchema, type DataLocal } from './datas.js';
 
 // HU21. O que torna uma sugestão válida é ela apresentar uma prática BREVE de
 // autocuidado, e "breve" aqui é um limite de verdade, não uma intenção: nenhuma
@@ -136,4 +136,25 @@ export function mensagemDoDia(data: DataLocal): MensagemAcolhimentoId {
   const passo = diasEntre(EPOCA, data);
   const indice = ((passo % total) + total) % total;
   return MENSAGENS_ACOLHIMENTO[indice]!;
+}
+
+// ── HU24 ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Corpo do POST para registrar que a usuária realizou uma prática.
+ * `dataLocal` é informado pelo app (pode ser o dia atual ou um dia anterior);
+ * datas futuras são rejeitadas pela API.
+ */
+export const registroAtividadeSchema = z.object({
+  pratica: praticaAcolhimentoSchema,
+  dataLocal: dataLocalSchema,
+});
+export type RegistroAtividadeDto = z.infer<typeof registroAtividadeSchema>;
+
+/** Uma realização de prática de acolhimento registrada pela usuária. */
+export interface AtividadeAcolhimento {
+  id: string;
+  pratica: PraticaAcolhimento;
+  dataLocal: DataLocal;
+  registradoEm: string;
 }
