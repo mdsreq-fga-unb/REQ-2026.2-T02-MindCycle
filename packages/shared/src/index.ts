@@ -8,6 +8,7 @@ export * from './datas.js';
 export * from './erros.js';
 export * from './estimador-de-fase.js';
 export * from './fases.js';
+export * from './notificacoes.js';
 export * from './pin.js';
 export * from './planejamento.js';
 export * from './sintomas-da-fase.js';

@@ -1,0 +1,38 @@
+import * as Notifications from 'expo-notifications';
+import type { NotificacaoComposta } from '@mindcycle/shared';
+
+// HU29. A única porta do app para o agendador do sistema: o resto do código fala
+// com esta interface, e os testes trocam a implementação por uma falsa.
+
+export type EstadoPermissao = 'concedida' | 'negada' | 'indeterminada';
+
+/** Quando disparar: o instante exato fica com HU03/HU14; aqui vale qualquer data. */
+export interface Gatilho {
+  em: Date;
+}
+
+export interface Agendador {
+  permissao(): Promise<EstadoPermissao>;
+  pedirPermissao(): Promise<EstadoPermissao>;
+  agendar(notificacao: NotificacaoComposta, gatilho: Gatilho): Promise<string>;
+  /** Cancela todos os agendamentos deste aparelho. Não restaura nada depois. */
+  cancelarTodos(): Promise<void>;
+}
+
+function paraEstado(status: Notifications.NotificationPermissionsStatus): EstadoPermissao {
+  if (status.granted) {
+    return 'concedida';
+  }
+  return status.status === 'undetermined' ? 'indeterminada' : 'negada';
+}
+
+export const agendadorDoAparelho: Agendador = {
+  permissao: async () => paraEstado(await Notifications.getPermissionsAsync()),
+  pedirPermissao: async () => paraEstado(await Notifications.requestPermissionsAsync()),
+  agendar: (notificacao, gatilho) =>
+    Notifications.scheduleNotificationAsync({
+      content: { title: notificacao.titulo, body: notificacao.corpo, data: notificacao.dados },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: gatilho.em },
+    }),
+  cancelarTodos: () => Notifications.cancelAllScheduledNotificationsAsync(),
+};

@@ -1,0 +1,188 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { AppState, Linking } from 'react-native';
+import type { PreferenciasNotificacao } from '@mindcycle/shared';
+
+import { api } from '@/api/endpoints';
+import { textos } from '@/textos';
+
+import { agendadorDoAparelho } from './agendador';
+import { SecaoNotificacoes } from './secao-notificacoes';
+
+jest.mock('expo-notifications', () => ({}));
+jest.mock('@/api/endpoints', () => ({
+  api: { preferenciasNotificacao: jest.fn(), atualizarPreferenciasNotificacao: jest.fn() },
+}));
+jest.mock('./agendador', () => ({
+  agendadorDoAparelho: {
+    permissao: jest.fn(),
+    pedirPermissao: jest.fn(),
+    agendar: jest.fn(),
+    cancelarTodos: jest.fn(),
+  },
+}));
+
+const t = textos.notificacoes;
+const consultar = jest.mocked(api.preferenciasNotificacao);
+const atualizar = jest.mocked(api.atualizarPreferenciasNotificacao);
+const agendador = jest.mocked(agendadorDoAparelho);
+
+const prefs = (ativas: boolean, detalhesDoCiclo: boolean): PreferenciasNotificacao => ({
+  ativas,
+  detalhesDoCiclo,
+  atualizadoEm: null,
+});
+
+const novoCliente = () =>
+  new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
+
+async function abrir() {
+  await render(
+    <QueryClientProvider client={novoCliente()}>
+      <SecaoNotificacoes />
+    </QueryClientProvider>,
+  );
+  return {
+    ativas: await screen.findByLabelText(t.ativas),
+    detalhes: screen.getByLabelText(t.detalhes),
+  };
+}
+
+describe('Gerenciar notificações na aba Conta (HU29)', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    agendador.permissao.mockResolvedValue('indeterminada');
+    agendador.cancelarTodos.mockResolvedValue();
+    atualizar.mockImplementation(async (dados) => ({ ...dados, atualizadoEm: 'agora' }));
+  });
+
+  it('começa com tudo desligado e sem pedir permissão', async () => {
+    consultar.mockResolvedValue(prefs(false, false));
+    const { ativas, detalhes } = await abrir();
+    expect(ativas.props.value).toBe(false);
+    expect(detalhes.props.value).toBe(false);
+    expect(agendador.pedirPermissao).not.toHaveBeenCalled();
+  });
+
+  it('ao ligar, pede a permissão nativa e grava a preferência', async () => {
+    consultar.mockResolvedValue(prefs(false, false));
+    agendador.pedirPermissao.mockResolvedValue('concedida');
+    const { ativas } = await abrir();
+    await fireEvent(ativas, 'valueChange', true);
+    await waitFor(() =>
+      expect(atualizar).toHaveBeenCalledWith({ ativas: true, detalhesDoCiclo: false }),
+    );
+    expect(agendador.pedirPermissao).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(t.bloqueadas)).toBeNull();
+  });
+
+  it('com a permissão negada, mantém ligada, explica e oferece as configurações', async () => {
+    consultar.mockResolvedValue(prefs(false, false));
+    agendador.pedirPermissao.mockResolvedValue('negada');
+    const abrirConfiguracoes = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    const { ativas } = await abrir();
+    await fireEvent(ativas, 'valueChange', true);
+
+    expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
+    expect(atualizar).toHaveBeenCalledWith({ ativas: true, detalhesDoCiclo: false });
+    await fireEvent.press(screen.getByText(t.abrirConfiguracoes));
+    expect(abrirConfiguracoes).toHaveBeenCalled();
+  });
+
+  it.each(['indeterminada', 'negada'] as const)(
+    'permite pedir novamente a permissão quando o primeiro pedido retorna %s',
+    async (estado) => {
+      consultar.mockResolvedValue(prefs(false, false));
+      agendador.pedirPermissao.mockResolvedValueOnce(estado).mockResolvedValueOnce('concedida');
+      const { ativas } = await abrir();
+      await fireEvent(ativas, 'valueChange', true);
+
+      await fireEvent.press(await screen.findByText(t.tentarPermissao));
+      expect(agendador.pedirPermissao).toHaveBeenCalledTimes(2);
+      await waitFor(() =>
+        expect(screen.queryByText(t.tentarPermissao)).toBeNull(),
+      );
+      expect(atualizar).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('revogada nas configurações, avisa do bloqueio ao abrir a tela', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('negada');
+    await abrir();
+    expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
+  });
+
+  it('ao desligar, cancela os agendamentos deste aparelho na hora', async () => {
+    consultar.mockResolvedValue(prefs(true, true));
+    agendador.permissao.mockResolvedValue('concedida');
+    const { ativas } = await abrir();
+    await fireEvent(ativas, 'valueChange', false);
+    await waitFor(() =>
+      expect(atualizar).toHaveBeenCalledWith({ ativas: false, detalhesDoCiclo: true }),
+    );
+    expect(agendador.cancelarTodos).toHaveBeenCalled();
+    expect(agendador.pedirPermissao).not.toHaveBeenCalled();
+  });
+
+  it('liga os detalhes do ciclo sem mexer nas notificações', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('concedida');
+    const { detalhes } = await abrir();
+    await fireEvent(detalhes, 'valueChange', true);
+    await waitFor(() =>
+      expect(atualizar).toHaveBeenCalledWith({ ativas: true, detalhesDoCiclo: true }),
+    );
+    expect(agendador.cancelarTodos).not.toHaveBeenCalled();
+  });
+
+  it('relê a permissão ao voltar ao app e tira o aviso se ela foi liberada', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('negada');
+    const ouvintes: ((estado: string) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_tipo, ouvinte) => {
+      ouvintes.push(ouvinte as (estado: string) => void);
+      return { remove: jest.fn() } as never;
+    });
+    await abrir();
+    expect(await screen.findByText(t.bloqueadas)).toBeTruthy();
+
+    agendador.permissao.mockResolvedValue('concedida');
+    ouvintes.forEach((ouvinte) => ouvinte('active'));
+    await waitFor(() => expect(screen.queryByText(t.bloqueadas)).toBeNull());
+  });
+
+  it('se o pedido nativo de permissão falhar, ainda grava a preferência', async () => {
+    consultar.mockResolvedValue(prefs(false, false));
+    agendador.pedirPermissao.mockRejectedValue(new Error('módulo nativo'));
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const { ativas } = await abrir();
+    await fireEvent(ativas, 'valueChange', true);
+    await waitFor(() =>
+      expect(atualizar).toHaveBeenCalledWith({ ativas: true, detalhesDoCiclo: false }),
+    );
+  });
+
+  it('enquanto salva, os interruptores ficam desabilitados e um segundo toque não envia', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    agendador.permissao.mockResolvedValue('concedida');
+    atualizar.mockImplementation(() => new Promise(() => {}));
+    const { detalhes } = await abrir();
+    await fireEvent(detalhes, 'valueChange', true);
+    await waitFor(() => expect(screen.getByLabelText(t.detalhes).props.disabled).toBe(true));
+    await fireEvent(screen.getByLabelText(t.detalhes), 'valueChange', false);
+    expect(atualizar).toHaveBeenCalledTimes(1);
+  });
+
+  it('se a API falhar, mostra o aviso para tentar de novo', async () => {
+    consultar.mockResolvedValue(prefs(true, false));
+    atualizar.mockRejectedValue(new Error('sem rede'));
+    const { detalhes } = await abrir();
+    await fireEvent(detalhes, 'valueChange', true);
+    expect(await screen.findByText(t.erro)).toBeTruthy();
+  });
+});

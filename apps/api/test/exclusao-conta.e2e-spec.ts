@@ -75,6 +75,11 @@ const tabelasDaUsuaria: {
       prisma.sinalizacaoSobrecarga.count({ where: { usuariaId } }),
   },
   {
+    tabela: 'preferencias_notificacao',
+    contar: (prisma, usuariaId) =>
+      prisma.preferenciasNotificacao.count({ where: { usuariaId } }),
+  },
+  {
     // Sem FK: a cascata não alcança, a exclusão apaga explicitamente.
     tabela: 'refresh_tokens',
     contar: (prisma, userId) =>
@@ -96,7 +101,7 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await app.close();
   });
 
-  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga e um pedido de recuperação de acesso. */
+  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, preferências de notificação e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
     await request(servidor())
@@ -167,6 +172,12 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .post(`/tarefas/${tarefa.id}/conclusao`)
       .auth(tokens.accessToken, { type: 'bearer' })
       .send({})
+      .expect(200);
+    // HU29: a linha só nasce na primeira mudança das preferências.
+    await request(servidor())
+      .put('/notificacoes/preferencias')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ ativas: true, detalhesDoCiclo: false })
       .expect(200);
     await request(servidor())
       .post('/auth/recuperacao')
