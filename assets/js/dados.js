@@ -11,7 +11,7 @@
 const DADOS = {
   // Iteração em andamento. Muda a cada duas semanas, junto com o cronograma
   // (cronograma, abaixo) e o estado das iterações (fases[].iteracoes).
-  iteracaoAtual: 6,
+  iteracaoAtual: 8,
 
   // Histórias que já atenderam ao DoR. Não edite: a lista é calculada no fim
   // deste arquivo a partir de aplicacaoDor. Essa prontidao e independente
@@ -2718,8 +2718,19 @@ const DADOS = {
           nome: 'Iteração 6',
           numero: 6,
           periodo: '03/11 a 16/11/2026',
-          estado: 'Iteração atual',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o primeiro incremento.',
+          registro: {
+            compromisso: 'Implementar as histórias do MVP, cada uma num PR revisado, com testes e CI verde, e publicar a API e o APK de teste.',
+            responsaveis: 'Esqueleto, hospedagem e conta: Tiago (HU25, HU36, HU26, HU11, HU06, HU07, HU17, HU04). Tarefas e termos: Arthur (HU18, HU12, HU16, HU19, HU20). Planejamento do dia e sobrecarga: Ana Luisa (HU13, HU15, HU02). Acolhimento: Luana (HU21) e Gustavo (HU22). Ciclo: Pedro Ian (HU28, HU05, HU10, HU01, HU09).',
+            resultado: 'As 23 histórias do MVP foram integradas na main entre 14 e 16/11/2026, cada uma verificada pela equipe na revisão do PR e nos testes, com a API publicada no Render e o APK gerado pelo CI. Nenhuma foi validada com a cliente na iteração.',
+            pendencias: [
+              'A avaliação externa de todas as histórias ficou pendente: a situação de cada uma está na página DoR e DoD.',
+              'O modelo das fases (HU05), os sintomas comuns (HU01) e os conteúdos (HU09) aguardam a revisão da Dra. Cláudia. O PR #120 mostra a diferença: revisão, correções e checks concluídos, conteúdo ainda não validado.',
+              'O texto dos termos de uso aguarda a revisão da cliente (issue #55).'
+            ],
+            decisaoProxima: 'Na mudança de 16/11/2026, a primeira semana da antiga Iteração 7 passou para a Construção, para manter o segundo incremento.'
+          },
           nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
             { tipo: 'PR #57', titulo: 'HU25: criar conta', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/57' },
@@ -2743,17 +2754,28 @@ const DADOS = {
             { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
             { tipo: 'PR #119', titulo: 'HU01: consultar sintomas comuns da fase', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/119' },
             { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
-          ],
-          atual: true
+          ]
         },
         {
           nome: 'Iteração 7',
           numero: 7,
           periodo: '17/11 a 23/11/2026',
-          estado: 'Prevista',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o segundo incremento.',
+          registro: {
+            compromisso: 'Integrar o segundo incremento e apresentar a Unidade 3.',
+            responsaveis: 'Apresentação da Unidade 3: Tiago (PR #138). Documentação final: Allan (PR #137). Cronograma e glossário: Ana Luisa (PR #139).',
+            resultado: 'A equipe apresentou a Unidade 3 em 17/11/2026 e consolidou a documentação do site. Nenhuma história nova foi integrada na semana.',
+            pendencias: [
+              'O segundo incremento não foi integrado dentro da iteração.'
+            ]
+          },
           nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
-          evidencias: []
+          evidencias: [
+            { tipo: 'PR #137', titulo: 'Documentação final da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137' },
+            { tipo: 'PR #138', titulo: 'Vídeo da apresentação da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/138' },
+            { tipo: 'PR #139', titulo: 'Mudança das fases no cronograma e glossário', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/139' }
+          ]
         }
       ]
     },
@@ -2781,10 +2803,27 @@ const DADOS = {
           nome: 'Iteração 8',
           numero: 8,
           periodo: '24/11 a 30/11/2026',
-          estado: 'Prevista',
+          estado: 'Iteração atual',
           objetivo: 'Publicar o MVP, homologá-lo e fechar a entrega.',
+          registro: {
+            compromisso: 'Integrar o segundo incremento, homologar o MVP com a cliente e fechar a entrega.',
+            responsaveis: 'Relatório de sintomas, proposta do sistema e favoritas: Tiago (HU35, HU27, HU33). Notificações: Gustavo (HU29). Medicações e diagnósticos: Pedro Ian (HU30, HU34).',
+            resultado: 'O segundo incremento, com seis histórias de fora do MVP, foi integrado entre 29 e 30/11/2026, verificado pela equipe na revisão dos PRs e nos testes. O MVP segue publicado no Render desde 14/11/2026.',
+            pendencias: [
+              'A homologação do MVP com a cliente e com as usuárias representativas não foi registrada.',
+              'Os termos de uso ganharam as seções de medicações e diagnósticos, que aguardam a revisão da cliente.'
+            ]
+          },
           nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026.',
-          evidencias: []
+          evidencias: [
+            { tipo: 'PR #159', titulo: 'HU35: exportar relatório de sintomas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/159' },
+            { tipo: 'PR #160', titulo: 'HU27: conhecer a proposta do sistema', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/160' },
+            { tipo: 'PR #161', titulo: 'HU33: atividades de acolhimento favoritas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/161' },
+            { tipo: 'PR #162', titulo: 'HU29: gerenciar notificações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/162' },
+            { tipo: 'PR #164', titulo: 'HU30: gerenciar medicações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/164' },
+            { tipo: 'PR #165', titulo: 'HU34: registrar diagnósticos prévios', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/165' }
+          ],
+          atual: true
         }
       ]
     }
