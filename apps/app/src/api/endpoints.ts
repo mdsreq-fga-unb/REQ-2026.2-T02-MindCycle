@@ -61,6 +61,8 @@ export const api = {
     pedir<void>('/conta/exclusao', { metodo: 'POST', corpo: dados }),
   definirPin: (dados: DefinicaoPinDto) =>
     pedir<void>('/conta/pin', { metodo: 'PUT', corpo: dados }),
+  conferirSenha: (senha: string) =>
+    pedir<void>('/conta/pin/senha', { metodo: 'POST', corpo: { senha } }),
   removerPin: (senha: string) =>
     pedir<void>('/conta/pin', { metodo: 'DELETE', corpo: { senha } }),
   verificarPin: (pin: Pin) =>

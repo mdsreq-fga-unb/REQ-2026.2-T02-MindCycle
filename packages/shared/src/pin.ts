@@ -48,6 +48,13 @@ export const remocaoPinSchema = z.object({
 });
 export type RemocaoPinDto = z.infer<typeof remocaoPinSchema>;
 
+// Antes de pedir o PIN novo, o app confere a senha sozinha: assim a usuária não
+// escolhe e repete um PIN para só no fim descobrir que errou a senha.
+export const conferenciaSenhaSchema = z.object({
+  senha: z.string().max(128),
+});
+export type ConferenciaSenhaDto = z.infer<typeof conferenciaSenhaSchema>;
+
 // A faixa mais larga: o servidor confere contra o tipo guardado, e uma pétala
 // fora da faixa é só um PIN incorreto, que conta tentativa.
 export const verificacaoPinSchema = z.object({
