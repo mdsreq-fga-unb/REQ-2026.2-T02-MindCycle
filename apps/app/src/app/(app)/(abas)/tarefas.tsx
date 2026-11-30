@@ -8,18 +8,20 @@ import { useTarefas } from '@/features/tarefas/consulta';
 import { useSessao } from '@/sessao/sessao';
 import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
+import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { Aviso, Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { cores, espaco, raio } from '@/ui/tema';
 
 // HU16 a HU20: o detalhe edita/exclui/conclui; a lista mantém o adiamento.
 export default function Tarefas() {
   const corDaFase = useCorDaFaseHoje();
+  const atualizar = useAtualizarTela();
   const [concluidas, setConcluidas] = useState(false);
   const tarefas = useTarefas(concluidas);
   const { conta } = useSessao();
 
   return (
-    <Tela naAba fundo="mare" corDaFase={corDaFase}>
+    <Tela naAba aoAtualizar={atualizar} fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.tarefas.titulo}</Titulo>
       <Botao titulo={textos.tarefas.novaTarefa} onPress={() => router.push('/tarefa-nova')} />
       <View accessibilityRole="radiogroup" style={styles.abas}>

@@ -7,7 +7,7 @@ import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
 
 import { chaveMedicacoes, useMedicacoes } from './consulta';
 import { FormularioMedicacao } from './formulario-medicacao';
@@ -170,9 +170,8 @@ const styles = StyleSheet.create({
     gap: espaco.sm,
     padding: espaco.md,
     borderRadius: raio.cartao,
-    borderWidth: 1,
-    borderColor: cores.blush,
-    backgroundColor: cores.white,
+    ...sombra.cartao,
+    backgroundColor: papeis.superficie,
   },
   vazio: { gap: espaco.xs, paddingVertical: espaco.sm },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, flexWrap: 'wrap' },

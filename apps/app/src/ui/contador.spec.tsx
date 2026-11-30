@@ -1,5 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import { PixelRatio } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { useState } from 'react';
 
 import { Contador } from './componentes';
 
@@ -66,5 +69,27 @@ describe('Contador', () => {
     expect(diminuir).toBeDisabled();
     await fireEvent.press(diminuir);
     expect(aoMudar).not.toHaveBeenCalled();
+  });
+
+  it('depois do "+", o valor novo aparece', async () => {
+    function Controlado() {
+      const [valor, setValor] = useState<number | null>(28);
+      return <Contador {...props} valor={valor} aoMudar={setValor} />;
+    }
+    await render(<Controlado />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Aumentar um dia' }));
+    expect(screen.getByText('29 dias')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Diminuir um dia' }));
+    expect(screen.getByText('28 dias')).toBeTruthy();
+  });
+
+  // Ponto de atenção 2: com a fonte ampliada, o valor segue lido pelo texto.
+  it('com a fonte em escala 2, o valor continua encontrável', async () => {
+    const espiao = jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(2);
+    await render(<Contador {...props} valor={30} aoMudar={jest.fn()} />);
+
+    expect(screen.getByText('30 dias')).toBeTruthy();
+    espiao.mockRestore();
   });
 });

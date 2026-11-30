@@ -3,7 +3,8 @@ import { AppState, Linking, View } from 'react-native';
 import type { PreferenciasNotificacaoDto } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
-import { Aviso, Botao, Interruptor, Texto, Titulo } from '@/ui/componentes';
+import { Aviso, Botao, Interruptor, Texto, TituloSecao } from '@/ui/componentes';
+import { Cartao } from '@/ui/cartao';
 import { espaco } from '@/ui/tema';
 
 import { agendadorDoAparelho, type EstadoPermissao } from './agendador';
@@ -74,8 +75,9 @@ export function SecaoNotificacoes() {
 
   return (
     <View style={{ gap: espaco.sm }}>
-      <Titulo>{t.titulo}</Titulo>
+      <TituloSecao>{t.titulo}</TituloSecao>
       <Texto suave>{t.intro}</Texto>
+      <Cartao>
       <Interruptor
         rotulo={t.ativas}
         valor={atuais.ativas}
@@ -107,6 +109,7 @@ export function SecaoNotificacoes() {
         desabilitado={ocupada}
       />
       <Texto suave>{t.detalhesExplicacao}</Texto>
+      </Cartao>
       <Aviso>{atualizacao.isError && t.erro}</Aviso>
     </View>
   );

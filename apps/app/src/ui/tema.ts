@@ -39,6 +39,44 @@ export const coresFaseSuave = {
 /** Fraunces (assets/brand) para títulos; carregada em app/_layout.tsx. */
 export const fonteTitulo = 'Fraunces-SemiBold';
 
+// Cores por papel: os componentes usam estas, não as da marca direto. Pares medidos
+// em tema.spec.ts (AA, RNF11): textoSuave sobre superficieSuave 4,80; perigo sobre
+// branco 6,74 e sobre o fundo 6,10.
+export const papeis = {
+  fundo: cores.ground,
+  superficie: cores.white,
+  superficieSuave: cores.blush,
+  texto: cores.ink,
+  textoSuave: cores.inkSoft,
+  acento: cores.rose,
+  acentoTexto: cores.plum,
+  // Só para a ação que apaga dados (excluir conta): um vinho, distinto do plum.
+  perigo: '#A3324B',
+} as const;
+
+// Escala de tipos. A Fraunces fica nos títulos de tela e de seção, como na aba
+// Ciclo; o resto usa a fonte do sistema. O arquivo da Fraunces só tem o peso SemiBold.
+export const tipos = {
+  titulo: { fontFamily: fonteTitulo, fontSize: 30, lineHeight: 36, color: cores.ink },
+  secao: { fontFamily: fonteTitulo, fontSize: 22, lineHeight: 28, color: cores.ink },
+  cartao: { fontSize: 18, lineHeight: 24, fontWeight: '600', color: cores.ink },
+  corpo: { fontSize: 16, lineHeight: 24, color: cores.ink },
+  apoio: { fontSize: 15, lineHeight: 22, color: cores.inkSoft },
+  rotulo: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: cores.ink },
+  legenda: { fontSize: 13, lineHeight: 18, color: cores.inkSoft },
+} as const;
+
+// Profundidade suave para cartões, no lugar da borda clara.
+export const sombra = {
+  cartao: {
+    shadowColor: cores.ink,
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+} as const;
+
 export const espaco = {
   xs: 4,
   sm: 8,

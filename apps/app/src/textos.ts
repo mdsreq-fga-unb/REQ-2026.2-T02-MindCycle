@@ -33,6 +33,8 @@ const MESES = [
   'Dezembro',
 ];
 
+const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
 const NOMES_FASE = {
   menstrual: 'Menstrual',
   folicular: 'Folicular',
@@ -208,6 +210,13 @@ export const textos = {
   },
   hoje: {
     titulo: 'Hoje',
+    /** "Segunda, 30 de novembro · fase lútea, dia 21"; sem fase, só a data. */
+    subtitulo: (diaDaSemana: number, dia: number, mes: number, fase?: Fase, diaDoCiclo?: number) => {
+      const data = `${DIAS_DA_SEMANA[diaDaSemana]}, ${dia} de ${MESES[mes - 1].toLowerCase()}`;
+      return fase && diaDoCiclo
+        ? `${data} · fase ${NOMES_FASE[fase].toLowerCase()}, dia ${diaDoCiclo}`
+        : data;
+    },
     // HU13
     plano: {
       titulo: 'Suas tarefas de hoje',
@@ -628,7 +637,10 @@ export const textos = {
       titulo: 'Sua lista está livre por enquanto',
       texto: 'Quando quiser, adicione uma tarefa e ela entra no seu planejamento.',
     },
+    relativa: { hoje: 'hoje', amanha: 'amanhã', ontem: 'ontem' },
     item: {
+      /** "Planejada para hoje · prazo amanhã", com datas já relativas. */
+      quando: (planejada: string, prazo: string) => `Planejada para ${planejada} · prazo ${prazo}`,
       dataPlanejada: (data: string) => `Planejada para ${data}`,
       prazo: (data: string) => `Prazo: ${data}`,
       prioridade: (nivel: string) => `Prioridade ${nivel.toLowerCase()}`,
@@ -736,6 +748,8 @@ export const textos = {
     sair: 'Sair',
     excluir: 'Excluir minha conta',
     saude: 'Sua saúde',
+    seguranca: 'Segurança',
+    sobre: 'Sobre',
     medicacoes: 'Medicações',
     diagnosticos: 'Diagnósticos',
   },

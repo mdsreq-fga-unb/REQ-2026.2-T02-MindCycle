@@ -4,7 +4,7 @@ import type { PraticaAcolhimento, SugestaoAcolhimento } from '@mindcycle/shared'
 
 import { textos } from '@/textos';
 import { Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
 
 const t = textos.acolhimento.sugestoes;
 const tf = textos.acolhimento.favoritas;
@@ -130,10 +130,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: espaco.md,
     gap: espaco.sm,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
   conteudo: { flex: 1, gap: espaco.xs },
   // A duração fica ao lado do nome, e desce para baixo dele na fonte ampliada.
