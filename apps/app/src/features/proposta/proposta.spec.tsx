@@ -18,6 +18,9 @@ jest.mock('expo-router', () => ({
 // As seções do PIN e das notificações têm testes e dados próprios: aqui a aba
 // Conta é só o caminho.
 jest.mock('@/features/conta/secao-pin', () => ({ SecaoPin: () => null }));
+// A Conta pinta a onda do fundo com a fase de hoje e liga o puxar para atualizar.
+jest.mock('@/features/ciclo/cor-da-fase', () => ({ useCorDaFaseHoje: () => '#EC6F9C' }));
+jest.mock('@/ui/atualizar-tela', () => ({ useAtualizarTela: () => async () => {} }));
 jest.mock('@/features/notificacoes/secao-notificacoes', () => ({
   SecaoNotificacoes: () => null,
 }));
