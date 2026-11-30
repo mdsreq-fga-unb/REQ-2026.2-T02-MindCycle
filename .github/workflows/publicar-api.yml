@@ -20,13 +20,15 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
     env:
-      # Link de Deploy Hook do serviço no Render (Settings > Deploy Hook). Sem ele,
-      # o deploy continua manual, como descrito em docs/deploy.md.
-      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+      # Só diz se o Deploy Hook do Render (Settings > Deploy Hook) está
+      # configurado. O link em si fica no passo que o usa, longe das actions de
+      # terceiros. Sem ele, o deploy continua manual (docs/deploy.md).
+      TEM_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -39,8 +41,10 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/mindcycle-api
+          # A tag main só sai de execuções na main: rodar à mão em outra branch
+          # publica apenas a sha-<commit>, sem mexer no que o Render usa.
           tags: |
-            type=raw,value=main
+            type=raw,value=main,enable={{is_default_branch}}
             type=sha
       - uses: docker/build-push-action@v6
         with:
@@ -53,12 +57,15 @@ jobs:
           cache-to: type=gha,mode=max
 
       # O Render não percebe sozinho uma imagem nova no GHCR: o Deploy Hook pede
-      # que ele puxe a tag main agora. O link é segredo (quem tem ele dispara
-      # deploys), por isso fica fora do log.
+      # que ele puxe a tag main agora. Só roda na main, que é a única que publica
+      # essa tag. O link é segredo (quem tem ele dispara deploys), por isso fica
+      # fora do log. Sem conexão ou sem resposta em 30 s, o status vira 000.
       - name: Atualizar a API no Render
-        if: env.RENDER_DEPLOY_HOOK != ''
+        if: github.ref == 'refs/heads/main' && env.TEM_HOOK == 'true'
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$RENDER_DEPLOY_HOOK")
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 -X POST "$RENDER_DEPLOY_HOOK") || status=000
           echo "Render respondeu HTTP $status ao Deploy Hook."
           if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
             echo "::error::O Deploy Hook do Render falhou (HTTP $status). Atualize pelo painel: Manual Deploy > Deploy latest reference."
@@ -66,5 +73,5 @@ jobs:
           fi
 
       - name: Avisar que o deploy no Render é manual
-        if: env.RENDER_DEPLOY_HOOK == ''
+        if: github.ref == 'refs/heads/main' && env.TEM_HOOK != 'true'
         run: echo "::notice::Sem o segredo RENDER_DEPLOY_HOOK, a imagem nova não chega ao Render sozinha. Use Manual Deploy > Deploy latest reference no painel do Render."
