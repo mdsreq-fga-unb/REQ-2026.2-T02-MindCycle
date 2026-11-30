@@ -52,7 +52,7 @@ O cálculo do horário (`proximoDisparo`, `HORAS_LEMBRETE` e `HORA_RESUMO`) fica
 
 ## Verificação automatizada
 
-Executada em 29/11/2026:
+Executada em 30/11/2026:
 
 | Comando | Resultado |
 | --- | --- |
@@ -60,7 +60,7 @@ Executada em 29/11/2026:
 | `npm run lint` | Passou. |
 | `npm test` (shared e API) | 133 e 111 testes passaram. |
 | `npm test` (app) | 195 testes passaram, 20 deles novos: 5 em `horario.spec.ts`, 10 em `lembrete-registro.spec.tsx` e 5 em `controle.spec.ts` (ids próprios, registro antigo e aviso atrasado pelo sistema). |
-| `npm run test:e2e` | Não concluído: o PostgreSQL local parou durante a execução. A API não mudou nesta história. |
+| `npm run test:e2e` | 362 testes passaram, com PostgreSQL local. A API não mudou nesta história. |
 
 Os testes cobrem:
 
@@ -78,6 +78,15 @@ Os testes cobrem:
   - nada agendado nem consultado com as notificações desligadas;
   - nada agendado sem permissão.
 
+## Ensaio no Expo Go
+
+Em 30/11/2026, num celular Android com o Expo Go, o horário do meio-dia foi trocado temporariamente por um horário alguns minutos à frente, e um log mostrou os avisos pendentes no sistema. A mudança e o log foram removidos antes do commit. Resultados:
+
+- os lembretes foram agendados com `agendada: true` e apareceram nos pendentes do Android, com `delivery: bestEffort`, o alarme inexato;
+- o aviso foi entregue e saiu dos pendentes, e o próximo do mesmo horário passou para o dia seguinte;
+- a conta testada tem ciclo de 36 dias, fora do modelo de fases, que vai até 35. Por isso o texto foi o neutro, mesmo com as informações do ciclo ligadas, como esperado.
+- Com o "Não perturbe" do aparelho ligado (`interruptionFilter: 2`), os avisos foram entregues sem aparecer na tela. Na hora de conferir, ele precisa estar desligado.
+
 ## Verificação no Android pendente
 
 1. Ligar **Receber notificações**, permitir no aparelho e deixar **Mostrar informações do ciclo** desligado. Antes das 12h, sem registro no dia, conferir que chegam os lembretes das 12h e das 20h, com o texto neutro. Para não esperar, adiantar o relógio do aparelho.
@@ -90,8 +99,8 @@ Os testes cobrem:
 
 - [x] Agendar o lembrete diário respeitando a preferência e a permissão da HU29.
 - [x] Aplicar o sigilo ao texto do lembrete (RNF01).
-- [ ] Repetir no Expo Go o lembrete das 12h com uma conta sem registro no dia, depois da correção do aviso atrasado.
-- [ ] Rodar novamente `npm run test:e2e` com o PostgreSQL local ativo.
+- [x] Conferir no Expo Go, em celular Android, a entrega do lembrete numa conta sem registro no dia, depois da correção do aviso atrasado. A gravação está no PR.
+- [x] Rodar `npm run test:e2e` com o PostgreSQL local ativo.
 - [ ] Validar com a cliente os horários fixos das 12h e das 20h e a regra de pular o dia.
 - [ ] Outro integrante revisar os textos em `apps/app/src/textos.ts` (DoD 5).
 - [ ] Validar no Android físico o roteiro acima, incluindo leitor de tela e fonte ampliada na notificação.
