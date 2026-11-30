@@ -80,6 +80,11 @@ const tabelasDaUsuaria: {
       prisma.medicacao.count({ where: { usuariaId } }),
   },
   {
+    tabela: 'diagnosticos',
+    contar: (prisma, usuariaId) =>
+      prisma.diagnostico.count({ where: { usuariaId } }),
+  },
+  {
     tabela: 'preferencias_notificacao',
     contar: (prisma, usuariaId) =>
       prisma.preferenciasNotificacao.count({ where: { usuariaId } }),
@@ -111,7 +116,7 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await app.close();
   });
 
-  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, preferências de notificação, atividade favorita, medicação e um pedido de recuperação de acesso. */
+  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, preferências de notificação, atividade favorita, medicação, diagnóstico e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
     // HU27: fica numa coluna de `usuarias`, que sai com a linha da conta.
@@ -198,6 +203,11 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .post('/medicacoes')
       .auth(tokens.accessToken, { type: 'bearer' })
       .send({ nome: 'Dipirona', uso: 'esporadico' })
+      .expect(201);
+    await request(servidor())
+      .post('/diagnosticos')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ nome: 'Enxaqueca' })
       .expect(201);
     await request(servidor())
       .put('/acolhimento/favoritas/respiracao_lenta')

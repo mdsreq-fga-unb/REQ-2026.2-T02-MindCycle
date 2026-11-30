@@ -11,6 +11,7 @@ import type {
   Ciclo,
   ConfirmacaoRecuperacaoDto,
   DefinicaoPinDto,
+  Diagnostico,
   EntradaDto,
   ExclusaoContaDto,
   InicioMenstruacao,
@@ -24,6 +25,7 @@ import type {
   Pin,
   PraticaAcolhimento,
   RecomendacaoReajustada,
+  RegistroDiagnosticoDto,
   RegistroCheckinDto,
   RelatorioSintomas,
   SinalizacaoSobrecarga,
@@ -72,6 +74,10 @@ export const api = {
   removerInicio: (id: string) => pedir<void>(`/ciclo/inicios/${id}`, { metodo: 'DELETE' }),
   informarPerfil: (dados: PerfilCicloDto) =>
     pedir<PerfilCiclo>('/ciclo/perfil', { metodo: 'PUT', corpo: dados }),
+  diagnosticos: () => pedir<Diagnostico[]>('/diagnosticos'),
+  registrarDiagnostico: (dados: RegistroDiagnosticoDto) =>
+    pedir<Diagnostico>('/diagnosticos', { metodo: 'POST', corpo: dados }),
+  removerDiagnostico: (id: string) => pedir<void>(`/diagnosticos/${id}`, { metodo: 'DELETE' }),
   medicacoes: () => pedir<Medicacao[]>('/medicacoes'),
   cadastrarMedicacao: (dados: CadastroMedicacaoDto) =>
     pedir<Medicacao>('/medicacoes', { metodo: 'POST', corpo: dados }),

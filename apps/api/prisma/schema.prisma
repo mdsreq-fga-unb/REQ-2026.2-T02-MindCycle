@@ -39,6 +39,7 @@ model Usuaria {
   preferenciasNotificacao PreferenciasNotificacao?
   favoritas               AtividadeFavorita[]
   medicacoes              Medicacao[]
+  diagnosticos            Diagnostico[]
 
   @@map("usuarias")
 }
@@ -267,6 +268,22 @@ model Medicacao {
 
   @@index([usuariaId])
   @@map("medicacoes")
+}
+
+// HU34. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Registrar de novo o mesmo diagnóstico (ignorando maiúsculas, acentos e
+// espaços, ver normalizarNomeDiagnostico) não cria outro registro.
+model Diagnostico {
+  id              String   @id @default(uuid()) @db.Uuid
+  usuariaId       String   @map("usuaria_id") @db.Uuid
+  nome            String
+  nomeNormalizado String   @map("nome_normalizado")
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuariaId, nomeNormalizado])
+  @@map("diagnosticos")
 }
 
 // HU29. Uma linha por usuária, criada na primeira mudança; sem linha, valem os

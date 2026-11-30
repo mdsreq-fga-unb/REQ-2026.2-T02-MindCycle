@@ -31,6 +31,9 @@ const comum = {
   // PIN faz uns 12 deles em série. No runner do CI, com os arquivos em
   // paralelo, isso passa dos 5 s padrão do Vitest.
   testTimeout: 30_000,
+  // O mesmo vale para os hooks: o beforeAll da exclusão de conta (HU36) cria
+  // dados em todas as tabelas da usuária, e cada tabela nova soma requisições.
+  hookTimeout: 30_000,
   env: {
     DATABASE_URL: urlDoBancoDeTeste(),
     JWT_SECRET:

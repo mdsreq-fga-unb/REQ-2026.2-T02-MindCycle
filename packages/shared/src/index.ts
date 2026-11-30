@@ -5,6 +5,7 @@ export * from './checkin.js';
 export * from './ciclo.js';
 export * from './conteudos.js';
 export * from './datas.js';
+export * from './diagnosticos.js';
 export * from './erros.js';
 export * from './estimador-de-fase.js';
 export * from './fases.js';
