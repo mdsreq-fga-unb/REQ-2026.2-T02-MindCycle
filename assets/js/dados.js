@@ -668,6 +668,9 @@ const DADOS = {
     andamentoPadrao: 'Não iniciada',
     responsavelPadrao: 'Não atribuído',
     responsaveis: {
+      HU03: 'Gustavo Rodrigues',
+      HU14: 'Gustavo Rodrigues',
+      HU29: 'Gustavo Rodrigues',
       HU11: 'Pedro Ian',
       HU12: 'Pedro Ian',
       HU16: 'Arthur Palhares',
@@ -924,11 +927,27 @@ const DADOS = {
       valor: 2,
       validadaCliente: true,
       iteracao: 0,
-      nota: 'O fluxo funciona sem lembrete.',
+      nota: 'O fluxo funciona sem lembrete. Implementada fora do MVP no PR #170, sobre a HU29.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
+      relacionadas: ['HU04', 'HU29'],
       criterios: [
         'Com a exibição de informações do ciclo desativada, o lembrete não deve apresentar fase, sintomas nem disposição (RNF01).'
-      ]
+      ],
+      regras: {
+        situacao: 'Implementada fora do MVP pela equipe no PR #170, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md, e não foram validados com a cliente. A entrega do lembrete foi conferida num Android com o Expo Go.',
+        itens: [
+          'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois lembretes por dia, às 12h e às 20h, no fuso do aparelho.',
+          'Com um registro de sintomas e disposição feito no dia (HU04), os lembretes que ainda faltam naquele dia não saem e passam para o dia seguinte.',
+          'Texto neutro, com Mostrar informações do ciclo desligado: “Quando quiser, conte como está hoje.” O texto não cita fase, sintomas, disposição nem ciclo.',
+          'Com Mostrar informações do ciclo ligado e a fase estimada, o lembrete mostra a fase do dia do disparo, identificada como estimativa. Sem fase estimada, vale o texto neutro.',
+          'Tocar no lembrete abre o app. Com o app aberto, o lembrete aparece como banner, sem som.',
+          'O app agenda o próximo lembrete de cada horário ao abrir, ao voltar ao app e quando mudam as preferências, os registros do dia ou o ciclo. Se o app ficar mais de um dia sem ser aberto, só o próximo lembrete de cada horário sai. Um lembrete atrasado pelo Android não é cancelado ao abrir o app.'
+        ],
+        pendencias: [
+          'Validar com a cliente os horários das 12h e das 20h e a regra de não lembrar quem já registrou no dia.',
+          'Validar no APK, em Android físico, a entrega, o toque no lembrete e a acessibilidade.'
+        ]
+      }
     },
     {
       id: 'HU04',
@@ -1255,12 +1274,28 @@ const DADOS = {
       valor: 2,
       validadaCliente: false,
       iteracao: 0,
-      nota: 'O plano já existe via HU13.',
+      nota: 'O plano já existe via HU13. Implementada fora do MVP no PR #175, sobre a HU29 e a HU03.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
+      relacionadas: ['HU13', 'HU15', 'HU29', 'HU03'],
       criterios: [
         'O resumo só será considerado completo quando listar todas as tarefas do dia.',
         'Com a exibição de informações do ciclo desativada, o resumo não deve apresentar fase, sintomas nem disposição (RNF01).'
-      ]
+      ],
+      regras: {
+        situacao: 'Implementada fora do MVP pela equipe no PR #175, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md, e não foram validados com a cliente. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
+        itens: [
+          'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois resumos por dia, às 10h e às 18h, no fuso do aparelho.',
+          'O resumo lista todas as tarefas abertas com data planejada até o dia, inclusive as atrasadas, na ordem do plano do dia (HU13). As concluídas e as planejadas para depois ficam fora, e nenhuma tarefa é marcada como atrasada.',
+          'Texto neutro, com Mostrar informações do ciclo desligado: “3 tarefas para hoje: Revisar o relatório, Reunião do projeto e Organizar a mesa.” Sem tarefas: “Nenhuma tarefa prevista para hoje.” O texto não cita fase, sintomas nem disposição.',
+          'Com Mostrar informações do ciclo ligado e a fase estimada, o resumo começa pela fase do dia do disparo, identificada como estimativa, por exemplo “Fase lútea (estimativa).”. Sem fase estimada, vale o texto neutro.',
+          'O resumo que ainda não saiu é refeito quando as tarefas mudam (cadastrar, editar, concluir, adiar ou o reajuste da HU15), ao abrir e ao voltar ao app. O resumo das 18h já vem sem as tarefas concluídas no dia.',
+          'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
+        ],
+        pendencias: [
+          'Validar com a cliente os horários das 10h e das 18h e se as tarefas atrasadas devem entrar no resumo.',
+          'Validar no APK, em Android físico, a entrega, o resumo expandido com muitas tarefas e a acessibilidade.'
+        ]
+      }
     },
     {
       id: 'HU15',
@@ -1391,7 +1426,25 @@ const DADOS = {
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
-      ]
+      ],
+      regras: {
+        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 18 práticas e os guias vieram no PR #168 e o registro da prática feita no PR #163 (HU24), ainda aberto para a main. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. A lista de práticas, a quantidade por dia e o teto de 10 minutos aguardam a cliente (issue #78), e o momento em que as sugestões aparecem não foi avaliado com a cliente nem com a usuária.',
+        itens: [
+          'Onde: na aba Acolhimento, quando a usuária abre a aba (PR #107). As sugestões não aparecem na tela Hoje nem chegam por notificação.',
+          'Quando: 3 práticas por dia, as mesmas durante todo o dia no fuso da usuária. A seleção anda a cada dia, então dias seguidos não repetem prática e, com o tempo, todas aparecem (PR #107).',
+          'Cada sugestão mostra o nome, o tempo que leva e como fazer. Nenhuma prática passa de 10 minutos, e o convite da aba diz: “Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.” (PR #107)',
+          'Conteúdo da primeira versão: as práticas e os guias descritos no papel no MVP desta história (PR #168), com as referências em docs/qualidade/hu21-sugestoes-acolhimento.md.',
+          'Interatividade: 5 práticas têm o botão “Iniciar”, que abre um guia passo a passo (PR #168). São elas: Respiração 4-7-8 e Respiração lenta, com um círculo animado que marca inspirar, segurar e expirar; Scan corporal, Relaxamento progressivo e Pausa de autocompaixão, com passos cronometrados e uma barra de progresso. Ao concluir o guia, a atividade é registrada. As demais práticas têm o botão “Eu fiz!” (PR #163).',
+          'A usuária pode guardar qualquer prática como favorita, e as favoritas aparecem numa seção própria abaixo das sugestões (PR #161, HU33).',
+          'As sugestões não dependem da disposição, dos sintomas nem da fase do ciclo: a mesma data traz as mesmas 3 práticas.'
+        ],
+        pendencias: [
+          'Revisão clínica das práticas pela Dra. Cláudia, sobretudo Chá de ervas, Automassagem abdominal e Pernas na parede (issues #78 e #147).',
+          'Confirmar com a cliente a quantidade de 3 sugestões por dia e o teto de 10 minutos por prática (issue #78).',
+          'Decidir se as sugestões também devem aparecer em outro ponto da jornada, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga (HU02).',
+          'Avaliar com a usuária representativa o entendimento dos guias e da linguagem das práticas.'
+        ]
+      }
     },
     {
       id: 'HU22',
@@ -1405,7 +1458,22 @@ const DADOS = {
       iteracao: 7,
       nota: 'Tom acolhedor que atravessa todo o percurso.',
       esforco: { esforco: 2, complexidade: 1, lacuna: 2, consolidado: '1,7' },
-      criterios: ['Nenhuma mensagem de acolhimento pode conter linguagem de cobrança ou de culpa.']
+      criterios: ['Nenhuma mensagem de acolhimento pode conter linguagem de cobrança ou de culpa.'],
+      regras: {
+        situacao: 'Como foi implementado no PR #116 (na main), registrado para a issue #158. Em 05/10/2026 a cliente disse que mensagens interativas de acolhimento completam o produto, e a HU22 subiu para Must, mas a forma dessa interatividade não foi detalhada com ela. O PR deixou a lista de mensagens e o momento de exibição como provisórios, à espera da cliente (issue #77), e nada foi avaliado com a usuária.',
+        itens: [
+          'Onde: num cartão com o rótulo “Para hoje”, no topo da tela Hoje, a primeira tela depois de entrar. Ele fica acima da sinalização de sobrecarga, do registro de disposição e do plano do dia. A mensagem não chega por notificação.',
+          'Quando: uma mensagem por dia, a mesma durante todo o dia no fuso da usuária, e outra no dia seguinte, sem repetir em dias consecutivos. A troca acontece ao abrir ou voltar ao app depois da meia-noite.',
+          'Conteúdo da primeira versão, 8 mensagens: “Cada dia tem um ritmo diferente, e o seu de hoje é suficiente.”; “Descansar também é uma forma de cuidar de você.”; “Você pode olhar só para o que cabe no dia de hoje, sem pressa.”; “Se hoje estiver mais pesado, acolha seus limites com gentileza.”; “Fazer uma pausa agora é um gesto de cuidado com você.”; “Não há corrida aqui: siga no passo que fizer bem para você.”; “Ouça os sinais do seu corpo hoje; eles merecem atenção e respeito.”; “Seu caminho tem o seu próprio ritmo, sem comparações.”',
+          'O cartão é só de leitura: não é tocável, não pede resposta e não tem contador. O leitor de tela o anuncia como “Mensagem de acolhimento”, seguido do texto.',
+          'A mensagem não depende da disposição, dos sintomas, da sobrecarga nem da fase do ciclo. Enquanto carrega ou se a busca falhar, o cartão não aparece e não há mensagem de erro.'
+        ],
+        pendencias: [
+          'Interatividade: no MVP, a mensagem é só de leitura, e a interação com o acolhimento está nos guias e no “Eu fiz!” das sugestões (HU21 e HU24). Confirmar com a cliente se isso atende às “mensagens interativas” de 05/10 ou se a mensagem deve reagir à usuária, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga.',
+          'Revisão das 8 mensagens e do momento de exibição pela cliente (issue #77).',
+          'Avaliar com a usuária representativa a linguagem, o entendimento e o lugar do cartão na tela Hoje.'
+        ]
+      }
     },
     {
       id: 'HU33',
@@ -1570,12 +1638,29 @@ const DADOS = {
       valor: 3,
       validadaCliente: false,
       iteracao: 0,
-      nota: 'Sem objeto no MVP.',
+      nota: 'Sem objeto no MVP. Implementada fora do MVP no PR #162, integrado à main em 29/11/2026, como base da HU03 e da HU14.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
+      relacionadas: ['HU03', 'HU14'],
       criterios: [
         'Com a exibição de informações do ciclo desativada, as notificações de resumo e de lembrete não devem apresentar fase, sintomas nem disposição (RNF01).',
         'Com as notificações desativadas, nenhum lembrete ou resumo deve ser enviado.'
-      ]
+      ],
+      regras: {
+        situacao: 'Implementada fora do MVP pela equipe no PR #162, integrado à main em 29/11/2026. As regras abaixo são propostas da equipe, registradas em docs/qualidade/hu29-gerenciamento-de-notificacoes.md, e não foram validadas com a cliente. A interface, a permissão e a entrega com e sem as informações do ciclo foram conferidas num Android com o Expo Go.',
+        itens: [
+          'Na aba Conta, a seção Notificações tem dois interruptores: Receber notificações e Mostrar informações do ciclo nas notificações. Os dois começam desligados numa conta nova.',
+          'As escolhas ficam salvas na conta e valem em todos os aparelhos. A permissão do Android é de cada aparelho.',
+          'Ao ligar Receber notificações, o app pede a permissão do Android. Se a usuária fechar o pedido sem escolher, a tela oferece Tentar permitir notificações. Quando o Android deixa de mostrar o pedido, depois de recusas, a tela leva às configurações do aparelho.',
+          'Com Mostrar informações do ciclo desligado, as notificações não citam fase, sintomas nem disposição. Isso vale também para os avisos já agendados, que são reescritos com o texto neutro no mesmo horário.',
+          'Desligar Receber notificações cancela na hora os avisos agendados neste aparelho, e nos outros aparelhos na próxima sincronização. Religar não restaura os avisos cancelados. Sair da conta apaga os avisos agendados no aparelho.',
+          'Uma mudança que protege mais (desligar as notificações ou as informações do ciclo) vale na hora no aparelho, mesmo antes da resposta do servidor. Ligar as informações do ciclo só vale depois de gravado.',
+          'O payload das notificações leva só o tipo do aviso, nunca dados do ciclo.'
+        ],
+        pendencias: [
+          'Validar com a cliente os valores iniciais desligados e o texto neutro das notificações.',
+          'Validar no APK, em Android físico, a permissão, a persistência entre aparelhos, a troca de conta e a acessibilidade dos controles.'
+        ]
+      }
     }
   ],
 
@@ -2101,6 +2186,11 @@ const DADOS = {
         data: '30/11/2026',
         alteracao: 'Lista de práticas ampliada de 8 para 18 entradas; guia interativo para a respiração 4-7-8.',
         motivo: 'Práticas selecionadas com base em revisões sistemáticas e ensaios clínicos relevantes para saúde no ciclo menstrual (Jerath et al. 2015, Kim et al. 2018, Yang & Kim 2016, Kabat-Zinn 1990, Rahnama et al. 2012, Pennebaker 1997, Neff & Germer 2013, Jacobson 1938, Kaplan 1995, Koch et al. 2019). Referências completas em docs/qualidade/hu21-sugestoes-acolhimento.md no repositório.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Registradas as regras de negócio e as decisões pendentes: onde e quando as sugestões aparecem e como a usuária interage com elas (guias, registro da prática feita e favoritas).',
+        motivo: 'Issue #158: descrever a jornada como foi implementada nos PRs #107, #161, #168 e #163, para a validação com a cliente e a usuária. A quantidade de 3 sugestões por dia e o teto de 10 minutos seguem pendentes com a cliente (issue #78).'
       }
     ],
     HU22: [
@@ -2112,6 +2202,11 @@ const DADOS = {
           id: 'PKoWLngGSRg',
           tempo: 661
         }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Registradas as regras de negócio e as decisões pendentes: o cartão “Para hoje” no topo da tela Hoje, uma mensagem por dia, as 8 mensagens da primeira versão e o cartão só de leitura.',
+        motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a interatividade pedida pela cliente em 05/10 ainda precisa ser confirmada com ela.'
       }
     ],
     HU26: [
@@ -2155,6 +2250,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '29/11/2026',
+        alteracao: 'Implementada fora do MVP no PR #162: preferências por conta na aba Conta, permissão do Android, sigilo das informações do ciclo também nos avisos já agendados e cancelamento ao desligar ou sair da conta.',
+        motivo: 'Issue #135. Base para o lembrete da HU03 e o resumo da HU14. A história continua fora do MVP, e as regras aguardam validação com a cliente.'
       }
     ],
     HU35: [
@@ -2256,11 +2356,23 @@ const DADOS = {
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
       }
     ],
+    HU03: [
+      {
+        data: '30/11/2026',
+        alteracao: 'Implementada fora do MVP no PR #170: lembretes às 12h e às 20h, que não saem depois de um registro no dia, com texto neutro e fase estimada só com as informações do ciclo ligadas.',
+        motivo: 'Issue #123. Usa as preferências e o sigilo da HU29. A história continua fora do MVP, e os horários aguardam validação com a cliente.'
+      }
+    ],
     HU14: [
       {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Implementada fora do MVP no PR #175: resumo às 10h e às 18h com todas as tarefas abertas do dia, inclusive as atrasadas, na ordem do plano do dia, e fase estimada só com as informações do ciclo ligadas.',
+        motivo: 'Issue #128. Usa as preferências da HU29 e o agendamento da HU03. A história continua fora do MVP, e os horários e o que entra no resumo aguardam validação com a cliente.'
       }
     ],
     RNF11: [
