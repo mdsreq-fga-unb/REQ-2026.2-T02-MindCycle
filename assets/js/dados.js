@@ -1176,10 +1176,10 @@ const DADOS = {
       valor: 4,
       validadaCliente: false,
       iteracao: 6,
-      nota: 'Proteção do dado sensível de saúde, com a senha de pétalas como padrão e o PIN numérico como opção.',
+      nota: 'Proteção do dado sensível de saúde, com PIN numérico na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09). No lugar das pétalas, a usuária pode escolher um PIN numérico de 4 dígitos.',
+        'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
         'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado (RNF03).'
       ]
     },
@@ -1387,7 +1387,7 @@ const DADOS = {
       valor: 3,
       validadaCliente: true,
       iteracao: 7,
-      nota: 'Atividade física e respiração defendidas pela cliente; sugestão estática na v1.',
+      nota: '18 práticas com embasamento científico; guias interativos para respiração 4-7-8, respiração lenta, scan corporal, relaxamento progressivo e pausa de autocompaixão.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
@@ -1785,7 +1785,7 @@ const DADOS = {
     { termo: 'Retrospectiva mensal', definicao: 'Consolidação, ao final de cada mês, das tarefas concluídas e das atividades de acolhimento realizadas no período.', historias: ['HU23'] },
     { termo: 'Relatório mensal', definicao: 'Consolidação completa do mês da usuária: fases do ciclo e menstruação, sintomas e disposição registrados e a retrospectiva mensal (tarefas concluídas e atividades de acolhimento).', historias: ['HU23', 'HU31', 'HU32'] },
     { termo: 'Relatório de sintomas', definicao: 'Histórico dos sintomas registrados, com intensidade e frequência, preparado para ser levado a uma consulta médica. Mais restrito que o relatório mensal.', historias: ['HU35'] },
-    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. A forma padrão é a senha de pétalas, e a usuária pode trocá-la por um PIN numérico de 4 dígitos.', historias: ['HU11'], rnfs: ['RNF09'] },
+    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. Na primeira versão é numérico; a forma-alvo é a senha de pétalas.', historias: ['HU11'], rnfs: ['RNF09'] },
     { termo: 'Senha de pétalas', definicao: 'Forma de informar o PIN pela sequência de toques nas pétalas de uma flor exibida na tela, como um desenho de desbloqueio em que as pétalas ocupam o lugar dos pontos.', historias: ['HU11'], rnfs: ['RNF09'] }
   ],
 
@@ -2012,11 +2012,6 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Escopo da v1 reduzido a PIN numérico; esforço de 3,0 → 1,0.',
         motivo: 'A senha de pétalas passou para entrega futura. É a única redução de escopo do MVP.'
-      },
-      {
-        data: '30/11/2026',
-        alteracao: 'Nota e critério de aceitação alinhados à versão entregue: senha de pétalas como padrão e PIN numérico de 4 dígitos como opção.',
-        motivo: 'Issue #148: a implementação (PR #96, 15/11/2026) entregou os dois tipos, e a decisão de adiar as pétalas não chegou a valer. Nota, critério, glossário e página do MVP passam a dizer o mesmo.'
       }
     ],
     HU13: [
@@ -2106,6 +2101,11 @@ const DADOS = {
           id: 'PKoWLngGSRg',
           tempo: 286
         }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Lista de práticas ampliada de 8 para 18 entradas; guia interativo para a respiração 4-7-8.',
+        motivo: 'Práticas selecionadas com base em revisões sistemáticas e ensaios clínicos relevantes para saúde no ciclo menstrual (Jerath et al. 2015, Kim et al. 2018, Yang & Kim 2016, Kabat-Zinn 1990, Rahnama et al. 2012, Pennebaker 1997, Neff & Germer 2013, Jacobson 1938, Kaplan 1995, Koch et al. 2019). Referências completas em docs/qualidade/hu21-sugestoes-acolhimento.md no repositório.'
       }
     ],
     HU22: [
