@@ -179,10 +179,10 @@ const DADOS = {
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas e é o padrão; o numérico é opção a mais (PR #96).' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
         '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
-        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é opção a mais.' }
+        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
       }
     },
     HU12: {
@@ -471,7 +471,7 @@ const DADOS = {
     HU11: {
       versao: 'PR #96, commit b3aded6',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; o tipo padrão é pétalas e o numérico é opção a mais. Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; a usuária escolhe entre pétalas e numérico ao definir o PIN (app/(app)/pin-definir.tsx). Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF09: pin.e2e-spec.ts "aceita dígitos e pétalas repetidos" e "uma pétala fora da faixa é PIN incorreto". RNF03: pin.e2e-spec.ts "a sessão de B não altera nem remove o PIN de A". RNF11: cores de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #96 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -1167,7 +1167,7 @@ const DADOS = {
       valor: 4,
       validadaCliente: false,
       iteracao: 6,
-      nota: 'Proteção do dado sensível de saúde, com PIN de pétalas, que é o padrão, ou numérico na primeira versão.',
+      nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
         'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
@@ -1780,7 +1780,7 @@ const DADOS = {
     { termo: 'Retrospectiva mensal', definicao: 'Consolidação, ao final de cada mês, das tarefas concluídas e das atividades de acolhimento realizadas no período.', historias: ['HU23'] },
     { termo: 'Relatório mensal', definicao: 'Consolidação completa do mês da usuária: fases do ciclo e menstruação, sintomas e disposição registrados e a retrospectiva mensal (tarefas concluídas e atividades de acolhimento).', historias: ['HU23', 'HU31', 'HU32'] },
     { termo: 'Relatório de sintomas', definicao: 'Histórico dos sintomas registrados, com intensidade e frequência, preparado para ser levado a uma consulta médica. Mais restrito que o relatório mensal.', historias: ['HU35'] },
-    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. A usuária escolhe informá-la pela senha de pétalas, que é o padrão, ou por números.', historias: ['HU11'], rnfs: ['RNF09'] },
+    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. A usuária escolhe informá-la pela senha de pétalas ou por números.', historias: ['HU11'], rnfs: ['RNF09'] },
     { termo: 'Senha de pétalas', definicao: 'Forma de informar o PIN pela sequência de toques nas pétalas de uma flor exibida na tela, como um desenho de desbloqueio em que as pétalas ocupam o lugar dos pontos.', historias: ['HU11'], rnfs: ['RNF09'] }
   ],
 
@@ -2031,7 +2031,7 @@ const DADOS = {
         data: '30/11/2026',
         // Correção de texto, não efeito do risco: fica fora da tabela de riscos.
         correcao: true,
-        alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem o PIN de pétalas, que é o padrão, e o numérico como opção a mais.',
+        alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
         motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
       }
     ],
@@ -3086,7 +3086,7 @@ const DADOS = {
       HU05: 'Reprovada no critério 1 do DoD: o modelo de cálculo das fases é proposta da equipe e aguarda a revisão da cliente (método, limites de cada fase e durações aceitas).',
       HU10: 'Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
       HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120).',
-      HU11: 'O app tem o PIN de pétalas, que é o padrão e atende ao critério 1, e o numérico como opção a mais (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
+      HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
       HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela.',
       HU13: 'As regras de ordenação são da equipe: não é requisito de saúde, então não dependem da cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
       HU15: 'As regras do reajuste são da equipe: não é requisito de saúde, então não dependem da cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
@@ -3095,7 +3095,7 @@ const DADOS = {
     limites: [
       'No MVP, a adaptação das tarefas vem da disposição registrada pela usuária. A fase do ciclo é acompanhada e mostrada, mas não entra na ordenação.',
       'A fase é sempre uma estimativa e pode não aparecer: sem data válida, com ciclo irregular ou fora de 21 a 35 dias, o app informa "fase não estimada" e o motivo.',
-      'O PIN pode ser de pétalas, que é o padrão, ou numérico. Desenhar a própria flor como senha, pedido de 25/11/2026, fica para depois.',
+      'O PIN pode ser de pétalas ou numérico, à escolha da usuária. Desenhar a própria flor como senha, pedido de 25/11/2026, fica para depois.',
       'Os tempos de resposta (RNF06, RNF07 e RNF08) ainda não foram medidos, e o ensaio em aparelho Android físico (RNF10) ainda não foi feito.'
     ]
   },
