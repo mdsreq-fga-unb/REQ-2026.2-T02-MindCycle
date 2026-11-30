@@ -38,6 +38,8 @@ export default function Conta() {
       </Grupo>
       <Grupo titulo={textos.conta.sobre}>
         <Cartao>
+          <LinhaDeLista titulo={textos.conta.retrospectiva} onPress={() => router.push('/retrospectiva-mensal')} />
+          <LinhaDeLista titulo={textos.conta.comparacao} onPress={() => router.push('/comparacao-mensal')} />
           <LinhaDeLista titulo={textos.proposta.consultar} onPress={() => router.push('/proposta-consultar')} />
           <LinhaDeLista titulo={textos.termos.consultar} onPress={() => router.push('/termos-consultar')} />
         </Cartao>

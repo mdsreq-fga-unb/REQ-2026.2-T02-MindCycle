@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   favoritasDaLista,
   type AtividadesFavoritas,
+  type DataLocal,
   type PraticaAcolhimento,
 } from '@mindcycle/shared';
 
@@ -11,6 +12,7 @@ export const chaveAcolhimento = ['acolhimento'];
 const chaveSugestoes = [...chaveAcolhimento, 'sugestoes'];
 const chaveMensagem = [...chaveAcolhimento, 'mensagem'];
 const chaveFavoritas = [...chaveAcolhimento, 'favoritas'];
+export const chaveAtividades = [...chaveAcolhimento, 'atividades'];
 
 /**
  * HU21: as sugestões de hoje. Sem staleTime de propósito — com o app aberto na
@@ -64,4 +66,42 @@ export function useAlternarFavorita() {
  */
 export function useMensagemAcolhimento() {
   return useQuery({ queryKey: chaveMensagem, queryFn: api.mensagemAcolhimento });
+}
+
+/**
+ * HU24: atividades realizadas no dia informado (padrão: hoje).
+ * Sem staleTime para refletir alterações de outra sessão ao voltar para a aba.
+ */
+export function useAtividadesDoDia(dataLocal?: DataLocal) {
+  return useQuery({
+    queryKey: [...chaveAtividades, dataLocal ?? 'hoje'],
+    queryFn: () => api.atividadesDeHoje(dataLocal),
+  });
+}
+
+/** HU24: registra uma prática e invalida o cache do dia correspondente. */
+export function useRegistrarAtividade() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.registrarAtividade,
+    onSuccess: (atividade) => {
+      void queryClient.invalidateQueries({
+        queryKey: [...chaveAtividades, atividade.dataLocal],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...chaveAtividades, 'hoje'],
+      });
+    },
+  });
+}
+
+/** HU24 CA3: remove um registro e invalida o cache. */
+export function useRemoverAtividade() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.removerAtividade,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: chaveAtividades });
+    },
+  });
 }

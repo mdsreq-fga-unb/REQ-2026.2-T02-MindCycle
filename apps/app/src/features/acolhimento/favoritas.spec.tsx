@@ -21,7 +21,13 @@ jest.mock('@/api/endpoints', () => ({
     favoritasAcolhimento: jest.fn(),
     marcarFavorita: jest.fn(),
     desmarcarFavorita: jest.fn(),
+    atividadesDeHoje: jest.fn(),
   },
+}));
+
+// HU24: a página agora chama useSessao para obter conta.hoje.
+jest.mock('@/sessao/sessao', () => ({
+  useSessao: jest.fn(() => ({ conta: { hoje: '2026-11-28' } })),
 }));
 
 const t = textos.acolhimento.favoritas;

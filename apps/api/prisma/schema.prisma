@@ -38,6 +38,7 @@ model Usuaria {
   sobrecargas             SinalizacaoSobrecarga[]
   preferenciasNotificacao PreferenciasNotificacao?
   favoritas               AtividadeFavorita[]
+  atividadesAcolhimento   AtividadeAcolhimento[]
   medicacoes              Medicacao[]
   diagnosticos            Diagnostico[]
 
@@ -313,4 +314,22 @@ model AtividadeFavorita {
 
   @@id([usuariaId, pratica])
   @@map("atividades_favoritas")
+}
+
+// HU24. Cada linha é uma realização de uma prática de acolhimento pela usuária.
+// A mesma prática pode ser registrada várias vezes no mesmo dia (CA2); datas
+// futuras são rejeitadas pela API (CA4). A cascata apaga com a conta (HU36).
+model AtividadeAcolhimento {
+  id           String   @id @default(uuid()) @db.Uuid
+  usuariaId    String   @map("usuaria_id") @db.Uuid
+  /// Id estável da lista PRATICAS_ACOLHIMENTO de @mindcycle/shared.
+  pratica      String
+  /// Dia informado pelo app (pode ser anterior ao atual — CA1).
+  dataLocal    DateTime @map("data_local") @db.Date
+  registradoEm DateTime @default(now()) @map("registrado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@index([usuariaId, dataLocal])
+  @@map("atividades_acolhimento")
 }

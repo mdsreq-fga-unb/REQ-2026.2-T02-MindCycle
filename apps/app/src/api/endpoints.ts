@@ -1,5 +1,6 @@
 import type {
   AdiamentoTarefaDto,
+  AtividadeAcolhimento,
   AtividadesFavoritas,
   AtualizacaoContaDto,
   AtualizacaoTarefaDto,
@@ -10,6 +11,7 @@ import type {
   CheckinsDoDia,
   Ciclo,
   ConfirmacaoRecuperacaoDto,
+  DataLocal,
   DefinicaoPinDto,
   Diagnostico,
   EntradaDto,
@@ -25,9 +27,12 @@ import type {
   Pin,
   PraticaAcolhimento,
   RecomendacaoReajustada,
+  RegistroAtividadeDto,
   RegistroDiagnosticoDto,
   RegistroCheckinDto,
   RelatorioSintomas,
+  ComparacaoDTO,
+  RetrospectivaDTO,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
   Tarefa,
@@ -109,6 +114,16 @@ export const api = {
     pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'PUT' }),
   desmarcarFavorita: (pratica: PraticaAcolhimento) =>
     pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'DELETE' }),
+  atividadesDeHoje: (dataLocal?: DataLocal) =>
+    pedir<AtividadeAcolhimento[]>(
+      dataLocal
+        ? `/acolhimento/atividades?dataLocal=${dataLocal}`
+        : '/acolhimento/atividades',
+    ),
+  registrarAtividade: (dados: RegistroAtividadeDto) =>
+    pedir<AtividadeAcolhimento>('/acolhimento/atividades', { metodo: 'POST', corpo: dados }),
+  removerAtividade: (id: string) =>
+    pedir<void>(`/acolhimento/atividades/${id}`, { metodo: 'DELETE' }),
   corrigirCheckin: (id: string, dados: RegistroCheckinDto) =>
     pedir<Checkin>(`/checkins/${id}`, { metodo: 'PUT', corpo: dados }),
   sinalizarSobrecarga: () =>
@@ -131,4 +146,8 @@ export const api = {
       `/planejamento/hoje/movidas/${tarefaId}/desfazimento`,
       { metodo: 'POST' },
     ),
+  retrospectivaMensal: (ano: number, mes: number) =>
+    pedir<RetrospectivaDTO>(`/retrospectiva/${ano}/${mes}`),
+  comparacaoMensal: (ano1: number, mes1: number, ano2: number, mes2: number) =>
+    pedir<ComparacaoDTO>(`/retrospectiva/comparacao?ano1=${ano1}&mes1=${mes1}&ano2=${ano2}&mes2=${mes2}`),
 };

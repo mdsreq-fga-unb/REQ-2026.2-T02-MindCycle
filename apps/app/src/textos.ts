@@ -679,6 +679,26 @@ export const textos = {
   },
   acolhimento: {
     titulo: 'Acolhimento',
+    // HU24. Sem contador nem cobrança: registrar é opcional e não gera pontuação.
+    atividades: {
+      registrar: 'Eu fiz!',
+      iniciar: 'Iniciar',
+      rotuloIniciar: (nome: string) => `Iniciar ${nome}`,
+      rotuloRegistrar: (nome: string) => `Registrar que fiz ${nome}`,
+      registrada: (nome: string) => `${nome} registrada.`,
+      desfazer: (contagem: number) => `${contagem}×`,
+      rotuloDesfazer: (nome: string) => `Desfazer último registro de ${nome}`,
+      desfeita: (nome: string) => `Registro de ${nome} removido.`,
+      // Seção para registrar práticas fora das sugestões do dia.
+      outraAtividade: 'Registrar outra atividade',
+      selecionarPratica: 'Qual prática você fez?',
+      selecionarData: 'Quando foi?',
+      formatoData: 'DD/MM/AAAA',
+      salvar: 'Registrar',
+      cancelar: 'Cancelar',
+      dataInvalida: 'Confira a data: use o formato dia/mês/ano.',
+      dataFutura: 'Essa data ainda não chegou. Escolha hoje ou um dia que já passou.',
+    },
     // HU22. Mensagens de apoio sem linguagem de cobrança ou de culpa. Lista
     // provisória aguardando validação final da cliente (#77).
     mensagem: {
@@ -707,28 +727,127 @@ export const textos = {
       // Lido pelo leitor de tela: o nome sozinho não diz quanto tempo leva.
       rotuloAcessivel: (nome: string, minutos: number) =>
         `${nome}, ${duracaoPorExtenso(minutos)}`,
-      // Lista provisória, junto com PRATICAS_ACOLHIMENTO: a cliente ainda vai
-      // entregar as práticas dela. Convites curtos, sem recomendação de saúde.
       nomes: {
-        respiracao_lenta: 'Respiração lenta',
-        alongamento_curto: 'Alongamento curto',
-        pausa_sem_tela: 'Pausa sem tela',
-        beber_agua: 'Um copo de água',
-        caminhada_curta: 'Caminhada curta',
-        musica_calma: 'Música calma',
-        anotar_tres_coisas: 'Anotar três coisas',
-        compressa_morna: 'Compressa morna',
+        // Existentes
+        respiracao_lenta:        'Respiração lenta',
+        alongamento_curto:       'Alongamento curto',
+        pausa_sem_tela:          'Pausa sem tela',
+        beber_agua:              'Um copo de água',
+        caminhada_curta:         'Caminhada curta',
+        musica_calma:            'Música calma',
+        anotar_tres_coisas:      'Anotar três coisas',
+        compressa_morna:         'Compressa morna',
+        // Novas — com embasamento científico (refs em docs/qualidade/hu21-sugestoes-acolhimento.md)
+        respiracao_478:          'Respiração 4-7-8',
+        automassagem_abdominal:  'Automassagem abdominal',
+        postura_legs_up:         'Pernas na parede',
+        scan_corporal:           'Scan corporal',
+        cha_de_ervas:            'Chá de ervas',
+        escrita_expressiva:      'Escrita expressiva',
+        autocompaixao:           'Pausa de autocompaixão',
+        relaxamento_progressivo: 'Relaxamento progressivo',
+        olhar_pela_janela:       'Olhar pela janela',
+        movimento_livre:         'Movimento livre',
       } satisfies Record<PraticaAcolhimento, string>,
       comoFazer: {
-        respiracao_lenta: 'Inspire contando até quatro e solte contando até seis.',
-        alongamento_curto: 'Alongue ombros, pescoço e costas, sem forçar.',
-        pausa_sem_tela: 'Deixe o celular de lado e olhe para longe um pouco.',
-        beber_agua: 'Beba devagar, sem fazer outra coisa ao mesmo tempo.',
-        caminhada_curta: 'Dê uma volta curta, na rua ou dentro de casa.',
-        musica_calma: 'Escolha uma música que te acalme e ouça até o fim.',
-        anotar_tres_coisas: 'Escreva três coisas boas de hoje, mesmo pequenas.',
-        compressa_morna: 'Deixe uma bolsa ou toalha morna onde o corpo pedir.',
+        // Existentes
+        respiracao_lenta:        'Inspire devagar por 4 s e expire por 4 s. O app guia cada ciclo.',
+        alongamento_curto:       'Alongue ombros, pescoço e costas, sem forçar.',
+        pausa_sem_tela:          'Deixe o celular de lado e olhe para longe um pouco.',
+        beber_agua:              'Beba devagar, sem fazer outra coisa ao mesmo tempo.',
+        caminhada_curta:         'Dê uma volta curta, na rua ou dentro de casa.',
+        musica_calma:            'Escolha uma música que te acalme e ouça até o fim.',
+        anotar_tres_coisas:      'Escreva três coisas boas de hoje, mesmo pequenas.',
+        compressa_morna:         'Deixe uma bolsa ou toalha morna onde o corpo pedir.',
+        // Novas
+        respiracao_478:          'Inspire por 4 s, segure por 7 s, expire por 8 s. O app guia cada ciclo.',
+        automassagem_abdominal:  'Com as palmas aquecidas, massageie o abdômen em círculos lentos, no sentido horário.',
+        postura_legs_up:         'Deite no chão e apoie as pernas estendidas na parede por alguns minutos.',
+        scan_corporal:           'Feche os olhos e percorra o corpo com a atenção, dos pés à cabeça, sem julgamento.',
+        cha_de_ervas:            'Prepare um chá de gengibre ou camomila e beba devagar, sentindo o calor.',
+        escrita_expressiva:      'Escreva livremente o que está sentindo agora, sem se preocupar com forma nem coerência.',
+        autocompaixao:           'Coloque a mão no coração: "Estou passando por um momento difícil, e tudo bem."',
+        relaxamento_progressivo: 'Contraia e solte cada grupo muscular, dos pés ao rosto, por cerca de 5 segundos cada.',
+        olhar_pela_janela:       'Pare o que está fazendo, olhe para o céu ou para longe e deixe os pensamentos passarem.',
+        movimento_livre:         'Coloque uma música e mova o corpo como quiser, sem coreografia nem meta.',
       } satisfies Record<PraticaAcolhimento, string>,
+    },
+    // Guia interativo da respiração 4-7-8 (Jerath et al., 2015).
+    guiaRespiracao: {
+      titulo: 'Respiração 4-7-8',
+      instrucoes: 'Inspire por 4 s, segure por 7 s, expire por 8 s — repita 4 vezes.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      inspire: 'Inspire…',
+      segure: 'Segure…',
+      expire: 'Expire…',
+      ciclo: (atual: number, total: number) => `Ciclo ${atual} de ${total}`,
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Você completou os quatro ciclos.',
+    },
+    // Guia da respiração lenta (inspire 4 s / expire 4 s, 5 ciclos).
+    guiaRespiracaoLenta: {
+      titulo: 'Respiração lenta',
+      instrucoes: 'Inspire devagar por 4 s e expire por 4 s — repita 5 vezes.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      inspire: 'Inspire…',
+      expire: 'Expire…',
+      ciclo: (atual: number, total: number) => `Ciclo ${atual} de ${total}`,
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Você completou os cinco ciclos.',
+    },
+    // Guia do scan corporal (Kabat-Zinn, MBSR).
+    guiaScanCorporal: {
+      titulo: 'Scan corporal',
+      instrucoes: 'Vamos percorrer o corpo com atenção gentil, de cima para baixo.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      passos: [
+        'Feche os olhos.\nRespire fundo três vezes.',
+        'Topo da cabeça e rosto.\nNote qualquer tensão sem julgamento.',
+        'Pescoço e ombros.\nSe houver peso, apenas observe.',
+        'Peito e coração.\nSinta a respiração subir e descer.',
+        'Abdômen e lombar.\nPermita que se soltem a cada expiração.',
+        'Braços e mãos.\nNote o contato com a superfície que apoia.',
+        'Pernas e pés.\nO chão segura você.',
+        'Respire fundo.\nPronto.',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Você percorreu o corpo inteiro com atenção.',
+    },
+    // Guia do relaxamento progressivo (Jacobson, 1938).
+    guiaRelaxamentoProgressivo: {
+      titulo: 'Relaxamento progressivo',
+      instrucoes: 'Contraia cada grupo por 5 s e solte lentamente. Um de cada vez.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      contraia: 'Contraia…',
+      solte: 'Solte.\nPerceba a diferença.',
+      grupos: [
+        'Mãos e antebraços',
+        'Braços e ombros',
+        'Rosto e pescoço',
+        'Abdômen',
+        'Pernas e pés',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Seu corpo soltou a tensão acumulada.',
+    },
+    // Guia da pausa de autocompaixão (Neff & Germer, 2013).
+    guiaAutocompaixao: {
+      titulo: 'Pausa de autocompaixão',
+      instrucoes: 'Leia cada frase, respire fundo e deixe as palavras pousarem.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      frases: [
+        'Sofrer faz parte\nde ser humana.',
+        'Você não está\nsozinha nisso.',
+        'Que você possa ser\ngentil consigo mesma.',
+        'Você merece\ncuidado e compaixão.',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Obrigada por cuidar de você.',
     },
     // HU33. Guardar é escolha da usuária, nunca pedido do app: não há contagem
     // nem lembrete, e a seção vazia só explica para que ela serve.
@@ -747,11 +866,91 @@ export const textos = {
     email: (email: string) => `Conta: ${email}`,
     sair: 'Sair',
     excluir: 'Excluir minha conta',
+    retrospectiva: 'Retrospectiva mensal',
+    comparacao: 'Comparação de meses',
     saude: 'Sua saúde',
     seguranca: 'Segurança',
     sobre: 'Sobre',
     medicacoes: 'Medicações',
     diagnosticos: 'Diagnósticos',
+  },
+  // HU31. Sem pontuação, ranking nem linguagem de desempenho (DoD critério 5).
+  comparacaoMensal: {
+    titulo: 'Comparação de meses',
+    subtitulo: 'Compare dois meses encerrados.',
+    mesA: 'Mês A',
+    mesB: 'Mês B',
+    mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
+    mesAnterior: '‹',
+    proximoMes: '›',
+    mesesIguais: 'Escolha dois meses diferentes para comparar.',
+    carregando: 'Montando a comparação...',
+    semDados: 'Sem registro.',
+    ciclo: {
+      titulo: 'Ciclo',
+      resumo: (n: number) =>
+        n === 1 ? '1 início de menstruação' : `${n} inícios de menstruação`,
+    },
+    checkins: {
+      titulo: 'Sintomas e disposição',
+      resumo: (dias: number, semSintomas: number) => {
+        const com = dias === 1 ? '1 dia com registro' : `${dias} dias com registro`;
+        return semSintomas > 0 ? `${com}, ${semSintomas} sem sintomas` : com;
+      },
+    },
+    tarefas: {
+      titulo: 'Tarefas concluídas',
+      resumo: (n: number) =>
+        n === 1 ? '1 tarefa concluída' : `${n} tarefas concluídas`,
+    },
+    atividades: {
+      titulo: 'Atividades de acolhimento',
+      resumo: (n: number) => (n === 1 ? '1 atividade' : `${n} atividades`),
+    },
+    voltar: 'Voltar',
+  },
+  // HU23. Resumo do mês sem pontuação nem cobrança: o que a usuária registrou,
+  // sem comparação com outros meses ou avaliação de desempenho.
+  retrospectivaMensal: {
+    titulo: 'Retrospectiva mensal',
+    subtitulo: 'Um resumo do mês, pelo que você registrou.',
+    mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
+    mesAnterior: 'Mês anterior',
+    proximoMes: 'Próximo mês',
+    carregando: 'Montando sua retrospectiva...',
+    semDados: 'Nenhum registro encontrado neste mês.',
+    ciclo: {
+      titulo: 'Ciclo',
+      vazio: 'Nenhum início de menstruação registrado neste mês.',
+      inicio: (data: string) => `Iniciou em ${data}`,
+    },
+    checkins: {
+      titulo: 'Sintomas e disposição',
+      vazio: 'Nenhum registro de sintomas ou disposição neste mês.',
+      resumo: (diasComRegistro: number, diasSemSintomas: number) => {
+        const com = diasComRegistro === 1 ? '1 dia com registro' : `${diasComRegistro} dias com registro`;
+        return diasSemSintomas > 0
+          ? `${com}, ${diasSemSintomas === 1 ? '1 deles' : `${diasSemSintomas} deles`} sem sintomas.`
+          : `${com}.`;
+      },
+      semSintomas: 'Sem sintomas',
+      disposicao: (nivel: string) => `Disposição: ${nivel.toLowerCase()}`,
+    },
+    tarefas: {
+      titulo: 'Tarefas concluídas',
+      vazio: 'Nenhuma tarefa concluída neste mês.',
+      resumo: (n: number) =>
+        n === 1 ? '1 tarefa concluída neste mês.' : `${n} tarefas concluídas neste mês.`,
+      concluidaEm: (data: string) => `em ${data}`,
+    },
+    atividades: {
+      titulo: 'Atividades de acolhimento',
+      vazio: 'Nenhuma atividade de acolhimento registrada neste mês.',
+      resumo: (n: number) =>
+        n === 1 ? '1 atividade realizada neste mês.' : `${n} atividades realizadas neste mês.`,
+      vezes: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
+    },
+    voltar: 'Voltar',
   },
   // HU34
   diagnosticos: {
