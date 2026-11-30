@@ -28,22 +28,26 @@ exposição a gestores, sem contadores de falha, sem pontuação.
 
 | ID | Objetivo |
 |---|---|
-| OE1 | Reduzir o abandono de tarefas planejadas pela usuária |
-| OE2 | Reduzir a sobrecarga percebida na organização da rotina |
-| OE3 | Adequar o planejamento de tarefas à fase do ciclo menstrual |
+| OE1 | Melhorar a percepção dos sintomas durante o ciclo |
+| OE2 | Reduzir a sobrecarga do planejamento |
+| OE3 | Reduzir a sobrecarga na execução das tarefas diárias |
 
 **Características do produto**
 
 | ID | Característica | Contribui para |
 |---|---|---|
-| CP1 | Decompor Tarefas | OE1 |
-| CP2 | Registrar e acompanhar o ciclo menstrual | OE3 |
-| CP3 | Adaptar planejamento por fase de ciclo | OE2 |
-| CP4 | Registrar nível de energia | OE3 |
-| CP5 | Adaptar a carga diária visível | OE2 |
-| CP6 | Sugerir atividades de Bem-Estar | OE2 |
+| CP1 | Registro e análise de sintomas e disposição | OE1 |
+| CP2 | Acompanhamento do ciclo menstrual | OE1 |
+| CP3 | Privacidade dos dados da usuária (habilitadora) | OE1 |
+| CP4 | Planejamento adaptativo das tarefas | OE2 |
+| CP5 | Gestão acolhedora da carga diária | OE3 |
+| CP6 | Reconhecimento de ritmo sustentável | OE3 |
+| CP7 | Conta e preferências da usuária (habilitadora) | OE3 |
 
-Detalhamento, rastreabilidade e justificativas na
+Esta é a árvore vigente, a mesma da [página de Requisitos](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/).
+Habilitadora quer dizer que a característica sustenta as demais, sem contribuir sozinha para o objetivo.
+
+Histórias de usuário, rastreabilidade e justificativas na
 [documentação](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/visao/).
 
 ## Processo
@@ -53,19 +57,19 @@ framework de gerenciamento **Kanban**, com iterações de duas semanas.
 
 | Release | Unidade | Período | Entrega | Data |
 |---|---|---|---|---|
-| 1 | Unidade 1 | 11/08 – 14/09/2026 | Documento de Visão do Produto e Projeto, v1.0 | 08/09/2026 |
-| 2 | Unidade 2 | 15/09 – 19/10/2026 | Requisitos, DoR e DoD, backlog priorizado e MVP delimitado | 13/10/2026 |
-| 3 | Unidade 3 | 20/10 – 23/11/2026 | Incrementos funcionais de CP1, CP2 e CP3 | 17/11/2026 |
-| 4 | Unidade 4 | 24/11 – 10/12/2026 | MVP integrado e homologado pelo cliente | 01/12/2026 |
+| 1 | Unidade 1 | 11/08 – 14/09/2026 | Documento de Visão 1.0 publicado | 07/09/2026 |
+| 2 | Unidade 2 | 15/09 – 19/10/2026 | Requisitos, rastreabilidade, DoR e DoD, backlog priorizado e MVP delimitado | 13/10/2026 |
+| 3 | Unidade 3 | 20/10 – 23/11/2026 | Incrementos funcionais verificados e validados | 17/11/2026 |
+| 4 | Unidade 4 | 24/11 – 10/12/2026 | MVP integrado e homologado, Documento de Visão consolidado | 01/12/2026 |
 
 Até o fim da Release 2 o trabalho é de Engenharia de Requisitos; os incrementos funcionais
-começam na Release 3. O [cronograma completo](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/visao/06-cronograma-e-entregas/)
-traz cada iteração, as entregas esperadas e o que o cliente valida em cada ciclo.
+começam na Release 3. O [cronograma completo](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/cronograma/)
+traz cada iteração, as entregas esperadas e o que é validado em cada ciclo.
 
 ## Tecnologias
 
 `React Native (Expo)` · `TypeScript` · `Node.js + NestJS` · `PostgreSQL + Prisma` · `Docker` ·
-`GitHub Actions` · `Figma` · `Hugo` + `GitHub Pages`
+`GitHub Actions` · `Figma` · `HTML, CSS e JavaScript` + `GitHub Pages`
 
 ## Equipe
 
@@ -130,10 +134,10 @@ traz cada iteração, as entregas esperadas e o que o cliente valida em cada cic
 | Branch | Conteúdo |
 |---|---|
 | `main` | Código do produto, identidade visual em `assets/brand/` e este README |
-| `gh-pages` | Código-fonte do site de documentação, em Hugo, publicado automaticamente pelo GitHub Actions |
+| `gh-pages` | Site de documentação em HTML, CSS e JavaScript, publicado automaticamente pelo GitHub Actions |
 
-A documentação **não** é escrita à mão em HTML: a branch `gh-pages` guarda o fonte em
-Markdown e, a cada push, o workflow constrói e publica o site.
+Na branch `gh-pages`, o conteúdo de requisitos (histórias, RNFs, reuniões, histórico) fica em
+`assets/js/dados.js`, e cada página é um HTML. A cada push, o workflow publica o site.
 
 O código é um monorepo com npm workspaces. A arquitetura e as decisões estão em
 [`docs/plans/2026-11-13-arquitetura-design.md`](docs/plans/2026-11-13-arquitetura-design.md).
