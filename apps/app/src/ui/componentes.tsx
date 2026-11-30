@@ -29,7 +29,7 @@ import { FundoPapel } from './fundos/fundo-papel';
 import { curvaSuave, duracoes, molaSuave, molaToque, useMovimentoReduzido } from './movimento';
 import { Pressionavel } from './pressionavel';
 import { PuxarParaAtualizar } from './puxar-para-atualizar';
-import { cores, espaco, larguraMaxima, raio } from './tema';
+import { cores, espaco, larguraMaxima, papeis, raio, tipos } from './tema';
 
 // Numa aba, a barra de abas já ocupa a margem inferior do aparelho.
 // noTopo: o conteúdo começa no alto e ocupa a altura toda, para um bloco poder
@@ -58,7 +58,9 @@ export function Tela({
       {children}
     </View>
   );
-  const estiloRolagem = [styles.rolagem, noTopo && styles.rolagemNoTopo];
+  // Nas abas o conteúdo começa sempre no alto: centralizado, o título mudava de
+  // lugar entre abas com muito e pouco conteúdo.
+  const estiloRolagem = [styles.rolagem, (noTopo || naAba) && styles.rolagemNoTopo];
   return (
     <SafeAreaView
       style={styles.tela}
@@ -80,6 +82,11 @@ export function Tela({
 
 export function Titulo({ style, ...rest }: TextProps) {
   return <Text accessibilityRole="header" style={[styles.titulo, style]} {...rest} />;
+}
+
+/** Título de uma seção dentro da tela, um degrau abaixo do `Titulo`. */
+export function TituloSecao({ style, ...rest }: TextProps) {
+  return <Text accessibilityRole="header" style={[styles.tituloSecao, style]} {...rest} />;
 }
 
 export function Texto({
@@ -116,7 +123,8 @@ export function Botao({
   onPress: () => void;
   carregando?: boolean;
   desabilitado?: boolean;
-  variante?: 'primario' | 'secundario' | 'link';
+  /** destrutivo: link em `perigo`, só para a ação que apaga dados. */
+  variante?: 'primario' | 'secundario' | 'link' | 'destrutivo';
   /** Quando só o título não diz a que o botão se refere, como "Remover" numa lista. */
   rotuloAcessivel?: string;
 }) {
@@ -136,7 +144,16 @@ export function Botao({
       {carregando ? (
         <ActivityIndicator color={cores.ink} />
       ) : (
-        <Text style={primario || secundario ? styles.botaoTexto : styles.linkTexto}>{titulo}</Text>
+        <Text
+          style={
+            primario || secundario
+              ? styles.botaoTexto
+              : variante === 'destrutivo'
+                ? styles.destrutivoTexto
+                : styles.linkTexto
+          }>
+          {titulo}
+        </Text>
       )}
     </Pressionavel>
   );
@@ -424,23 +441,22 @@ export function SeletorOpcao<T extends string>({
         {opcoes.map((opcao) => {
           const marcado = valor === opcao.valor;
           return (
-            <Pressable
+            <Pressionavel
               key={opcao.valor}
               accessibilityRole="radio"
               accessibilityLabel={opcao.rotulo}
               accessibilityState={{ checked: marcado, disabled: desabilitado }}
               disabled={desabilitado}
               onPress={() => aoMudar(opcao.valor)}
-              style={({ pressed }) => [
+              style={[
                 styles.opcao,
                 marcado && styles.opcaoMarcada,
-                pressed && styles.pressionado,
                 desabilitado && styles.desabilitado,
               ]}>
               <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
                 {opcao.rotulo}
               </Text>
-            </Pressable>
+            </Pressionavel>
           );
         })}
       </View>
@@ -531,7 +547,8 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: espaco.md,
   },
-  titulo: { fontSize: 28, lineHeight: 36, fontWeight: '700', color: cores.ink },
+  titulo: tipos.titulo,
+  tituloSecao: tipos.secao,
   texto: { fontSize: 16, lineHeight: 24, color: cores.ink },
   textoSuave: { color: cores.inkSoft },
   campo: { gap: espaco.xs },
@@ -568,6 +585,7 @@ const styles = StyleSheet.create({
   },
   link: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   linkTexto: { fontSize: 16, fontWeight: '600', color: cores.plum },
+  destrutivoTexto: { fontSize: 16, fontWeight: '600', color: papeis.perigo },
   interruptor: { flexDirection: 'row', alignItems: 'center', gap: espaco.md },
   interruptorRotulo: { flex: 1 },
   confirmacao: { fontSize: 16, lineHeight: 24, fontWeight: '600', color: cores.plum },
