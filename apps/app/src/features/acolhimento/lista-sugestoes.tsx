@@ -10,6 +10,7 @@ import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
 import { cores, espaco, raio } from '@/ui/tema';
 
 import { useAtividadesDoDia, useRegistrarAtividade, useRemoverAtividade } from './consulta';
+import { GuiaRespiracao, PRATICAS_COM_GUIA } from './guia-respiracao';
 
 const t = textos.acolhimento.sugestoes;
 const tf = textos.acolhimento.favoritas;
@@ -126,6 +127,8 @@ function CartaoSugestao({
   const registrar = useRegistrarAtividade();
   const remover = useRemoverAtividade();
   const ocupada = registrar.isPending || remover.isPending;
+  const temGuia = PRATICAS_COM_GUIA.has(sugestao.id as 'respiracao_478');
+  const [guiaAberto, setGuiaAberto] = useState(false);
 
   function aoRegistrar() {
     if (!hoje) return;
@@ -143,6 +146,16 @@ function CartaoSugestao({
     });
   }
 
+  function aoConcluirGuia() {
+    setGuiaAberto(false);
+    if (hoje) {
+      registrar.mutate(
+        { pratica: sugestao.id, dataLocal: hoje },
+        { onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.registrada(nome)) },
+      );
+    }
+  }
+
   return (
     <View style={styles.cartao}>
       <View accessible accessibilityLabel={t.rotuloAcessivel(nome, sugestao.duracaoMinutos)} style={styles.conteudo}>
@@ -154,14 +167,24 @@ function CartaoSugestao({
         {hoje && (
           <>
             <View style={styles.acoes}>
-              <Botao
-                titulo={ta.registrar}
-                rotuloAcessivel={ta.rotuloRegistrar(nome)}
-                variante="secundario"
-                carregando={registrar.isPending}
-                desabilitado={ocupada}
-                onPress={aoRegistrar}
-              />
+              {temGuia ? (
+                <Botao
+                  titulo={ta.iniciar}
+                  rotuloAcessivel={ta.rotuloIniciar(nome)}
+                  variante="secundario"
+                  desabilitado={ocupada}
+                  onPress={() => setGuiaAberto(true)}
+                />
+              ) : (
+                <Botao
+                  titulo={ta.registrar}
+                  rotuloAcessivel={ta.rotuloRegistrar(nome)}
+                  variante="secundario"
+                  carregando={registrar.isPending}
+                  desabilitado={ocupada}
+                  onPress={aoRegistrar}
+                />
+              )}
               {contagem > 0 && (
                 <Botao
                   titulo={ta.desfazer(contagem)}
@@ -175,6 +198,13 @@ function CartaoSugestao({
             </View>
             {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
             {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
+            {temGuia && (
+              <GuiaRespiracao
+                visivel={guiaAberto}
+                onConcluir={aoConcluirGuia}
+                onFechar={() => setGuiaAberto(false)}
+              />
+            )}
           </>
         )}
       </View>
