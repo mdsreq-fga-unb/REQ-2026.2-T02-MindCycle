@@ -1515,7 +1515,7 @@ button.rnfc:hover {
   border-color: var(--line);
   color: var(--head);
 }
-.btn.f-mvp.on {
+.btn.f-mvp.on, .btn.f-dod.on, .btn.f-cliente.on, .btn.f-ajustes.on {
   background: var(--acc);
 }
 .btn.f-bkl {
@@ -2236,21 +2236,51 @@ summary.foldh::-webkit-details-marker {
 .gl-busca .inp {
   width: 320px;
 }
+.gl-grupos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
 .gl {
-  margin: 14px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 4px 0 0;
+}
+.gl-g {
+  margin-top: 22px;
+  scroll-margin-top: 16px;
+}
+.gl-g h3 {
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.gl-g h3 .k {
+  display: inline;
+  margin-right: 6px;
+  font-size: 13px;
+  color: var(--acct);
+}
+.gl-grupos .mono {
+  margin-left: 6px;
+  color: var(--mut);
+}
+.gl-l {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
 }
 .gl-i {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-size: 14px;
 }
 .gl-i dt {
   font-weight: 600;
   color: var(--head);
+  margin-bottom: 4px;
 }
 .gl-i dd {
   margin: 0;
@@ -2272,7 +2302,97 @@ summary.foldh::-webkit-details-marker {
   .gl-busca .inp {
     width: 100%;
   }
-  .gl-i {
+  .gl-l {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Página do MVP: ligações da jornada e situação de cada história */
+.ligc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.lig th[scope="row"] {
+  background: var(--panel);
+}
+
+/* ---------------------------------------------------------------------
+   Três estados da história na árvore (site.js: estadosFolha e estadosCp):
+   quadro Kanban, DoD e avaliação externa. O símbolo e o texto dizem o
+   estado; a cor só reforça. O texto completo fica em .sr, para leitor de tela.
+   --------------------------------------------------------------------- */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.est {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.cp .est {
+  align-items: center;
+  margin-top: 6px;
+}
+.esl {
+  position: relative;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  border-radius: 5px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  color: var(--mut);
+  background: var(--panel);
+  white-space: nowrap;
+}
+.esl.e-ok { border-color: var(--lil); background: var(--lilt); color: var(--lil); }
+.esl.e-and { border-color: var(--acc); background: var(--soft); color: var(--acct); }
+.esl.e-no { border-color: var(--cor); background: var(--cort); color: var(--cor); }
+.esl.e-pen { border-style: dashed; }
+.esl.e-na { border-style: dotted; color: var(--dim); }
+.cp.on .esl {
+  border-color: var(--on);
+  background: transparent;
+  color: var(--on);
+}
+.est-legenda {
+  margin-bottom: 4px;
+}
+.ptag.dod-ok { border-color: var(--lil); background: var(--lilt); color: var(--lil); }
+.ptag.dod-and { border-color: var(--acc); background: var(--soft); color: var(--acct); }
+.ptag.dod-no { border-color: var(--cor); background: var(--cort); color: var(--cor); }
+.vrnf td {
+  vertical-align: middle;
+}
+
+/* Pedidos da cliente no detalhe da história: situação, texto e vídeo */
+.evs.ped li {
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+}
+@media (max-width: 640px) {
+  .evs.ped li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .evs.ped li .tag {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Ligações da jornada do MVP no detalhe da história */
+.evs.lig-h li {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .evs.lig-h li {
     grid-template-columns: minmax(0, 1fr);
   }
 }

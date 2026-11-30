@@ -1,14 +1,16 @@
 // ===== Glossário: busca de termos (página Requisitos) =====
 //
-// Lista DADOS.glossario em ordem alfabética e filtra enquanto a pessoa
-// digita, pelo termo e pela definição, sem diferenciar maiúsculas nem
-// acentos ("disposicao" acha "Disposição"). O trecho achado fica marcado e os
-// termos cujo nome bate aparecem antes dos que só batem na definição.
+// Agrupa DADOS.glossario pela característica (CP) da primeira história de
+// cada termo, na ordem da árvore; o termo sem história fica em "Geral". Dentro
+// do grupo, a ordem é alfabética. Filtra enquanto a pessoa digita, pelo termo
+// e pela definição, sem diferenciar maiúsculas nem acentos ("disposicao" acha
+// "Disposição"). O trecho achado fica marcado, os termos cujo nome bate
+// aparecem antes dos que só batem na definição e o grupo vazio some.
 
 (() => {
   const lista = document.getElementById('glossario-lista');
   if (!lista) return;
-  const { esc, chipHistoria } = MC;
+  const { esc, chipHistoria, historia } = MC;
   const $ = (id) => document.getElementById(id);
   const campo = $('busca-termo');
   const termos = DADOS.glossario.slice().sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'));
@@ -28,6 +30,14 @@
     return saida + esc(texto.slice(i));
   }
 
+  // Grupo do termo: a característica da primeira história ligada a ele.
+  const grupoDe = (t) => {
+    const h = (t.historias || []).map(historia).find(Boolean);
+    return h ? h.caracteristica : 'geral';
+  };
+  const grupos = [{ id: 'geral', nome: 'Geral', rotulo: 'Geral' }]
+    .concat(DADOS.caracteristicas.map((c) => ({ id: c.id, cp: true, nome: c.nome, rotulo: c.id + ' · ' + c.nome })));
+
   const codigos = (t) => {
     const hus = (t.historias || []).map(chipHistoria).join('');
     const rnfs = (t.rnfs || []).map((r) => '<button class="rnfc mono" type="button" data-rnf="' + r + '">' + r + '</button>').join('');
@@ -40,8 +50,15 @@
     const noTermo = (t) => base(t.termo).includes(q);
     const achados = termos.filter((t) => !q || noTermo(t) || base(t.definicao).includes(q))
       .sort((a, b) => (q ? noTermo(b) - noTermo(a) : 0));
-    lista.innerHTML = achados.map((t) =>
-      '<div class="gl-i"><dt>' + marcar(t.termo, q) + '</dt><dd><p>' + marcar(t.definicao, q) + '</p>' + codigos(t) + '</dd></div>').join('');
+    const blocos = grupos.map((g) => ({ g, ts: achados.filter((t) => grupoDe(t) === g.id) })).filter((b) => b.ts.length);
+    $('glossario-grupos').innerHTML = blocos.map((b) =>
+      '<a class="ptag plain" href="#gl-' + b.g.id + '">' + esc(b.g.rotulo) + ' <span class="mono">' + b.ts.length + '</span></a>').join('');
+    lista.innerHTML = blocos.map((b) =>
+      '<section class="gl-g" id="gl-' + b.g.id + '" aria-labelledby="gl-t-' + b.g.id + '">' +
+        '<h3 id="gl-t-' + b.g.id + '">' + (b.g.cp ? '<span class="k mono">' + b.g.id + '</span> ' : '') + esc(b.g.nome) + '</h3>' +
+        '<dl class="gl-l">' + b.ts.map((t) =>
+          '<div class="gl-i"><dt>' + marcar(t.termo, q) + '</dt><dd><p>' + marcar(t.definicao, q) + '</p>' + codigos(t) + '</dd></div>').join('') +
+        '</dl></section>').join('');
     $('glossario-total').textContent = q
       ? achados.length + (achados.length === 1 ? ' termo' : ' termos') + ' de ' + termos.length
       : termos.length + ' termos';
