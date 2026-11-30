@@ -428,6 +428,40 @@ describe('PIN (HU11, RNF09, RNF03)', () => {
     }
   });
 
+  // A tela de definir o PIN confere a senha antes de pedir o PIN, para a
+  // usuária não escolher e repetir um PIN à toa com a senha errada.
+  describe('conferir a senha antes do PIN', () => {
+    const conferir = (token: string, senha: unknown) =>
+      http()
+        .post('/conta/pin/senha')
+        .auth(token, { type: 'bearer' })
+        .send({ senha });
+
+    it('aceita a senha certa sem mexer no PIN', async () => {
+      const { accessToken } = await novaConta('numerico');
+      await conferir(accessToken, SENHA).expect(204);
+      expect(await tipoPin(accessToken)).toBeNull();
+    });
+
+    it('recusa a senha errada com CREDENCIAIS_INVALIDAS', async () => {
+      const { accessToken } = await novaConta('numerico');
+      const { body } = await conferir(accessToken, 'senha-errada').expect(401);
+      expect(body.codigo).toBe(CodigoErro.CredenciaisInvalidas);
+    });
+
+    it('não aceita a senha de outra conta', async () => {
+      const a = await novaConta('numerico');
+      await cadastrarComSenha('outra-senha-de-b');
+      await conferir(a.accessToken, 'outra-senha-de-b').expect(401);
+    });
+
+    it('recusa corpo sem senha e exige sessão', async () => {
+      const { accessToken } = await novaConta('numerico');
+      await conferir(accessToken, undefined).expect(400);
+      await http().post('/conta/pin/senha').send({ senha: SENHA }).expect(401);
+    });
+  });
+
   async function cadastrarComSenha(senha: string) {
     const email = `teste-${randomUUID()}@exemplo.com`;
     const { body } = await http()

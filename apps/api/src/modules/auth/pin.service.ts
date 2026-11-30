@@ -38,6 +38,14 @@ export class PinService {
     );
   }
 
+  /** Só retorna se a senha confere; não muda nada na conta. */
+  async conferirSenha(
+    usuaria: UsuariaAutenticada,
+    senha: string,
+  ): Promise<void> {
+    await this.exigirSenha(usuaria, senha);
+  }
+
   async remover(usuaria: UsuariaAutenticada, senha: string): Promise<void> {
     await this.exigirSenha(usuaria, senha);
     await this.usuarias.removerPin(usuaria.id);
