@@ -79,6 +79,18 @@ Os testes cobrem:
   - nada agendado nem consultado com as notificações desligadas;
   - nada agendado sem a lista de tarefas.
 
+## Ensaio no Expo Go
+
+Em 30/11/2026, num celular Android com o Expo Go, os dois horários do resumo foram trocados temporariamente por horários alguns minutos à frente, com dois minutos entre eles. A mudança foi desfeita antes do commit. A conta usada tinha ciclo regular de 28 dias, no 21º dia (fase lútea), e 6 tarefas abertas até o dia, 3 delas atrasadas. Resultados:
+
+- com **Mostrar informações do ciclo** ligado, o primeiro resumo chegou com "Fase lútea (estimativa)." antes da lista das tarefas;
+- a opção foi desligada entre os dois disparos, e o segundo resumo chegou só com a lista, sem a fase. O resumo já agendado foi reescrito na hora (RNF01);
+- os dois listaram todas as tarefas abertas até o dia, inclusive as atrasadas.
+
+Os vídeos estão no PR. No ensaio também apareceram duas armadilhas:
+- uma conta com ciclo de 36 dias, fora do modelo de fases, só recebe o texto neutro, porque não há fase estimada;
+- trocar de conta apaga os avisos da conta anterior no aparelho.
+
 ## Verificação no Android pendente
 
 1. Com **Receber notificações** ligado e a permissão concedida, cadastrar tarefas para hoje, uma delas atrasada. Conferir que o resumo das 10h ou das 18h lista todas, na ordem do plano do dia. Para não esperar, adiantar o relógio do aparelho.
@@ -91,6 +103,7 @@ Os testes cobrem:
 
 - [x] Agendar o resumo diário respeitando a preferência e a permissão da HU29.
 - [x] Listar todas as tarefas do dia e aplicar o sigilo ao texto (RNF01).
-- [ ] Validar com a cliente os horários fixos das 10h e das 18h e o que entra no resumo.
+- [x] Conferir no Expo Go, em celular Android, o resumo com e sem as informações do ciclo. Os vídeos estão no PR.
+- [ ] Validar com a cliente os horários fixos das 10h e das 18h e o que entra no resumo, incluindo as tarefas atrasadas.
 - [ ] Outro integrante revisar os textos em `apps/app/src/textos.ts` (DoD 5).
 - [ ] Validar no Android físico o roteiro acima, incluindo o leitor de tela e a fonte ampliada na notificação.
