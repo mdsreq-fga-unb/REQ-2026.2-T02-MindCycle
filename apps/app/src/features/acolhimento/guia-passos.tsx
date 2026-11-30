@@ -72,7 +72,7 @@ function configParaPratica(pratica: PraticaComPassos): ConfigPassos {
     pular: g.pular,
     pronto: g.pronto,
     mensagemConcluido: g.mensagemConcluido,
-    passos: g.frases.map((texto) => ({ texto, duracao: 40000 })),
+    passos: g.frases.map((texto) => ({ texto, duracao: 15000 })),
   };
 }
 
