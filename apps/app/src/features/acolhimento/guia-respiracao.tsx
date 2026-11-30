@@ -1,56 +1,92 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 
 import { textos } from '@/textos';
 import { Botao, Texto } from '@/ui/componentes';
 import { cores, espaco, raio } from '@/ui/tema';
 
-const t = textos.acolhimento.guiaRespiracao;
-
-// Práticas que abrem o guia interativo em vez do botão "Eu fiz!" direto.
-export const PRATICAS_COM_GUIA = new Set(['respiracao_478'] as const);
-
-type Etapa = 'preparando' | 'em_progresso' | 'concluido';
+export type PraticaRespiracao = 'respiracao_478' | 'respiracao_lenta';
 
 interface Fase {
   texto: string;
-  duracao: number;  // ms
+  duracao: number;
   escalaFinal: number;
   cor: string;
 }
 
-const FASES: Fase[] = [
-  { texto: t.inspire, duracao: 4000, escalaFinal: 1.6, cor: cores.rose  },
-  { texto: t.segure,  duracao: 7000, escalaFinal: 1.6, cor: cores.lilac },
-  { texto: t.expire,  duracao: 8000, escalaFinal: 1.0, cor: cores.coral },
-];
+interface ConfigRespiracao {
+  titulo: string;
+  instrucoes: string;
+  comecar: string;
+  pular: string;
+  ciclo: (atual: number, total: number) => string;
+  pronto: string;
+  mensagemConcluido: string;
+  fases: Fase[];
+  totalCiclos: number;
+}
 
-const TOTAL_CICLOS = 4;
+function configParaPratica(pratica: PraticaRespiracao): ConfigRespiracao {
+  if (pratica === 'respiracao_478') {
+    const t = textos.acolhimento.guiaRespiracao;
+    return {
+      titulo: t.titulo,
+      instrucoes: t.instrucoes,
+      comecar: t.comecar,
+      pular: t.pular,
+      ciclo: t.ciclo,
+      pronto: t.pronto,
+      mensagemConcluido: t.mensagemConcluido,
+      totalCiclos: 4,
+      fases: [
+        { texto: t.inspire, duracao: 4000, escalaFinal: 1.6, cor: cores.rose  },
+        { texto: t.segure,  duracao: 7000, escalaFinal: 1.6, cor: cores.lilac },
+        { texto: t.expire,  duracao: 8000, escalaFinal: 1.0, cor: cores.coral },
+      ],
+    };
+  }
+  const t = textos.acolhimento.guiaRespiracaoLenta;
+  return {
+    titulo: t.titulo,
+    instrucoes: t.instrucoes,
+    comecar: t.comecar,
+    pular: t.pular,
+    ciclo: t.ciclo,
+    pronto: t.pronto,
+    mensagemConcluido: t.mensagemConcluido,
+    totalCiclos: 5,
+    fases: [
+      { texto: t.inspire, duracao: 4000, escalaFinal: 1.6, cor: cores.rose  },
+      { texto: t.expire,  duracao: 4000, escalaFinal: 1.0, cor: cores.coral },
+    ],
+  };
+}
 
-/**
- * Guia animado da respiração 4-7-8 (Jerath et al., 2015).
- * Um círculo que respira guia cada fase; ao concluir os 4 ciclos chama
- * onConcluir, que registra a atividade e fecha o modal.
- */
+type Etapa = 'preparando' | 'em_progresso' | 'concluido';
+
 export function GuiaRespiracao({
+  pratica,
   visivel,
   onConcluir,
   onFechar,
 }: {
+  pratica: PraticaRespiracao;
   visivel: boolean;
   onConcluir: () => void;
   onFechar: () => void;
 }) {
-  const [etapa, setEtapa]         = useState<Etapa>('preparando');
-  const [faseAtual, setFaseAtual] = useState(0);
+  const config = useMemo(() => configParaPratica(pratica), [pratica]);
+
+  const [etapa, setEtapa]           = useState<Etapa>('preparando');
+  const [faseAtual, setFaseAtual]   = useState(0);
   const [cicloAtual, setCicloAtual] = useState(1);
   const escala             = useRef(new Animated.Value(1)).current;
   const opacidadeConcluido = useRef(new Animated.Value(0)).current;
 
-  // Reseta ao fechar para que, se reabrir, comece do início.
   useEffect(() => {
     if (!visivel) {
       escala.stopAnimation();
+      opacidadeConcluido.stopAnimation();
       setEtapa('preparando');
       setFaseAtual(0);
       setCicloAtual(1);
@@ -65,7 +101,7 @@ export function GuiaRespiracao({
   }
 
   function correrFase(fase: number, ciclo: number) {
-    const { duracao, escalaFinal } = FASES[fase]!;
+    const { duracao, escalaFinal } = config.fases[fase]!;
     setFaseAtual(fase);
     setCicloAtual(ciclo);
 
@@ -75,25 +111,21 @@ export function GuiaRespiracao({
       useNativeDriver: true,
     }).start(({ finished }) => {
       if (!finished) return;
-      const proxFase  = (fase + 1) % FASES.length;
+      const proxFase  = (fase + 1) % config.fases.length;
       const proxCiclo = proxFase === 0 ? ciclo + 1 : ciclo;
 
-      if (proxFase === 0 && proxCiclo > TOTAL_CICLOS) {
+      if (proxFase === 0 && proxCiclo > config.totalCiclos) {
         setEtapa('concluido');
         Animated.timing(opacidadeConcluido, {
-          toValue: 1,
-          duration: 500,
-          useNativeDriver: true,
-        }).start(() => {
-          setTimeout(onConcluir, 1500);
-        });
+          toValue: 1, duration: 500, useNativeDriver: true,
+        }).start(() => setTimeout(onConcluir, 1500));
       } else {
         correrFase(proxFase, proxCiclo);
       }
     });
   }
 
-  const corCirculo = FASES[faseAtual]?.cor ?? cores.rose;
+  const corCirculo = config.fases[faseAtual]?.cor ?? cores.rose;
 
   return (
     <Modal visible={visivel} animationType="fade" transparent onRequestClose={onFechar}>
@@ -101,16 +133,18 @@ export function GuiaRespiracao({
 
         {etapa === 'preparando' && (
           <View style={styles.caixa}>
-            <Texto style={styles.titulo}>{t.titulo}</Texto>
-            <Texto suave style={styles.centro}>{t.instrucoes}</Texto>
-            <Botao titulo={t.comecar} onPress={comecar} />
-            <Botao titulo={t.pular} variante="link" onPress={onFechar} />
+            <Texto style={styles.titulo}>{config.titulo}</Texto>
+            <Texto suave style={styles.centro}>{config.instrucoes}</Texto>
+            <Botao titulo={config.comecar} onPress={comecar} />
+            <Botao titulo={config.pular} variante="link" onPress={onFechar} />
           </View>
         )}
 
         {etapa === 'em_progresso' && (
           <View style={styles.caixa}>
-            <Texto style={styles.contadorCiclo}>{t.ciclo(cicloAtual, TOTAL_CICLOS)}</Texto>
+            <Texto style={styles.contadorCiclo}>
+              {config.ciclo(cicloAtual, config.totalCiclos)}
+            </Texto>
             <View style={styles.areaCirculo}>
               <Animated.View
                 style={[
@@ -119,15 +153,15 @@ export function GuiaRespiracao({
                 ]}
               />
             </View>
-            <Texto style={styles.textoFase}>{FASES[faseAtual]?.texto}</Texto>
-            <Botao titulo={t.pular} variante="link" onPress={onFechar} />
+            <Texto style={styles.textoFase}>{config.fases[faseAtual]?.texto}</Texto>
+            <Botao titulo={config.pular} variante="link" onPress={onFechar} />
           </View>
         )}
 
         {etapa === 'concluido' && (
           <Animated.View style={[styles.caixa, { opacity: opacidadeConcluido }]}>
-            <Texto style={styles.titulo}>{t.pronto}</Texto>
-            <Texto suave style={styles.centro}>{t.mensagemConcluido}</Texto>
+            <Texto style={styles.titulo}>{config.pronto}</Texto>
+            <Texto suave style={styles.centro}>{config.mensagemConcluido}</Texto>
           </Animated.View>
         )}
 
@@ -164,7 +198,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: cores.inkSoft,
   },
-  // Área maior que o círculo para absorver a expansão sem deslocar o layout.
   areaCirculo: {
     width: 200,
     height: 200,

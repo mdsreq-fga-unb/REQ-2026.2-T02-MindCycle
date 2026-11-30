@@ -731,7 +731,7 @@ export const textos = {
       } satisfies Record<PraticaAcolhimento, string>,
       comoFazer: {
         // Existentes
-        respiracao_lenta:        'Inspire contando até quatro e solte contando até seis.',
+        respiracao_lenta:        'Inspire devagar por 4 s e expire por 4 s. O app guia cada ciclo.',
         alongamento_curto:       'Alongue ombros, pescoço e costas, sem forçar.',
         pausa_sem_tela:          'Deixe o celular de lado e olhe para longe um pouco.',
         beber_agua:              'Beba devagar, sem fazer outra coisa ao mesmo tempo.',
@@ -764,6 +764,70 @@ export const textos = {
       ciclo: (atual: number, total: number) => `Ciclo ${atual} de ${total}`,
       pronto: 'Pronto!',
       mensagemConcluido: 'Você completou os quatro ciclos.',
+    },
+    // Guia da respiração lenta (inspire 4 s / expire 4 s, 5 ciclos).
+    guiaRespiracaoLenta: {
+      titulo: 'Respiração lenta',
+      instrucoes: 'Inspire devagar por 4 s e expire por 4 s — repita 5 vezes.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      inspire: 'Inspire…',
+      expire: 'Expire…',
+      ciclo: (atual: number, total: number) => `Ciclo ${atual} de ${total}`,
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Você completou os cinco ciclos.',
+    },
+    // Guia do scan corporal (Kabat-Zinn, MBSR).
+    guiaScanCorporal: {
+      titulo: 'Scan corporal',
+      instrucoes: 'Vamos percorrer o corpo com atenção gentil, de cima para baixo.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      passos: [
+        'Feche os olhos.\nRespire fundo três vezes.',
+        'Topo da cabeça e rosto.\nNote qualquer tensão sem julgamento.',
+        'Pescoço e ombros.\nSe houver peso, apenas observe.',
+        'Peito e coração.\nSinta a respiração subir e descer.',
+        'Abdômen e lombar.\nPermita que se soltem a cada expiração.',
+        'Braços e mãos.\nNote o contato com a superfície que apoia.',
+        'Pernas e pés.\nO chão segura você.',
+        'Respire fundo.\nPronto.',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Você percorreu o corpo inteiro com atenção.',
+    },
+    // Guia do relaxamento progressivo (Jacobson, 1938).
+    guiaRelaxamentoProgressivo: {
+      titulo: 'Relaxamento progressivo',
+      instrucoes: 'Contraia cada grupo por 5 s e solte lentamente. Um de cada vez.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      contraia: 'Contraia…',
+      solte: 'Solte.\nPerceba a diferença.',
+      grupos: [
+        'Mãos e antebraços',
+        'Braços e ombros',
+        'Rosto e pescoço',
+        'Abdômen',
+        'Pernas e pés',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Seu corpo soltou a tensão acumulada.',
+    },
+    // Guia da pausa de autocompaixão (Neff & Germer, 2013).
+    guiaAutocompaixao: {
+      titulo: 'Pausa de autocompaixão',
+      instrucoes: 'Leia cada frase, respire fundo e deixe as palavras pousarem.',
+      comecar: 'Começar',
+      pular: 'Pular',
+      frases: [
+        'Sofrer faz parte\nde ser humana.',
+        'Você não está\nsozinha nisso.',
+        'Que você possa ser\ngentil consigo mesma.',
+        'Você merece\ncuidado e compaixão.',
+      ],
+      pronto: 'Pronto!',
+      mensagemConcluido: 'Obrigada por cuidar de você.',
     },
     // HU33. Guardar é escolha da usuária, nunca pedido do app: não há contagem
     // nem lembrete, e a seção vazia só explica para que ela serve.

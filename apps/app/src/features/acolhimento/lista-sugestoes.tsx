@@ -10,7 +10,7 @@ import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
 import { cores, espaco, raio } from '@/ui/tema';
 
 import { useAtividadesDoDia, useRegistrarAtividade, useRemoverAtividade } from './consulta';
-import { GuiaRespiracao, PRATICAS_COM_GUIA } from './guia-respiracao';
+import { GuiaPratica, PRATICAS_COM_GUIA } from './guia-pratica';
 
 const t = textos.acolhimento.sugestoes;
 const tf = textos.acolhimento.favoritas;
@@ -127,7 +127,7 @@ function CartaoSugestao({
   const registrar = useRegistrarAtividade();
   const remover = useRemoverAtividade();
   const ocupada = registrar.isPending || remover.isPending;
-  const temGuia = PRATICAS_COM_GUIA.has(sugestao.id as 'respiracao_478');
+  const temGuia = PRATICAS_COM_GUIA.has(sugestao.id as Parameters<typeof PRATICAS_COM_GUIA.has>[0]);
   const [guiaAberto, setGuiaAberto] = useState(false);
 
   function aoRegistrar() {
@@ -199,7 +199,8 @@ function CartaoSugestao({
             {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
             {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
             {temGuia && (
-              <GuiaRespiracao
+              <GuiaPratica
+                pratica={sugestao.id}
                 visivel={guiaAberto}
                 onConcluir={aoConcluirGuia}
                 onFechar={() => setGuiaAberto(false)}
