@@ -8,6 +8,11 @@ import { chaveTarefas } from '@/features/tarefas/consulta';
 // duas. Um novo registro de disposição invalida esta (useAplicarCheckin).
 export const chavePlanoDoDia = [...chaveTarefas, 'hoje'];
 
+// A lista de tarefas abertas (aba Tarefas e resumo do dia da HU14). O reajuste
+// muda a data planejada, então é ela que precisa ser refeita. A chave ['tarefas']
+// sozinha não é de nenhuma consulta: com exact, invalidá-la não fazia nada.
+const chaveTarefasAbertas = [...chaveTarefas, 'abertas'];
+
 // O dia entra junto: a mesma tarefa movida de novo no dia seguinte também muda
 // a data planejada.
 const assinaturaMovidas = (plano?: RecomendacaoReajustada) =>
@@ -24,10 +29,10 @@ export function useRecomendacaoDoDia() {
     queryFn: async () => {
       const anterior = queryClient.getQueryData<RecomendacaoReajustada>(chavePlanoDoDia);
       const plano = await api.recomendacaoDoDia();
-      // O reajuste muda a data planejada: se as movidas mudaram, a lista da aba
-      // Tarefas é refeita. Só ela (exact), para não pedir o plano de novo.
+      // O reajuste muda a data planejada: se as movidas mudaram, a lista de
+      // tarefas abertas é refeita. Só ela (exact), para não pedir o plano de novo.
       if (assinaturaMovidas(anterior) !== assinaturaMovidas(plano)) {
-        void queryClient.invalidateQueries({ queryKey: chaveTarefas, exact: true });
+        void queryClient.invalidateQueries({ queryKey: chaveTarefasAbertas, exact: true });
       }
       return plano;
     },
@@ -49,7 +54,7 @@ export function useDesfazerReajuste() {
       if (buscava) {
         void queryClient.invalidateQueries({ queryKey: chavePlanoDoDia, exact: true });
       }
-      void queryClient.invalidateQueries({ queryKey: chaveTarefas, exact: true });
+      void queryClient.invalidateQueries({ queryKey: chaveTarefasAbertas, exact: true });
     },
     onError: () => {
       void queryClient.invalidateQueries({ queryKey: chavePlanoDoDia, exact: true });

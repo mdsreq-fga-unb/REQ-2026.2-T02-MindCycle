@@ -42,6 +42,14 @@ const NOMES_FASE = {
   lutea: 'Lútea',
 } satisfies Record<Fase, string>;
 
+/** "A", "A e B", "A, B e C". */
+function listaPorExtenso(itens: string[]): string {
+  if (itens.length <= 1) {
+    return itens.join('');
+  }
+  return `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
+}
+
 /** "1 dia", "3 dias". */
 function emDias(dias: number): string {
   return dias === 1 ? '1 dia' : `${dias} dias`;
@@ -815,6 +823,23 @@ export const textos = {
     tentarPermissao: 'Tentar permitir notificações',
     abrirConfiguracoes: 'Abrir configurações do aparelho',
     erro: 'Não deu para salvar agora. Confira a conexão e tente de novo.',
+    // HU03. O neutro não diz que o registro é de ciclo, sintomas ou disposição:
+    // quem vê a tela do aparelho não deve saber do que se trata (RNF01).
+    lembrete: {
+      titulo: 'MindCycle',
+      neutro: 'Quando quiser, conte como está hoje.',
+      comFase: (fase: Fase) =>
+        `Fase ${NOMES_FASE[fase].toLowerCase()} (estimativa). Quando quiser, registre seus sintomas e sua disposição de hoje.`,
+    },
+    // HU14. Lista todas as tarefas abertas do dia, sem marcar atraso (DoD 5).
+    resumo: {
+      titulo: 'Seu dia',
+      semTarefas: 'Nenhuma tarefa prevista para hoje.',
+      tarefas: (titulos: string[]) =>
+        `${titulos.length === 1 ? '1 tarefa' : `${titulos.length} tarefas`} para hoje: ${listaPorExtenso(titulos)}.`,
+      comFase: (fase: Fase, corpo: string) =>
+        `Fase ${NOMES_FASE[fase].toLowerCase()} (estimativa). ${corpo}`,
+    },
   },
   excluirConta: {
     titulo: 'Excluir minha conta',

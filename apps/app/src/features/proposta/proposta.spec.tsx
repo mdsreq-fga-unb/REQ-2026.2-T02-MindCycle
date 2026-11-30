@@ -24,6 +24,8 @@ jest.mock('@/ui/atualizar-tela', () => ({ useAtualizarTela: () => async () => {}
 jest.mock('@/features/notificacoes/secao-notificacoes', () => ({
   SecaoNotificacoes: () => null,
 }));
+// A cor da onda do fundo vem da consulta do ciclo, que este teste não monta.
+jest.mock('@/features/ciclo/cor-da-fase', () => ({ useCorDaFaseHoje: () => '#EC6F9C' }));
 jest.mock('@/sessao/sessao', () => ({
   useSessao: () => ({ conta: undefined, sair: jest.fn() }),
 }));
