@@ -23,6 +23,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      # Link de Deploy Hook do serviço no Render (Settings > Deploy Hook). Sem ele,
+      # o deploy continua manual, como descrito em docs/deploy.md.
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -47,3 +51,20 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # O Render não percebe sozinho uma imagem nova no GHCR: o Deploy Hook pede
+      # que ele puxe a tag main agora. O link é segredo (quem tem ele dispara
+      # deploys), por isso fica fora do log.
+      - name: Atualizar a API no Render
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$RENDER_DEPLOY_HOOK")
+          echo "Render respondeu HTTP $status ao Deploy Hook."
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::O Deploy Hook do Render falhou (HTTP $status). Atualize pelo painel: Manual Deploy > Deploy latest reference."
+            exit 1
+          fi
+
+      - name: Avisar que o deploy no Render é manual
+        if: env.RENDER_DEPLOY_HOOK == ''
+        run: echo "::notice::Sem o segredo RENDER_DEPLOY_HOOK, a imagem nova não chega ao Render sozinha. Use Manual Deploy > Deploy latest reference no painel do Render."

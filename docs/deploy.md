@@ -77,13 +77,20 @@ chave da API. O remetente precisa estar verificado no Brevo (Senders).
 ## Atualizar a API
 
 Um merge na `main` publica a imagem nova no GHCR, mas o Render não percebe sozinho
-uma imagem nova. Depois que o workflow **Publicar imagem da API** terminar, abra o
-serviço no Render e use Manual Deploy > Deploy latest reference. Para voltar a uma
-versão anterior, troque a imagem do serviço para a tag `sha-<commit>` desejada.
+uma imagem nova. Por isso o workflow **Publicar imagem da API** termina chamando o
+Deploy Hook do serviço, que pede ao Render para puxar a tag `main` e aplicar as
+migrations ao subir.
 
-Para automatizar, o Render dá um Deploy Hook (Settings > Deploy Hook). Guardado
-como o secret `RENDER_DEPLOY_HOOK` no GitHub, o workflow de publicação pode
-chamá-lo ao fim; esse passo ainda não existe porque o secret não foi criado.
+Para ligar isso, uma vez só: no Render, abra o serviço e copie o link em
+Settings > Deploy Hook; no GitHub, salve-o como o secret `RENDER_DEPLOY_HOOK`
+(Settings > Secrets and variables > Actions). O link é segredo: quem tem ele
+dispara deploys.
+
+Sem o secret, o workflow só avisa que o deploy é manual. Nesse caso, depois que a
+publicação terminar, abra o serviço no Render e use Manual Deploy > Deploy latest
+reference. Se o app recém-gerado receber 404 em rotas novas, é sinal de que o
+Render ficou na versão anterior. Para voltar a uma versão anterior, troque a imagem
+do serviço para a tag `sha-<commit>` desejada.
 
 ## Limites e cuidados
 
