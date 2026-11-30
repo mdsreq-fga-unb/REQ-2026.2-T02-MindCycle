@@ -1,15 +1,76 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { dataLocal } from '@mindcycle/shared';
 
 import { ComparacaoMensal } from '@/features/retrospectiva/comparacao-mensal';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
-import { espaco } from '@/ui/tema';
+import { cores, espaco } from '@/ui/tema';
 
 const t = textos.comparacaoMensal;
+
+// Duas luas crescentes espelhadas (uma em rose, outra em lilac) com pontos
+// espalhados — representa a comparação entre dois meses.
+function IlustracaoComparacao() {
+  const respiro = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(respiro, { toValue: 1.04, duration: 2600, useNativeDriver: true }),
+        Animated.timing(respiro, { toValue: 1,    duration: 2600, useNativeDriver: true }),
+      ]),
+    ).start();
+  }, [respiro]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale: respiro }] }}>
+      <Svg width="100%" height={90} viewBox="0 0 320 90">
+        {/* fundos suaves */}
+        <Circle cx="105" cy="45" r="34" fill={cores.blush} />
+        <Circle cx="215" cy="45" r="34" fill={cores.blush} />
+
+        {/* lua rose (abre para a direita) — outer r=24 center(95,45), inner r=19 center(103,45) */}
+        {/* interseção aproximada: (115, 29) e (115, 61) */}
+        <Path
+          d="M 115 29 A 24 24 0 1 0 115 61 A 19 19 0 0 1 115 29 Z"
+          fill={cores.rose}
+          opacity={0.6}
+        />
+
+        {/* lua lilac espelhada (abre para a esquerda) — outer r=24 center(225,45), inner r=19 center(217,45) */}
+        {/* interseção: (205, 29) e (205, 61) */}
+        <Path
+          d="M 205 29 A 24 24 0 1 1 205 61 A 19 19 0 0 0 205 29 Z"
+          fill={cores.lilac}
+          opacity={0.6}
+        />
+
+        {/* pontinho central de encontro */}
+        <Circle cx="160" cy="45" r="5" fill={cores.plum} opacity={0.25} />
+
+        {/* pontos espalhados */}
+        <Circle cx="38"  cy="20" r="5"   fill={cores.rose}  opacity={0.65} />
+        <Circle cx="282" cy="18" r="5"   fill={cores.lilac} opacity={0.65} />
+        <Circle cx="30"  cy="65" r="3.5" fill={cores.coral} opacity={0.70} />
+        <Circle cx="290" cy="68" r="4"   fill={cores.lilac} opacity={0.55} />
+        <Circle cx="68"  cy="8"  r="3"   fill={cores.lilac} opacity={0.50} />
+        <Circle cx="252" cy="10" r="3"   fill={cores.rose}  opacity={0.55} />
+        <Circle cx="160" cy="10" r="4"   fill={cores.coral} opacity={0.45} />
+        <Circle cx="160" cy="80" r="3"   fill={cores.plum}  opacity={0.30} />
+
+        {/* florinhas */}
+        <Ellipse cx="52"  cy="74" rx="4.5" ry="2.2" fill={cores.rose}  opacity={0.60} />
+        <Ellipse cx="52"  cy="74" rx="2.2" ry="4.5" fill={cores.rose}  opacity={0.60} />
+        <Ellipse cx="268" cy="74" rx="4.5" ry="2.2" fill={cores.lilac} opacity={0.60} />
+        <Ellipse cx="268" cy="74" rx="2.2" ry="4.5" fill={cores.lilac} opacity={0.60} />
+      </Svg>
+    </Animated.View>
+  );
+}
 
 function mesAtual(fuso: string) {
   const hoje = dataLocal(new Date(), fuso);
@@ -116,6 +177,8 @@ export default function ComparacaoMensalTela() {
     <Tela noTopo>
       <Titulo>{t.titulo}</Titulo>
       <Texto suave>{t.subtitulo}</Texto>
+
+      <IlustracaoComparacao />
 
       <View style={styles.seletores}>
         <SeletorMes
