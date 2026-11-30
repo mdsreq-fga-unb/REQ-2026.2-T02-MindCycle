@@ -25,7 +25,8 @@ export const ATRASO_TOLERADO_MS = 60 * 60 * 1000;
 export function criarControleNotificacoes(
   agendador: Agendador,
   registro: RegistroNotificacoes,
-  agora: () => number = Date.now,
+  // Lê o relógio a cada chamada (e não guarda Date.now): os testes podem fixá-lo.
+  agora: () => number = () => Date.now(),
 ) {
   // Uma operação por vez: a sincronização e um toque na tela podem chegar juntos,
   // e uma recomposição pela metade deixaria um aviso com o texto antigo.
@@ -101,13 +102,16 @@ export function criarControleNotificacoes(
      * central aplica a preferência de detalhes do ciclo (RNF01). Um aviso por
      * identificador, que por padrão é o tipo: agendar de novo o mesmo
      * identificador substitui o anterior. A HU03 passa um por horário. Um aviso
-     * vencido que o sistema ainda não entregou fica como está (`ATRASO_TOLERADO_MS`).
+     * vencido que o sistema ainda não entregou fica como está (`ATRASO_TOLERADO_MS`),
+     * a menos que quem chama peça para substituí-lo: o lembrete de registro faz
+     * isso quando o dia já tem registro, porque ele não deve mais sair.
      */
     agendar: (
       conteudo: ConteudoNotificacao,
       gatilho: Gatilho,
       preferencias: PreferenciasNotificacaoDto,
       id: string = conteudo.tipo,
+      { substituirAtrasado = false }: { substituirAtrasado?: boolean } = {},
     ): Promise<ResultadoAgendamento> =>
       emFila(async () => {
         const composta = comporNotificacao(conteudo, preferencias);
@@ -117,7 +121,7 @@ export function criarControleNotificacoes(
         if ((await agendador.permissao()) !== 'concedida') {
           return { agendada: false, motivo: 'sem-permissao' };
         }
-        if (await atrasado(id)) {
+        if (!substituirAtrasado && (await atrasado(id))) {
           return { agendada: false, motivo: 'aguardando-entrega' };
         }
         await agendador.cancelar(id);

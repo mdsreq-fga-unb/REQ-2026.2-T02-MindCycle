@@ -27,6 +27,12 @@ export interface Agendador {
   pendentes(): Promise<string[]>;
   /** Cancela todos os agendamentos deste aparelho. Não restaura nada depois. */
   cancelarTodos(): Promise<void>;
+  /**
+   * Avisa quando um aviso é entregue com o app aberto, com o tipo dele. Com o app
+   * em segundo plano ou fechado, o sistema entrega sem acordar o JavaScript.
+   * Devolve a função que para de ouvir.
+   */
+  aoEntregar(ouvinte: (tipo: string | undefined) => void): () => void;
 }
 
 function paraEstado(status: Notifications.NotificationPermissionsStatus): EstadoPermissao {
@@ -65,4 +71,11 @@ export const agendadorDoAparelho: Agendador = {
   pendentes: async () =>
     (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancelarTodos: () => Notifications.cancelAllScheduledNotificationsAsync(),
+  aoEntregar: (ouvinte) => {
+    const inscricao = Notifications.addNotificationReceivedListener((notificacao) => {
+      const tipo = notificacao.request.content.data?.tipo;
+      ouvinte(typeof tipo === 'string' ? tipo : undefined);
+    });
+    return () => inscricao.remove();
+  },
 };
