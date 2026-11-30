@@ -20,6 +20,8 @@ import type {
   PedidoRecuperacaoDto,
   PerfilCiclo,
   PerfilCicloDto,
+  PreferenciasNotificacao,
+  PreferenciasNotificacaoDto,
   Pin,
   PraticaAcolhimento,
   RecomendacaoReajustada,
@@ -114,6 +116,13 @@ export const api = {
   adiarTarefa: (id: string, dados: AdiamentoTarefaDto) =>
     pedir<Tarefa>(`/tarefas/${id}/adiamento`, {
       metodo: 'PATCH',
+      corpo: dados,
+    }),
+  preferenciasNotificacao: () =>
+    pedir<PreferenciasNotificacao>('/notificacoes/preferencias'),
+  atualizarPreferenciasNotificacao: (dados: PreferenciasNotificacaoDto) =>
+    pedir<PreferenciasNotificacao>('/notificacoes/preferencias', {
+      metodo: 'PUT',
       corpo: dados,
     }),
   recomendacaoDoDia: () => pedir<RecomendacaoReajustada>('/planejamento/hoje'),
