@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import { formatarDataBr, type RetrospectivaDTO } from '@mindcycle/shared';
 
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
@@ -10,6 +11,56 @@ import { useRetrospectivaMensal } from './consulta';
 
 const t = textos.retrospectivaMensal;
 const tc = textos.checkin;
+
+// ── Skeleton de carregamento ─────────────────────────────────────────────────
+
+function SkeletonBox({
+  largura = '100%',
+  altura = 14,
+}: {
+  largura?: `${number}%` | number;
+  altura?: number;
+}) {
+  const opacity = useRef(new Animated.Value(0.3)).current;
+
+  useEffect(() => {
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 0.3, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [opacity]);
+
+  return (
+    <Animated.View
+      style={{ width: largura, height: altura, borderRadius: 6, backgroundColor: cores.blush, opacity }}
+    />
+  );
+}
+
+function SkeletonSecao() {
+  return (
+    <View style={styles.secao}>
+      <SkeletonBox largura="40%" altura={16} />
+      <SkeletonBox largura="90%" />
+      <SkeletonBox largura="70%" />
+    </View>
+  );
+}
+
+function SkeletonRetrospectiva() {
+  return (
+    <View style={styles.conteudo}>
+      <SkeletonSecao />
+      <SkeletonSecao />
+      <SkeletonSecao />
+      <SkeletonSecao />
+    </View>
+  );
+}
 
 // ── Seções ───────────────────────────────────────────────────────────────────
 
@@ -118,7 +169,7 @@ export function RetrospectivaMensal({ ano, mes }: Props) {
   const query = useRetrospectivaMensal(ano, mes);
 
   if (query.isPending) {
-    return <Texto suave>{t.carregando}</Texto>;
+    return <SkeletonRetrospectiva />;
   }
 
   if (query.isError) {
