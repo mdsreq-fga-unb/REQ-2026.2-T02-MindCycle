@@ -9,8 +9,8 @@ const chaveHoje = [...chaveCheckins, 'hoje'];
 const chaveHistorico = [...chaveCheckins, 'historico'];
 const chaveRelatorio = [...chaveCheckins, 'relatorio'];
 
-export function useCheckinsDoDia() {
-  return useQuery({ queryKey: chaveHoje, queryFn: api.checkinsDeHoje });
+export function useCheckinsDoDia({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: chaveHoje, queryFn: api.checkinsDeHoje, enabled });
 }
 
 export function useHistoricoCheckins() {

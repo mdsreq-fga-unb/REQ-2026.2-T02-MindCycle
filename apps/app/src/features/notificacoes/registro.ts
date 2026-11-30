@@ -1,4 +1,4 @@
-import type { ConteudoNotificacao, TipoNotificacao } from '@mindcycle/shared';
+import type { ConteudoNotificacao } from '@mindcycle/shared';
 
 import { gravarItem, lerItem } from '@/sessao/armazenamento';
 
@@ -8,22 +8,30 @@ import { gravarItem, lerItem } from '@/sessao/armazenamento';
 // horário, e recompõe os pendentes quando a preferência muda.
 //
 // Fica no SecureStore, cifrado como os tokens: a versão com detalhes cita o
-// ciclo. Um aviso por tipo: agendar de novo um tipo substitui o anterior.
+// ciclo. Um aviso por identificador: agendar de novo o mesmo substitui o anterior.
 
 export interface AvisoRegistrado {
+  /**
+   * O identificador do agendamento. Por padrão, o tipo (um aviso por tipo); a
+   * HU03 usa um por horário do lembrete. Ausente em registros antigos: vale o tipo.
+   */
+  id?: string;
   conteudo: ConteudoNotificacao;
   /** Instante do disparo, em ISO 8601. */
   em: string;
 }
 
+/** O identificador do aviso no agendador do sistema. */
+export const idDoAviso = (aviso: AvisoRegistrado): string => aviso.id ?? aviso.conteudo.tipo;
+
 export interface RegistroNotificacoes {
   ler(): Promise<AvisoRegistrado[]>;
   guardar(aviso: AvisoRegistrado): Promise<void>;
-  remover(tipo: TipoNotificacao): Promise<void>;
+  remover(id: string): Promise<void>;
   limpar(): Promise<void>;
 }
 
-type Mapa = Partial<Record<TipoNotificacao, AvisoRegistrado>>;
+type Mapa = Partial<Record<string, AvisoRegistrado>>;
 
 const CHAVE = 'mindcycle.notificacoes.agendadas';
 
@@ -51,11 +59,11 @@ export function criarRegistro(armazenamento: {
   return {
     ler: async () => Object.values(await lerMapa()).filter((a) => a !== undefined),
     guardar: async (aviso) => {
-      await gravarMapa({ ...(await lerMapa()), [aviso.conteudo.tipo]: aviso });
+      await gravarMapa({ ...(await lerMapa()), [idDoAviso(aviso)]: aviso });
     },
-    remover: async (tipo) => {
+    remover: async (id) => {
       const mapa = await lerMapa();
-      delete mapa[tipo];
+      delete mapa[id];
       await gravarMapa(mapa);
     },
     limpar: () => armazenamento.gravar(null),
