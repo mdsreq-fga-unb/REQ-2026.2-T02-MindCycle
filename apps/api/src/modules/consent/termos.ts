@@ -1,10 +1,12 @@
 import type { Termos } from '@mindcycle/shared';
 
 // HU12, RNF02: os termos descrevem a finalidade de cada tipo de dado.
-// Revisão e aprovação pela cliente registradas na issue #69.
+// Revisão e aprovação pela cliente registradas na issue #69. As seções de
+// medicações (HU30) e diagnósticos (HU34) entraram depois e aguardam a
+// revisão da cliente.
 // Mudar o texto exige nova versão, e quem aceitou a anterior aceita de novo.
 export const TERMOS: Termos = {
-  versao: '2026-11-13',
+  versao: '2026-11-30',
   secoes: [
     {
       titulo: 'Quem trata seus dados',
@@ -30,6 +32,16 @@ export const TERMOS: Termos = {
       titulo: 'Tarefas',
       texto:
         'Título, prazo, prioridade e energia necessária de cada tarefa servem para montar a recomendação do dia.',
+    },
+    {
+      titulo: 'Medicações',
+      texto:
+        'O nome de cada medicação e se o uso é diário ou esporádico ficam guardados apenas para você consultar quando precisar informar o que usa. Eles não entram em nenhum cálculo do app.',
+    },
+    {
+      titulo: 'Diagnósticos prévios',
+      texto:
+        'Os diagnósticos de saúde que você registrar, como diabetes ou enxaqueca, ficam guardados apenas para você consultar ao acompanhar seus sintomas. O app não faz diagnóstico, e eles não entram em nenhum cálculo.',
     },
     {
       titulo: 'Seus direitos',

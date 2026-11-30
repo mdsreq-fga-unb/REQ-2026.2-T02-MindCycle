@@ -40,6 +40,11 @@ const NOMES_FASE = {
   lutea: 'Lútea',
 } satisfies Record<Fase, string>;
 
+/** "1 dia", "3 dias". */
+function emDias(dias: number): string {
+  return dias === 1 ? '1 dia' : `${dias} dias`;
+}
+
 /** "a, b e c", em minúsculas, para listas no meio da frase. */
 function emLista(nomes: string[]): string {
   const itens = nomes.map((n) => n.toLowerCase());
@@ -87,6 +92,93 @@ export const textos = {
     senha: 'Senha (mínimo de 8 caracteres)',
     botao: 'Criar conta',
     irParaEntrar: 'Já tem conta? Entrar',
+  },
+  // HU27: o objetivo do sistema, do "Sobre o projeto" do README.
+  proposta: {
+    titulo: 'Boas-vindas ao MindCycle',
+    introducao:
+      'Um jeito de organizar suas tarefas que acompanha o seu ritmo, em vez de tratar todos os dias como iguais.',
+    dica: 'Toque em cada parte para ver como ela funciona.',
+    // Dados fixos das prévias de cada tela: só ilustram, não são da usuária.
+    exemplos: {
+      email: 'ana@exemplo.com',
+      tarefas: [
+        { titulo: 'Revisar o relatório', detalhe: 'Prazo: 05/12 · Energia alta' },
+        { titulo: 'Responder os e-mails', detalhe: 'Prazo: 01/12 · Energia baixa' },
+      ],
+    },
+    // Um ponto por aba do app, na ordem da barra de abas. A prévia de cada um
+    // é desenhada em features/proposta/miniaturas.
+    itens: [
+      {
+        id: 'hoje',
+        aba: 'Hoje',
+        titulo: 'Um dia do tamanho da sua energia',
+        texto:
+          'O plano de hoje leva em conta como você está e pode ficar mais leve quando o dia pesa.',
+        passos: [
+          'Conte como você está: escolha sua disposição e marque o que está sentindo.',
+          'Veja suas tarefas de hoje numa ordem sugerida pela sua disposição, pelos prazos e pelas prioridades.',
+          'Se o dia pesar, avise que está sobrecarregada. O que pede mais energia pode ficar para amanhã, com o mesmo prazo.',
+        ],
+      },
+      {
+        id: 'ciclo',
+        aba: 'Ciclo',
+        titulo: 'Seu ciclo, fase a fase',
+        texto: 'Acompanhe o dia e a fase do seu ciclo, sempre como uma estimativa, sem diagnóstico.',
+        passos: [
+          'Conte quando começou sua última menstruação e quantos dias o ciclo costuma durar. O app mostra o dia do ciclo e a fase estimada.',
+          'Quando a menstruação começar de novo, toque em "Minha menstruação começou" para registrar o novo início.',
+          'No calendário, cada dia mostra a cor e a inicial da fase. Embaixo, textos curtos ajudam a entender o seu momento.',
+        ],
+      },
+      {
+        id: 'tarefas',
+        aba: 'Tarefas',
+        titulo: 'Descanso também faz parte',
+        texto:
+          'Oscilar ao longo do ciclo é normal. Aqui não tem pontuação nem contagem do que ficou para depois.',
+        passos: [
+          'Crie uma tarefa e conte a prioridade, o prazo e quanta energia ela pede.',
+          'Quando terminar, conclua a tarefa. As concluídas ficam numa lista à parte.',
+          'Precisa de outro dia? Adie para a data que fizer sentido, sem aviso de atraso.',
+        ],
+      },
+      {
+        id: 'acolhimento',
+        aba: 'Acolhimento',
+        titulo: 'Um respiro quando precisar',
+        texto: 'Práticas curtas de cuidado para o dia, como um convite, nunca como tarefa.',
+        passos: [
+          'Veja as práticas sugeridas para hoje, cada uma com o tempo que leva.',
+          'Cada cartão explica, em poucas palavras, como fazer. Fazer ou não é escolha sua.',
+          'As sugestões mudam a cada dia, e nada disso fica registrado.',
+        ],
+      },
+      {
+        id: 'conta',
+        aba: 'Conta',
+        titulo: 'Seus dados ficam com você',
+        texto:
+          'O que você registra sobre o ciclo e os sintomas é só seu, longe de gestores ou de qualquer outra pessoa.',
+        passos: [
+          'Proteja o app com um PIN: quatro dígitos ou quatro toques nas pétalas de uma flor.',
+          'Releia quando quiser os termos de uso, que explicam como seus dados são usados.',
+          'Se decidir sair de vez, exclua a conta e tudo o que você registrou é apagado.',
+        ],
+      },
+    ] as const,
+    onde: (aba: string) => `Na aba ${aba}`,
+    abrir: 'Ver como funciona',
+    fechar: 'Mostrar menos',
+    // O leitor de tela lê o ponto inteiro de uma vez e anuncia se está aberto.
+    rotuloPonto: ({ aba, titulo, texto }: { aba: string; titulo: string; texto: string }) =>
+      `${titulo}. ${texto} Na aba ${aba}.`,
+    dicaPonto: 'Mostra ou esconde os passos desta parte do app',
+    comecar: 'Começar',
+    consultar: 'Sobre o MindCycle',
+    voltar: 'Voltar à conta',
   },
   termos: {
     titulo: 'Antes de começar',
@@ -208,7 +300,41 @@ export const textos = {
       corrigir: 'Corrigir',
       rotuloCorrigir: (data: string, hora: string) => `Corrigir o registro de ${data} às ${hora}`,
       voltar: 'Voltar',
+      relatorio: 'Exportar relatório de sintomas',
     },
+  },
+  // HU35. O texto compartilhado vai para uma profissional de saúde: o cabeçalho,
+  // as linhas dos sintomas e as notas finais saem destas mesmas frases.
+  relatorioSintomas: {
+    titulo: 'Relatório de sintomas',
+    subtitulo:
+      'Um resumo dos sintomas que você registrou, para levar a uma consulta se quiser.',
+    rotuloPeriodo: 'Período',
+    opcaoPeriodo: (dias: number) => `Últimos ${dias} dias`,
+    carregando: 'Montando o seu relatório...',
+    cabecalho: 'Relatório de sintomas (MindCycle)',
+    periodo: (de: string, ate: string) => `De ${de} a ${ate}`,
+    resumo: (diasComRegistro: number, diasSemSintomas: number) => {
+      const comRegistro = `${emDias(diasComRegistro)} com registro`;
+      return diasSemSintomas > 0
+        ? `${comRegistro}, ${diasSemSintomas === 1 ? '1 deles' : `${diasSemSintomas} deles`} sem sintomas.`
+        : `${comRegistro}.`;
+    },
+    sintoma: (nome: string, dias: number, intensidades: string[]) =>
+      `${nome}: ${emDias(dias)} (${intensidades.join(', ')})`,
+    porIntensidade: (intensidade: string, dias: number) => `${intensidade} em ${dias}`,
+    primeiroEUltimo: (primeiro: string, ultimo: string) =>
+      primeiro === ultimo ? `  Em ${primeiro}` : `  Primeiro em ${primeiro}, último em ${ultimo}`,
+    comoLer:
+      'Frequência em dias. Num dia com mais de um registro, vale a maior intensidade dele.',
+    naoEDiagnostico: 'Feito a partir dos registros no aplicativo MindCycle. Não é um diagnóstico.',
+    vazio: 'Não há registros nesse período. Quando você registrar como está, eles aparecem aqui.',
+    semSintomasNoPeriodo: 'Nesse período, os seus registros não trazem sintomas.',
+    privacidade:
+      'O relatório só sai do MindCycle quando você escolhe com quem compartilhar.',
+    compartilhar: 'Compartilhar relatório',
+    erroAoCompartilhar: 'Não deu para abrir o compartilhamento agora. Tente de novo em instantes.',
+    voltar: 'Voltar',
   },
   // HU02. A sinalização conta como disposição baixa até o próximo registro.
   sobrecarga: {
@@ -554,7 +680,7 @@ export const textos = {
     // o que é contexto, e não conteúdo, desceu para o rodapé.
     sugestoes: {
       convite: 'Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.',
-      rodape: 'As sugestões mudam a cada dia. Nada fica registrado.',
+      rodape: 'As sugestões mudam a cada dia. Só as práticas que você guardar ficam registradas.',
       carregando: 'Carregando as sugestões de hoje...',
       vazio: 'Hoje não há sugestões.',
       duracao: (minutos: number) => duracaoPorExtenso(minutos),
@@ -584,12 +710,97 @@ export const textos = {
         compressa_morna: 'Deixe uma bolsa ou toalha morna onde o corpo pedir.',
       } satisfies Record<PraticaAcolhimento, string>,
     },
+    // HU33. Guardar é escolha da usuária, nunca pedido do app: não há contagem
+    // nem lembrete, e a seção vazia só explica para que ela serve.
+    favoritas: {
+      titulo: 'Suas favoritas',
+      vazio: 'Quando uma prática fizer bem, você pode guardá-la aqui para encontrar depois.',
+      carregando: 'Carregando as suas favoritas...',
+      // O controle é só um coração: estes rótulos são o que o leitor de tela lê,
+      // junto do estado "selecionado", e dizem o que o toque vai fazer.
+      guardar: (nome: string) => `Guardar ${nome} como favorita`,
+      tirar: (nome: string) => `Tirar ${nome} das favoritas`,
+    },
   },
   conta: {
     titulo: 'Sua conta',
     email: (email: string) => `Conta: ${email}`,
     sair: 'Sair',
     excluir: 'Excluir minha conta',
+    saude: 'Sua saúde',
+    medicacoes: 'Medicações',
+    diagnosticos: 'Diagnósticos',
+  },
+  // HU34
+  diagnosticos: {
+    titulo: 'Seus diagnósticos',
+    intro: 'As condições de saúde que você já tem, para consultar ao acompanhar seus sintomas.',
+    carregando: 'Carregando seus diagnósticos...',
+    vazio: {
+      titulo: 'Nenhum diagnóstico registrado',
+      texto: 'Se tiver alguma condição de saúde, registre aqui para consultar quando precisar.',
+    },
+    adicionar: 'Adicionar diagnóstico',
+    novoTitulo: 'Novo diagnóstico',
+    campoNome: 'Nome do diagnóstico',
+    exemploNome: 'Ex.: Enxaqueca',
+    salvar: 'Salvar diagnóstico',
+    nomeVazio: 'Escreva o nome do diagnóstico.',
+    registrado: 'Diagnóstico registrado.',
+    removido: 'Diagnóstico removido.',
+    remover: 'Remover',
+    rotuloRemover: (nome: string) => `Remover ${nome}`,
+    avisoRemocao: (nome: string) => `Remover ${nome} da sua lista?`,
+    confirmarRemocao: 'Remover diagnóstico',
+    cancelar: 'Cancelar',
+    voltar: 'Voltar à conta',
+  },
+  // HU30
+  medicacoes: {
+    titulo: 'Suas medicações',
+    intro: 'Uma lista para ter à mão quando precisar dizer o que você usa, como numa consulta.',
+    carregando: 'Carregando suas medicações...',
+    vazio: {
+      titulo: 'Nenhuma medicação cadastrada',
+      texto: 'Se usar alguma, cadastre aqui para consultar quando precisar.',
+    },
+    adicionar: 'Adicionar medicação',
+    novaTitulo: 'Nova medicação',
+    campoNome: 'Nome da medicação',
+    exemploNome: 'Ex.: Losartana 50 mg',
+    campoUso: 'Uso',
+    usos: { diario: 'Diário', esporadico: 'Esporádico' },
+    usoNaLista: { diario: 'Uso diário', esporadico: 'Uso esporádico' },
+    salvarNova: 'Salvar medicação',
+    salvarAlteracao: 'Salvar alterações',
+    cancelar: 'Cancelar',
+    nomeVazio: 'Escreva o nome da medicação.',
+    usoVazio: 'Escolha se o uso é diário ou esporádico.',
+    cadastrada: 'Medicação cadastrada.',
+    alterada: 'Alterações salvas.',
+    excluida: 'Medicação excluída.',
+    alterar: 'Alterar',
+    rotuloAlterar: (nome: string) => `Alterar ${nome}`,
+    excluir: 'Excluir',
+    rotuloExcluir: (nome: string) => `Excluir ${nome}`,
+    avisoExclusao: (nome: string) => `Excluir ${nome} da sua lista?`,
+    confirmarExclusao: 'Excluir medicação',
+    voltar: 'Voltar à conta',
+  },
+  // HU29, RNF01
+  notificacoes: {
+    titulo: 'Notificações',
+    intro: 'Você escolhe se o MindCycle pode te avisar e o que aparece na tela.',
+    ativas: 'Receber notificações',
+    detalhes: 'Mostrar informações do ciclo nas notificações',
+    detalhesExplicacao:
+      'Desligado, as notificações não mostram fase, sintomas nem disposição: só um aviso discreto.',
+    bloqueadas:
+      'As notificações estão bloqueadas nas configurações do aparelho. Enquanto estiverem, nenhum aviso aparece.',
+    permissaoPendente: 'Permita as notificações no aparelho para receber os avisos.',
+    tentarPermissao: 'Tentar permitir notificações',
+    abrirConfiguracoes: 'Abrir configurações do aparelho',
+    erro: 'Não deu para salvar agora. Confira a conexão e tente de novo.',
   },
   excluirConta: {
     titulo: 'Excluir minha conta',
@@ -599,6 +810,7 @@ export const textos = {
       'Seu ciclo e os registros dele',
       'Seus sintomas e a sua disposição de cada dia',
       'Suas tarefas',
+      'Suas medicações e seus diagnósticos',
       'O aceite dos termos de uso, que fica revogado',
       'Seu e-mail e sua senha: a conta deixa de existir',
     ],
