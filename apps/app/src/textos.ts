@@ -824,6 +824,12 @@ export const textos = {
         n === 1 ? '1 atividade realizada neste mês.' : `${n} atividades realizadas neste mês.`,
       vezes: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
     },
+    exportar: {
+      botao: 'Exportar relatório',
+      titulo: (ano: number, mes: number) => `Retrospectiva ${MESES[mes - 1]} ${ano}`,
+      rodape: (data: string) => `Gerado pelo MindCycle em ${data}`,
+      erro: 'Não foi possível exportar. Tente de novo.',
+    },
     voltar: 'Voltar',
   },
   // HU29, RNF01

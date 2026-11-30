@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 import { dataLocal } from '@mindcycle/shared';
 
+import { exportarRetrospectiva } from '@/features/retrospectiva/exportar-retrospectiva';
+import { useRetrospectivaMensal } from '@/features/retrospectiva/consulta';
 import { RetrospectivaMensal } from '@/features/retrospectiva/retrospectiva-mensal';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
@@ -69,7 +71,7 @@ function IlustracaoMes() {
   );
 }
 
-// HU23. Abre por cima das abas, a partir da aba Conta.
+// HU23 + HU32. Abre por cima das abas, a partir da aba Conta.
 export default function RetrospectivasMensalTela() {
   const { conta } = useSessao();
   const fuso = conta?.fuso ?? 'UTC';
@@ -78,12 +80,27 @@ export default function RetrospectivasMensalTela() {
   const [ano, setAno] = useState(anoAtual);
   const [mes, setMes] = useState(mesAtualNum);
 
+  const query = useRetrospectivaMensal(ano, mes);
+  const [exportando, setExportando] = useState(false);
+
   const ehMesAtual = ano === anoAtual && mes === mesAtualNum;
 
   const [conteudoX]       = useState(() => new Animated.Value(0));
   const [conteudoOpacity] = useState(() => new Animated.Value(1));
   const [escalaAnterior]  = useState(() => new Animated.Value(1));
   const [escalaProximo]   = useState(() => new Animated.Value(1));
+
+  async function aoExportar() {
+    if (!query.data) return;
+    setExportando(true);
+    try {
+      await exportarRetrospectiva(ano, mes, query.data);
+    } catch {
+      Alert.alert(t.exportar.erro);
+    } finally {
+      setExportando(false);
+    }
+  }
 
   function navegar(direcao: 'anterior' | 'proximo') {
     const saidaX  = direcao === 'anterior' ? 50 : -50;
@@ -147,6 +164,15 @@ export default function RetrospectivasMensalTela() {
       >
         <RetrospectivaMensal ano={ano} mes={mes} />
       </Animated.View>
+
+      {query.isSuccess && query.data && (
+        <Botao
+          titulo={t.exportar.botao}
+          variante="secundario"
+          desabilitado={exportando}
+          onPress={() => void aoExportar()}
+        />
+      )}
 
       <Botao titulo={t.voltar} variante="link" onPress={voltar} />
     </Tela>
