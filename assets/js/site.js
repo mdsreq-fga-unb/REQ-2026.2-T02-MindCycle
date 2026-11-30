@@ -284,7 +284,7 @@ const MC = (() => {
           '<ul class="ol">' + s.resultado.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
           '<p style="margin: 8px 0 0"><b>Pergunta:</b> ' + esc(s.pergunta) + '</p>' +
           '<p class="note" style="margin: 6px 0 0"><b>Decisão:</b> ' +
-            esc(s.decisao || 'Pendente de avaliação com a cliente e a usuária.') + '</p>' +
+            esc(s.decisao || 'Pendente de avaliação pela equipe e com a usuária representativa.') + '</p>' +
         '</div>').join('') +
       '<p class="note" style="margin: 10px 0 0"><b>Tempo:</b> ' + esc(c.tempo) + '</p>' +
       '<p class="note" style="margin: 6px 0 0">Versão usada: ' + esc(c.versao) + '. Issue #' + esc(c.issue) + '.</p>';
