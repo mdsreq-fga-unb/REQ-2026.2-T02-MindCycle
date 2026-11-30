@@ -13,6 +13,8 @@ import type {
   DefinicaoPinDto,
   Diagnostico,
   EntradaDto,
+  EstimativaPorSintomas,
+  EstimativaPorSintomasDto,
   ExclusaoContaDto,
   InicioMenstruacao,
   Medicacao,
@@ -39,6 +41,8 @@ import type {
 import { pedir } from './cliente';
 
 export const api = {
+  estimarFasePorSintomas: (dados: EstimativaPorSintomasDto) =>
+    pedir<EstimativaPorSintomas>('/ciclo/estimativa-sintomas', { metodo: 'POST', corpo: dados }),
   cadastrar: (dados: CadastroDto) =>
     pedir<Tokens>('/auth/cadastro', { metodo: 'POST', corpo: dados, publica: true }),
   entrar: (dados: EntradaDto) =>

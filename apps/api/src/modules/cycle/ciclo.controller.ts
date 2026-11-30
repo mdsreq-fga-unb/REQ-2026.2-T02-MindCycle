@@ -13,7 +13,11 @@ import { CurrentUser } from '@nestjs/authentication';
 import { z } from 'zod';
 import {
   inicioMenstruacaoSchema,
+  estimativaPorSintomasSchema,
+  estimarPorSintomas,
   perfilCicloSchema,
+  type EstimativaPorSintomas,
+  type EstimativaPorSintomasDto,
   type Ciclo,
   type InicioMenstruacao,
   type InicioMenstruacaoDto,
@@ -40,6 +44,17 @@ export class CicloController {
     @Body({ schema: inicioMenstruacaoSchema }) dados: InicioMenstruacaoDto,
   ): Promise<InicioMenstruacao> {
     return this.ciclo.registrarInicio(usuaria, dados.data);
+  }
+
+  // HU08: só processa o corpo desta requisição; não consulta nem salva histórico.
+  @Post('estimativa-sintomas')
+  @HttpCode(200)
+  @UseGuards(ConsentGuard)
+  estimarSintomas(
+    @Body({ schema: estimativaPorSintomasSchema })
+    dados: EstimativaPorSintomasDto,
+  ): EstimativaPorSintomas {
+    return estimarPorSintomas(dados.sintomas);
   }
 
   // Sem ConsentGuard: apagar o próprio dado não pode depender do aceite.

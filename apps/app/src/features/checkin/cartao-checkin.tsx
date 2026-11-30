@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { horaLocal } from '@mindcycle/shared';
 
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
+import { FaseDoRegistro } from '@/features/ciclo/fase-do-registro';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
@@ -61,6 +62,7 @@ export function CartaoCheckin() {
               {textos.checkin.hoje.registradoAs(horaLocal(new Date(vigente.criadoEm), conta.fuso))}
             </Texto>
           )}
+          <FaseDoRegistro registro={vigente} />
           <ResumoCheckin checkin={vigente} />
           <Botao
             titulo={textos.checkin.hoje.corrigir}
