@@ -274,6 +274,51 @@ export function SeletorNivel({
   );
 }
 
+/** Escolha de uma entre poucas opções com nome, como o uso de uma medicação (HU30). */
+export function SeletorOpcao<T extends string>({
+  rotulo,
+  opcoes,
+  valor,
+  aoMudar,
+  desabilitado = false,
+}: {
+  rotulo: string;
+  opcoes: readonly { valor: T; rotulo: string }[];
+  valor?: T;
+  aoMudar: (valor: T) => void;
+  desabilitado?: boolean;
+}) {
+  return (
+    <View style={styles.campo}>
+      <Text style={styles.rotulo}>{rotulo}</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={styles.opcoes}>
+        {opcoes.map((opcao) => {
+          const marcado = valor === opcao.valor;
+          return (
+            <Pressable
+              key={opcao.valor}
+              accessibilityRole="radio"
+              accessibilityLabel={opcao.rotulo}
+              accessibilityState={{ checked: marcado, disabled: desabilitado }}
+              disabled={desabilitado}
+              onPress={() => aoMudar(opcao.valor)}
+              style={({ pressed }) => [
+                styles.opcao,
+                marcado && styles.opcaoMarcada,
+                pressed && styles.pressionado,
+                desabilitado && styles.desabilitado,
+              ]}>
+              <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
+                {opcao.rotulo}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 /**
  * Opção que se marca e desmarca, como um sintoma. O estado marcado aparece na
  * borda e no `detalhe` (texto), nunca só na cor.

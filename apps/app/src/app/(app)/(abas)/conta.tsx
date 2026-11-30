@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
+import { View } from 'react-native';
 
 import { SecaoPin } from '@/features/conta/secao-pin';
 import { SecaoNotificacoes } from '@/features/notificacoes/secao-notificacoes';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
+import { espaco } from '@/ui/tema';
 
-// Dados da conta, saída, exclusão (HU36), PIN (HU11) e notificações (HU29).
+// Dados da conta, saída, exclusão (HU36), PIN (HU11), notificações (HU29) e dados de saúde (HU30).
 export default function Conta() {
   const { conta, sair } = useSessao();
 
@@ -16,6 +18,16 @@ export default function Conta() {
       {conta && <Texto>{textos.conta.email(conta.email)}</Texto>}
       <SecaoPin />
       <SecaoNotificacoes />
+      <View style={{ gap: espaco.xs }}>
+        <Texto accessibilityRole="header" style={{ fontWeight: '700' }}>
+          {textos.conta.saude}
+        </Texto>
+        <Botao
+          titulo={textos.conta.medicacoes}
+          variante="secundario"
+          onPress={() => router.push('/medicacoes')}
+        />
+      </View>
       <Botao
         titulo={textos.proposta.consultar}
         variante="link"
