@@ -15,4 +15,5 @@ export * from './relatorio-sintomas.js';
 export * from './sintomas-da-fase.js';
 export * from './sobrecarga.js';
 export * from './tarefas.js';
+export * from './retrospectiva.js';
 export * from './termos.js';
