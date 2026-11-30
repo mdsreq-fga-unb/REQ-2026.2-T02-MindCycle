@@ -7,7 +7,7 @@ import { PRATICAS_ACOLHIMENTO, lerDataBr, mascararDataBr } from '@mindcycle/shar
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
 
 import { useAtividadesDoDia, useRegistrarAtividade, useRemoverAtividade } from './consulta';
 import { GuiaPratica, PRATICAS_COM_GUIA } from './guia-pratica';
@@ -329,10 +329,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: espaco.md,
     gap: espaco.sm,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
   conteudo: { flex: 1, gap: espaco.xs },
   cabecalho: {

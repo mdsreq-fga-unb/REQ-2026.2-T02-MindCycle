@@ -9,6 +9,7 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { chaveTarefas, useTarefa } from '@/features/tarefas/consulta';
 import { aplicarTarefa, removerTarefa } from '@/features/tarefas/cache';
 import { FormularioTarefa } from '@/features/tarefas/formulario-tarefa';
+import { TituloDaTarefa } from '@/features/tarefas/titulo-concluido';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Tela, Texto, Titulo } from '@/ui/componentes';
@@ -96,7 +97,7 @@ export default function TarefaDetalhe() {
             />
           ) : (
             <>
-              <Texto style={{ fontWeight: '700' }}>{tarefa.titulo}</Texto>
+              <TituloDaTarefa titulo={tarefa.titulo} concluida={tarefa.concluidaEm !== null} />
               <Texto suave>
                 {textos.tarefas.item.dataPlanejada(formatarDataBr(tarefa.dataPlanejada))}
               </Texto>

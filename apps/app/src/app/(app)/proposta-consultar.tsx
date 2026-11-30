@@ -7,7 +7,7 @@ import { Botao, Tela } from '@/ui/componentes';
 // HU27: rever a proposta depois do primeiro uso, sem passar por ela de novo.
 export default function PropostaConsultar() {
   return (
-    <Tela>
+    <Tela fundo="papel">
       <ConteudoProposta />
       <Botao
         titulo={textos.proposta.voltar}

@@ -37,7 +37,7 @@ export function SecaoPin() {
     return (
       <View style={{ gap: espaco.sm }}>
         <Texto suave>{textos.pin.conta.semPin}</Texto>
-        <Botao titulo={textos.pin.conta.proteger} onPress={abrirDefinicao} />
+        <Botao titulo={textos.pin.conta.proteger} variante="secundario" onPress={abrirDefinicao} />
       </View>
     );
   }
@@ -74,7 +74,7 @@ export function SecaoPin() {
         </>
       ) : (
         <>
-          <Botao titulo={textos.pin.conta.trocar} onPress={abrirDefinicao} />
+          <Botao titulo={textos.pin.conta.trocar} variante="secundario" onPress={abrirDefinicao} />
           <Botao
             titulo={textos.pin.conta.remover}
             variante="link"

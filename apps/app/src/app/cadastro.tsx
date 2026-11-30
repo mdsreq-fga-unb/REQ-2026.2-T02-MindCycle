@@ -26,7 +26,7 @@ export default function Cadastro() {
   }
 
   return (
-    <Tela>
+    <Tela fundo="ceu">
       <Titulo>{textos.cadastro.titulo}</Titulo>
       <Texto suave>{textos.cadastro.subtitulo}</Texto>
       <Campo

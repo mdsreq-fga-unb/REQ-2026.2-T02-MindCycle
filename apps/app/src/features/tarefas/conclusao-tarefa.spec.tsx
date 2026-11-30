@@ -110,4 +110,56 @@ describe('Confirmacao da conclusao (HU20)', () => {
     expect(reabrir).toHaveBeenCalledTimes(1);
     expect(reabrir).toHaveBeenCalledWith(tarefa.id);
   });
+
+  it('desenha o check depois do sucesso, escondido do leitor de tela', async () => {
+    const concluir = await abrir();
+    expect(screen.queryByTestId('check-concluida', { includeHiddenElements: true })).toBeNull();
+    // A tarefa volta concluida na consulta, como acontece depois do cache atualizado.
+    concluir.mockImplementation(async () => {
+      const concluida = { ...tarefa, concluidaEm: '2026-11-15T12:00:00.000Z' };
+      jest.mocked(useTarefa).mockReturnValue({
+        data: concluida,
+        isPending: false,
+        isError: false,
+      } as ReturnType<typeof useTarefa>);
+      return concluida;
+    });
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.concluir));
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.confirmarConclusao));
+    expect(await screen.findByText(textos.tarefas.detalhe.concluida)).toBeTruthy();
+    expect(screen.queryByTestId('check-concluida')).toBeNull();
+    expect(screen.getByTestId('check-concluida', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('nao desenha o check quando o servidor recusa a conclusao', async () => {
+    const concluir = await abrir();
+    concluir.mockRejectedValue(new Error('falhou'));
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.concluir));
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.confirmarConclusao));
+    await waitFor(() => expect(concluir).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(textos.tarefas.detalhe.concluida)).toBeNull();
+    expect(screen.queryByTestId('check-concluida', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('tira o check e o risco ao reabrir', async () => {
+    jest.mocked(useTarefa).mockReturnValue({
+      data: { ...tarefa, concluidaEm: '2026-11-15T12:00:00.000Z' },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useTarefa>);
+    const reabrir = jest.spyOn(api, 'reabrirTarefa').mockImplementation(async () => {
+      jest.mocked(useTarefa).mockReturnValue({
+        data: tarefa,
+        isPending: false,
+        isError: false,
+      } as ReturnType<typeof useTarefa>);
+      return tarefa;
+    });
+    await abrir();
+    expect(screen.getByTestId('check-concluida', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.reabrir));
+    expect(await screen.findByText(textos.tarefas.detalhe.reaberta)).toBeTruthy();
+    expect(reabrir).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('check-concluida', { includeHiddenElements: true })).toBeNull();
+  });
 });

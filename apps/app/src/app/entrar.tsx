@@ -25,7 +25,7 @@ export default function Entrar() {
   }
 
   return (
-    <Tela>
+    <Tela fundo="ceu">
       <Texto suave>{textos.marca.slogan}</Texto>
       <Titulo>{textos.entrar.titulo}</Titulo>
       <Campo
