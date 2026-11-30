@@ -14,6 +14,13 @@ import { textos } from '@/textos';
 jest.mock('@/api/endpoints', () => ({
   api: { marcarPropostaVista: jest.fn(), atividadesDeHoje: jest.fn() },
 }));
+// A miniatura da prática renderiza ListaSugestoes, que usa react-query: os hooks
+// de HU24 são mockados para a tela renderizar sem QueryClient.
+jest.mock('@/features/acolhimento/consulta', () => ({
+  useAtividadesDoDia: jest.fn(() => ({ data: [] })),
+  useRegistrarAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+  useRemoverAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), canGoBack: () => false },
 }));
