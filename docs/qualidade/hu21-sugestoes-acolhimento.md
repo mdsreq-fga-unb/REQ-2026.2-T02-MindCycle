@@ -123,13 +123,26 @@ Effects of dance movement therapy and dance on health-related psychological outc
 movimento melhora significativamente humor, qualidade de vida e reduz ansiedade e
 depressão — mesmo em sessões breves e sem coreografia.
 
+## Guias interativos
+
+Cinco práticas abrem um guia animado em vez do botão "Eu fiz!" direto.
+Ao concluir, o app registra a atividade automaticamente.
+
+| Prática | Tipo de guia | Evidência em dispositivo |
+|---|---|---|
+| `respiracao_478` | Círculo que respira — inspire 4 s / segure 7 s / expire 8 s, 4 ciclos | ![Inspire](assets/hu21-guias/respiracao478-inspire.jpeg) ![Expire](assets/hu21-guias/respiracao478-expire.jpeg) |
+| `respiracao_lenta` | Círculo que respira — inspire 4 s / expire 4 s, 5 ciclos | — |
+| `scan_corporal` | 8 passos com barra de progresso, percorre o corpo de cima a baixo | ![Scan corporal](assets/hu21-guias/scan-corporal.jpeg) |
+| `relaxamento_progressivo` | Alterna "Contraia…" (5 s, destaque) e "Solte" (15 s) por 5 grupos musculares | ![Relaxamento](assets/hu21-guias/relaxamento-progressivo.jpeg) |
+| `autocompaixao` | 4 frases para absorver, 15 s cada, com barra de progresso | ![Autocompaixão](assets/hu21-guias/autocompaixao.jpeg) |
+
 ## Decisão de design
 
 - **Sem recomendação de saúde**: os textos da interface (`comoFazer`) são convites,
   não instruções médicas. A referência científica justifica a seleção da prática, mas
   não aparece para a usuária.
-- **Guia interativo para respiração 4-7-8**: a prática `respiracao_478` tem um modal
-  animado que guia cada fase (inspire → segure → expire) e registra automaticamente
-  ao concluir os 4 ciclos. As demais práticas usam o botão "Eu fiz!" padrão.
+- **Guias para práticas com técnica definida**: somente práticas com sequência clara
+  (respiração, scan, relaxamento, autocompaixão) têm guia. Práticas abertas
+  (caminhada, chá, olhar pela janela) usam o botão "Eu fiz!" padrão.
 - **Rotação equilibrada**: com 18 práticas e 3 sugestões/dia, a mesma prática volta
   em aproximadamente 6 dias, garantindo variedade sem saturação.
