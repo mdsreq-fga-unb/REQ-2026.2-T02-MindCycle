@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
@@ -23,7 +23,7 @@ function mesAtual(fuso: string): { ano: number; mes: number } {
 // centros em x=160 e x=169) cujos pontos de interseção calculados ficam
 // em aproximadamente (181, 27) e (181, 63).
 function IlustracaoMes() {
-  const respiro = useRef(new Animated.Value(1)).current;
+  const [respiro] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.loop(
@@ -80,10 +80,10 @@ export default function RetrospectivasMensalTela() {
 
   const ehMesAtual = ano === anoAtual && mes === mesAtualNum;
 
-  const conteudoX       = useRef(new Animated.Value(0)).current;
-  const conteudoOpacity = useRef(new Animated.Value(1)).current;
-  const escalaAnterior  = useRef(new Animated.Value(1)).current;
-  const escalaProximo   = useRef(new Animated.Value(1)).current;
+  const [conteudoX]       = useState(() => new Animated.Value(0));
+  const [conteudoOpacity] = useState(() => new Animated.Value(1));
+  const [escalaAnterior]  = useState(() => new Animated.Value(1));
+  const [escalaProximo]   = useState(() => new Animated.Value(1));
 
   function navegar(direcao: 'anterior' | 'proximo') {
     const saidaX  = direcao === 'anterior' ? 50 : -50;

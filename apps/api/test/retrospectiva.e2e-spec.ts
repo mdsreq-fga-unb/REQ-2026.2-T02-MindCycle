@@ -83,7 +83,7 @@ describe('Retrospectiva mensal (HU23)', () => {
 
   it('não inclui check-in de outro mês', async () => {
     const conta = await novaConta();
-    await conta.checkin({ disposicao: 1, semSintomas: false, sintomas: [] }).expect(201);
+    await conta.checkin({ disposicao: 1, semSintomas: true, sintomas: [] }).expect(201);
 
     // Pede outubro — o check-in é de novembro
     const { body } = await conta.retrospectiva(2026, 10).expect(200);
@@ -150,7 +150,7 @@ describe('Retrospectiva mensal (HU23)', () => {
     const dona = await novaConta();
     const outra = await novaConta();
 
-    await dona.checkin({ disposicao: 3, semSintomas: false, sintomas: [] }).expect(201);
+    await dona.checkin({ disposicao: 3, semSintomas: true, sintomas: [] }).expect(201);
     await dona.inicio('2026-11-05').expect(201);
 
     const { body } = await outra.retrospectiva(2026, 11).expect(200);

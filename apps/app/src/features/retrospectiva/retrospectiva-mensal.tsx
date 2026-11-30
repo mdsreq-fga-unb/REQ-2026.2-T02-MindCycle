@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { formatarDataBr, type RetrospectivaDTO } from '@mindcycle/shared';
 
@@ -21,7 +21,7 @@ function SkeletonBox({
   largura?: `${number}%` | number;
   altura?: number;
 }) {
-  const opacity = useRef(new Animated.Value(0.3)).current;
+  const [opacity] = useState(() => new Animated.Value(0.3));
 
   useEffect(() => {
     const anim = Animated.loop(
