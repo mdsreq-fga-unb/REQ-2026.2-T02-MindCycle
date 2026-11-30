@@ -22,6 +22,11 @@ export default function Conta() {
         onPress={() => router.push('/retrospectiva-mensal')}
       />
       <Botao
+        titulo={textos.conta.comparacao}
+        variante="link"
+        onPress={() => router.push('/comparacao-mensal')}
+      />
+      <Botao
         titulo={textos.proposta.consultar}
         variante="link"
         onPress={() => router.push('/proposta-consultar')}

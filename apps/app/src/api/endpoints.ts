@@ -27,6 +27,7 @@ import type {
   RegistroAtividadeDto,
   RegistroCheckinDto,
   RelatorioSintomas,
+  ComparacaoDTO,
   RetrospectivaDTO,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
@@ -133,4 +134,6 @@ export const api = {
     ),
   retrospectivaMensal: (ano: number, mes: number) =>
     pedir<RetrospectivaDTO>(`/retrospectiva/${ano}/${mes}`),
+  comparacaoMensal: (ano1: number, mes1: number, ano2: number, mes2: number) =>
+    pedir<ComparacaoDTO>(`/retrospectiva/comparacao?ano1=${ano1}&mes1=${mes1}&ano2=${ano2}&mes2=${mes2}`),
 };

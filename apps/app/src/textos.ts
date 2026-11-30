@@ -746,6 +746,42 @@ export const textos = {
     sair: 'Sair',
     excluir: 'Excluir minha conta',
     retrospectiva: 'Retrospectiva mensal',
+    comparacao: 'Comparação de meses',
+  },
+  // HU31. Sem pontuação, ranking nem linguagem de desempenho (DoD critério 5).
+  comparacaoMensal: {
+    titulo: 'Comparação de meses',
+    subtitulo: 'Compare dois meses encerrados.',
+    mesA: 'Mês A',
+    mesB: 'Mês B',
+    mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
+    mesAnterior: '‹',
+    proximoMes: '›',
+    mesesIguais: 'Escolha dois meses diferentes para comparar.',
+    carregando: 'Montando a comparação...',
+    semDados: 'Sem registro.',
+    ciclo: {
+      titulo: 'Ciclo',
+      resumo: (n: number) =>
+        n === 1 ? '1 início de menstruação' : `${n} inícios de menstruação`,
+    },
+    checkins: {
+      titulo: 'Sintomas e disposição',
+      resumo: (dias: number, semSintomas: number) => {
+        const com = dias === 1 ? '1 dia com registro' : `${dias} dias com registro`;
+        return semSintomas > 0 ? `${com}, ${semSintomas} sem sintomas` : com;
+      },
+    },
+    tarefas: {
+      titulo: 'Tarefas concluídas',
+      resumo: (n: number) =>
+        n === 1 ? '1 tarefa concluída' : `${n} tarefas concluídas`,
+    },
+    atividades: {
+      titulo: 'Atividades de acolhimento',
+      resumo: (n: number) => (n === 1 ? '1 atividade' : `${n} atividades`),
+    },
+    voltar: 'Voltar',
   },
   // HU23. Resumo do mês sem pontuação nem cobrança: o que a usuária registrou,
   // sem comparação com outros meses ou avaliação de desempenho.
