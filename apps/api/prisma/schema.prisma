@@ -29,15 +29,16 @@ model Usuaria {
   /// HU27: quando a usuária passou pela apresentação do sistema; nulo até lá.
   propostaVistaEm DateTime? @map("proposta_vista_em") @db.Timestamptz
 
-  consentimentos Consentimento[]
-  inicios        InicioMenstruacao[]
-  perfilCiclo    PerfilCiclo?
-  recuperacoes   RecuperacaoAcesso[]
-  tarefas        Tarefa[]
-  checkins       Checkin[]
-  sobrecargas    SinalizacaoSobrecarga[]
-  medicacoes     Medicacao[]
-  favoritas      AtividadeFavorita[]
+  consentimentos          Consentimento[]
+  inicios                 InicioMenstruacao[]
+  perfilCiclo             PerfilCiclo?
+  recuperacoes            RecuperacaoAcesso[]
+  tarefas                 Tarefa[]
+  checkins                Checkin[]
+  sobrecargas             SinalizacaoSobrecarga[]
+  preferenciasNotificacao PreferenciasNotificacao?
+  favoritas               AtividadeFavorita[]
+  medicacoes              Medicacao[]
 
   @@map("usuarias")
 }
@@ -266,6 +267,20 @@ model Medicacao {
 
   @@index([usuariaId])
   @@map("medicacoes")
+}
+
+// HU29. Uma linha por usuária, criada na primeira mudança; sem linha, valem os
+// padrões (tudo desligado). Global por conta: cada aparelho aplica na sincronização.
+model PreferenciasNotificacao {
+  usuariaId       String   @id @map("usuaria_id") @db.Uuid
+  ativas          Boolean  @default(false)
+  /// RNF01: desligada, as notificações não mostram fase, sintomas nem disposição.
+  detalhesDoCiclo Boolean  @default(false) @map("detalhes_do_ciclo")
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@map("preferencias_notificacao")
 }
 
 // HU33. Uma linha por prática de acolhimento que a usuária marcou como de sua

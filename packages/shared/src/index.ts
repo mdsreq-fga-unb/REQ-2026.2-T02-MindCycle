@@ -9,6 +9,7 @@ export * from './erros.js';
 export * from './estimador-de-fase.js';
 export * from './fases.js';
 export * from './medicacoes.js';
+export * from './notificacoes.js';
 export * from './pin.js';
 export * from './planejamento.js';
 export * from './relatorio-sintomas.js';

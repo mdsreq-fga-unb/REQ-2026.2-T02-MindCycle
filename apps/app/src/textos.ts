@@ -762,6 +762,21 @@ export const textos = {
     confirmarExclusao: 'Excluir medicação',
     voltar: 'Voltar à conta',
   },
+  // HU29, RNF01
+  notificacoes: {
+    titulo: 'Notificações',
+    intro: 'Você escolhe se o MindCycle pode te avisar e o que aparece na tela.',
+    ativas: 'Receber notificações',
+    detalhes: 'Mostrar informações do ciclo nas notificações',
+    detalhesExplicacao:
+      'Desligado, as notificações não mostram fase, sintomas nem disposição: só um aviso discreto.',
+    bloqueadas:
+      'As notificações estão bloqueadas nas configurações do aparelho. Enquanto estiverem, nenhum aviso aparece.',
+    permissaoPendente: 'Permita as notificações no aparelho para receber os avisos.',
+    tentarPermissao: 'Tentar permitir notificações',
+    abrirConfiguracoes: 'Abrir configurações do aparelho',
+    erro: 'Não deu para salvar agora. Confira a conexão e tente de novo.',
+  },
   excluirConta: {
     titulo: 'Excluir minha conta',
     intro:

@@ -106,10 +106,12 @@ export function Interruptor({
   rotulo,
   valor,
   aoMudar,
+  desabilitado = false,
 }: {
   rotulo: string;
   valor: boolean;
   aoMudar: (valor: boolean) => void;
+  desabilitado?: boolean;
 }) {
   return (
     <View style={styles.interruptor}>
@@ -118,6 +120,7 @@ export function Interruptor({
         accessibilityLabel={rotulo}
         value={valor}
         onValueChange={aoMudar}
+        disabled={desabilitado}
         trackColor={{ false: cores.inkSoft, true: cores.roseDeep }}
         thumbColor={cores.white}
       />
