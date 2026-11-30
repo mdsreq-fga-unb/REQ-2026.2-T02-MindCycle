@@ -1387,7 +1387,7 @@ const DADOS = {
       valor: 3,
       validadaCliente: true,
       iteracao: 7,
-      nota: '18 práticas com embasamento científico; guia animado da respiração 4-7-8 (Jerath et al., 2015).',
+      nota: '18 práticas com embasamento científico; guias interativos para respiração 4-7-8, respiração lenta, scan corporal, relaxamento progressivo e pausa de autocompaixão.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
