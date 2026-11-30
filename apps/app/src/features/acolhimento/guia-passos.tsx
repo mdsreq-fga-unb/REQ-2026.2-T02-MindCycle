@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 
 import { textos } from '@/textos';
@@ -93,15 +93,23 @@ export function GuiaPassos({
 
   const [etapa, setEtapa]           = useState<Etapa>('preparando');
   const [passoAtual, setPassoAtual] = useState(0);
-  const progresso          = useRef(new Animated.Value(0)).current;
-  const opacidadeConcluido = useRef(new Animated.Value(0)).current;
+  const [progresso]          = useState(() => new Animated.Value(0));
+  const [opacidadeConcluido] = useState(() => new Animated.Value(0));
+
+  // Ao fechar, volta os estados ao início (ajuste durante o render, sem efeito).
+  const [visivelAnterior, setVisivelAnterior] = useState(visivel);
+  if (visivel !== visivelAnterior) {
+    setVisivelAnterior(visivel);
+    if (!visivel) {
+      setEtapa('preparando');
+      setPassoAtual(0);
+    }
+  }
 
   useEffect(() => {
     if (!visivel) {
       progresso.stopAnimation();
       opacidadeConcluido.stopAnimation();
-      setEtapa('preparando');
-      setPassoAtual(0);
       progresso.setValue(0);
       opacidadeConcluido.setValue(0);
     }

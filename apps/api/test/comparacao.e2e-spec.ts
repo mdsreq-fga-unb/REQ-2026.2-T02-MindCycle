@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { ComparacaoDTO } from '@mindcycle/shared';
+import { TERMOS } from '../src/modules/consent/termos.js';
 import { cadastrar, criarApp } from './app.js';
 import { RelogioFixo } from './relogio-fixo.js';
 
@@ -23,6 +24,9 @@ describe('Comparação de relatórios mensais (HU31)', () => {
   async function novaConta() {
     const tokens = await cadastrar(app);
     const auth = (req: request.Test) => req.auth(tokens.accessToken, { type: 'bearer' });
+    await auth(request(servidor()).post('/termos/aceite'))
+      .send({ versao: TERMOS.versao })
+      .expect(204);
     return { auth };
   }
 
@@ -45,13 +49,12 @@ describe('Comparação de relatórios mensais (HU31)', () => {
     const { auth } = await novaConta();
 
     await auth(request(servidor()).post('/checkins')).send({
-      dataLocal: '2026-09-10',
-      disposicao: 'media',
+      disposicao: 2,
       semSintomas: true,
       sintomas: [],
     }).expect(201);
 
-    const res = await auth(request(servidor()).get(url(2026, 9, 2026, 10))).expect(200);
+    const res = await auth(request(servidor()).get(url(2026, 11, 2026, 10))).expect(200);
     const corpo = res.body as ComparacaoDTO;
     expect(corpo.a.checkins).not.toBeNull();
     expect(corpo.a.checkins!.diasComRegistro).toBe(1);
@@ -61,7 +64,7 @@ describe('Comparação de relatórios mensais (HU31)', () => {
   it('retorna os meses na ordem correta (a=mês1, b=mês2)', async () => {
     const { auth } = await novaConta();
 
-    await auth(request(servidor()).post('/ciclo/inicios')).send({ dataLocal: '2026-10-05' }).expect(201);
+    await auth(request(servidor()).post('/ciclo/inicios')).send({ data: '2026-10-05' }).expect(201);
 
     const res = await auth(request(servidor()).get(url(2026, 10, 2026, 9))).expect(200);
     const corpo = res.body as ComparacaoDTO;
@@ -77,13 +80,12 @@ describe('Comparação de relatórios mensais (HU31)', () => {
     const { auth: authB } = await novaConta();
 
     await authA(request(servidor()).post('/checkins')).send({
-      dataLocal: '2026-09-20',
-      disposicao: 'boa',
+      disposicao: 3,
       semSintomas: true,
       sintomas: [],
     }).expect(201);
 
-    const res = await authB(request(servidor()).get(url(2026, 9, 2026, 10))).expect(200);
+    const res = await authB(request(servidor()).get(url(2026, 11, 2026, 10))).expect(200);
     const corpo = res.body as ComparacaoDTO;
     expect(corpo.a.checkins).toBeNull();
   });

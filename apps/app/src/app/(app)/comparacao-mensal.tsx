@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
@@ -15,7 +15,7 @@ const t = textos.comparacaoMensal;
 // Duas luas crescentes espelhadas (uma em rose, outra em lilac) com pontos
 // espalhados — representa a comparação entre dois meses.
 function IlustracaoComparacao() {
-  const respiro = useRef(new Animated.Value(1)).current;
+  const [respiro] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.loop(
@@ -97,8 +97,8 @@ interface SeletorProps {
 
 function SeletorMes({ label, ano, mes, setAno, setMes, maxAno, maxMes, onMudou }: SeletorProps) {
   const ehMax = ano === maxAno && mes === maxMes;
-  const escalaAnterior = useRef(new Animated.Value(1)).current;
-  const escalaProximo  = useRef(new Animated.Value(1)).current;
+  const [escalaAnterior] = useState(() => new Animated.Value(1));
+  const [escalaProximo]  = useState(() => new Animated.Value(1));
 
   function bounce(escala: Animated.Value) {
     Animated.sequence([
@@ -152,8 +152,8 @@ export default function ComparacaoMensalTela() {
   const [anoB, setAnoB] = useState(max.ano);
   const [mesB, setMesB] = useState(max.mes);
 
-  const conteudoX       = useRef(new Animated.Value(0)).current;
-  const conteudoOpacity = useRef(new Animated.Value(1)).current;
+  const [conteudoX]       = useState(() => new Animated.Value(0));
+  const [conteudoOpacity] = useState(() => new Animated.Value(1));
 
   function animarConteudo(direcao: 'anterior' | 'proximo') {
     const saidaX  = direcao === 'anterior' ? 50 : -50;

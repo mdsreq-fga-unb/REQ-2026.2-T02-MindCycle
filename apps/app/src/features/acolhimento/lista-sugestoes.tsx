@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { AtividadeAcolhimento, PraticaAcolhimento, SugestaoAcolhimento } from '@mindcycle/shared';
@@ -223,8 +223,8 @@ function CartaoSugestao({
 // ── Formulário para registrar qualquer prática (incluindo dias passados) ──────
 
 function FormularioOutraAtividade({ hoje, aoFechar }: { hoje: string; aoFechar: () => void }) {
-  const entradaY       = useRef(new Animated.Value(16)).current;
-  const entradaOpacity = useRef(new Animated.Value(0)).current;
+  const [entradaY]       = useState(() => new Animated.Value(16));
+  const [entradaOpacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.parallel([

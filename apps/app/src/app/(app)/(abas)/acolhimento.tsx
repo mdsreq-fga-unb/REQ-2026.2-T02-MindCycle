@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 import Svg, { Circle, Ellipse } from 'react-native-svg';
 
@@ -13,7 +13,7 @@ import { cores, espaco } from '@/ui/tema';
 
 // Flor com quatro pétalas em rose, coral e lilac — representa o cuidado com si.
 function IlustracaoAcolhimento() {
-  const respiro = useRef(new Animated.Value(1)).current;
+  const [respiro] = useState(() => new Animated.Value(1));
 
   useEffect(() => {
     Animated.loop(

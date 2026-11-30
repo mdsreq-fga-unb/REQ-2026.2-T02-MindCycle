@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Animated, Modal, StyleSheet, View } from 'react-native';
 
 import { textos } from '@/textos';
@@ -80,16 +80,24 @@ export function GuiaRespiracao({
   const [etapa, setEtapa]           = useState<Etapa>('preparando');
   const [faseAtual, setFaseAtual]   = useState(0);
   const [cicloAtual, setCicloAtual] = useState(1);
-  const escala             = useRef(new Animated.Value(1)).current;
-  const opacidadeConcluido = useRef(new Animated.Value(0)).current;
+  const [escala]             = useState(() => new Animated.Value(1));
+  const [opacidadeConcluido] = useState(() => new Animated.Value(0));
+
+  // Ao fechar, volta os estados ao início (ajuste durante o render, sem efeito).
+  const [visivelAnterior, setVisivelAnterior] = useState(visivel);
+  if (visivel !== visivelAnterior) {
+    setVisivelAnterior(visivel);
+    if (!visivel) {
+      setEtapa('preparando');
+      setFaseAtual(0);
+      setCicloAtual(1);
+    }
+  }
 
   useEffect(() => {
     if (!visivel) {
       escala.stopAnimation();
       opacidadeConcluido.stopAnimation();
-      setEtapa('preparando');
-      setFaseAtual(0);
-      setCicloAtual(1);
       escala.setValue(1);
       opacidadeConcluido.setValue(0);
     }
