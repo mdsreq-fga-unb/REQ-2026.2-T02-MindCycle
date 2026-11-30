@@ -21,7 +21,7 @@ jest.mock('@/api/endpoints', () => ({
     favoritasAcolhimento: jest.fn(),
     marcarFavorita: jest.fn(),
     desmarcarFavorita: jest.fn(),
-    atividadesDeHoje: jest.fn().mockResolvedValue([]),
+    atividadesDeHoje: jest.fn(),
   },
 }));
 
