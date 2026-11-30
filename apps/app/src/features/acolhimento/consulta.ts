@@ -1,10 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  favoritasDaLista,
+  type AtividadesFavoritas,
+  type PraticaAcolhimento,
+} from '@mindcycle/shared';
 
 import { api } from '@/api/endpoints';
 
 export const chaveAcolhimento = ['acolhimento'];
 const chaveSugestoes = [...chaveAcolhimento, 'sugestoes'];
 const chaveMensagem = [...chaveAcolhimento, 'mensagem'];
+const chaveFavoritas = [...chaveAcolhimento, 'favoritas'];
 
 /**
  * HU21: as sugestões de hoje. Sem staleTime de propósito — com o app aberto na
@@ -13,6 +19,43 @@ const chaveMensagem = [...chaveAcolhimento, 'mensagem'];
  */
 export function useSugestoesAcolhimento() {
   return useQuery({ queryKey: chaveSugestoes, queryFn: api.sugestoesAcolhimento });
+}
+
+/** HU33: as práticas que a usuária guardou como favoritas. */
+export function useFavoritasAcolhimento() {
+  return useQuery({ queryKey: chaveFavoritas, queryFn: api.favoritasAcolhimento });
+}
+
+/**
+ * HU33: marca ou desmarca uma favorita. A marcação aparece na hora (a cache
+ * muda antes da resposta) e volta atrás se a API não gravar; com a resposta, a
+ * cache fica com a lista que a API guardou.
+ */
+export function useAlternarFavorita() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ pratica, marcar }: { pratica: PraticaAcolhimento; marcar: boolean }) =>
+      marcar ? api.marcarFavorita(pratica) : api.desmarcarFavorita(pratica),
+    onMutate: async ({ pratica, marcar }) => {
+      await queryClient.cancelQueries({ queryKey: chaveFavoritas });
+      const anterior = queryClient.getQueryData<AtividadesFavoritas>(chaveFavoritas);
+      const ids = (anterior?.favoritas ?? [])
+        .map((favorita) => favorita.id)
+        .filter((id) => id !== pratica);
+      queryClient.setQueryData<AtividadesFavoritas>(chaveFavoritas, {
+        favoritas: favoritasDaLista(marcar ? [...ids, pratica] : ids),
+      });
+      return { anterior };
+    },
+    onError: (_erro, _variaveis, contexto) => {
+      if (contexto?.anterior) {
+        queryClient.setQueryData(chaveFavoritas, contexto.anterior);
+      }
+    },
+    onSuccess: (lista) => {
+      queryClient.setQueryData(chaveFavoritas, lista);
+    },
+  });
 }
 
 /**

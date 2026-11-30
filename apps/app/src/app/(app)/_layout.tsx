@@ -1,9 +1,12 @@
 import { Stack } from 'expo-router';
 
+import { useSincronizarNotificacoes } from '@/features/notificacoes/consulta';
 import { cores } from '@/ui/tema';
 
 // Telas da usuária autenticada e com os termos aceitos.
 export default function AppLayout() {
+  // HU29: aplica neste aparelho as preferências da conta, ao abrir e ao voltar.
+  useSincronizarNotificacoes();
   return (
     <Stack
       screenOptions={{

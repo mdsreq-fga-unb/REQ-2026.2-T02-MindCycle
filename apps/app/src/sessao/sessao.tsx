@@ -17,6 +17,7 @@ import type {
 
 import { api } from '@/api/endpoints';
 import { chaveCheckins } from '@/features/checkin/consulta';
+import { controleNotificacoes } from '@/features/notificacoes/consulta';
 import { chaveTarefas } from '@/features/tarefas/consulta';
 import { aoMudarTokens, carregarTokens, salvarTokens, tokensAtuais } from './tokens';
 
@@ -146,6 +147,8 @@ export function SessaoProvider({ children }: PropsWithChildren) {
     recuperar: async (dados) => iniciar(await api.confirmarRecuperacao(dados)),
     sair: async () => {
       const refreshToken = tokensAtuais()?.refreshToken;
+      // RNF03: nenhum aviso agendado para esta conta fica no aparelho.
+      await controleNotificacoes.limpar().catch(() => {});
       await salvarTokens(null);
       queryClient.clear();
       if (refreshToken) {
@@ -154,6 +157,7 @@ export function SessaoProvider({ children }: PropsWithChildren) {
       }
     },
     encerrarLocalmente: async () => {
+      await controleNotificacoes.limpar().catch(() => {});
       await salvarTokens(null);
       queryClient.clear();
     },

@@ -1,7 +1,9 @@
 import type {
   AdiamentoTarefaDto,
+  AtividadesFavoritas,
   AtualizacaoContaDto,
   AtualizacaoTarefaDto,
+  CadastroMedicacaoDto,
   CadastroDto,
   CadastroTarefaDto,
   Checkin,
@@ -9,16 +11,23 @@ import type {
   Ciclo,
   ConfirmacaoRecuperacaoDto,
   DefinicaoPinDto,
+  Diagnostico,
   EntradaDto,
   ExclusaoContaDto,
   InicioMenstruacao,
+  Medicacao,
   MensagemAcolhimentoDoDia,
   PedidoRecuperacaoDto,
   PerfilCiclo,
   PerfilCicloDto,
+  PreferenciasNotificacao,
+  PreferenciasNotificacaoDto,
   Pin,
+  PraticaAcolhimento,
   RecomendacaoReajustada,
+  RegistroDiagnosticoDto,
   RegistroCheckinDto,
+  RelatorioSintomas,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
   Tarefa,
@@ -47,6 +56,7 @@ export const api = {
   conta: () => pedir<Usuaria>('/conta'),
   atualizarConta: (dados: AtualizacaoContaDto) =>
     pedir<Usuaria>('/conta', { metodo: 'PATCH', corpo: dados }),
+  marcarPropostaVista: () => pedir<void>('/conta/proposta-vista', { metodo: 'POST' }),
   excluirConta: (dados: ExclusaoContaDto) =>
     pedir<void>('/conta/exclusao', { metodo: 'POST', corpo: dados }),
   definirPin: (dados: DefinicaoPinDto) =>
@@ -64,6 +74,16 @@ export const api = {
   removerInicio: (id: string) => pedir<void>(`/ciclo/inicios/${id}`, { metodo: 'DELETE' }),
   informarPerfil: (dados: PerfilCicloDto) =>
     pedir<PerfilCiclo>('/ciclo/perfil', { metodo: 'PUT', corpo: dados }),
+  diagnosticos: () => pedir<Diagnostico[]>('/diagnosticos'),
+  registrarDiagnostico: (dados: RegistroDiagnosticoDto) =>
+    pedir<Diagnostico>('/diagnosticos', { metodo: 'POST', corpo: dados }),
+  removerDiagnostico: (id: string) => pedir<void>(`/diagnosticos/${id}`, { metodo: 'DELETE' }),
+  medicacoes: () => pedir<Medicacao[]>('/medicacoes'),
+  cadastrarMedicacao: (dados: CadastroMedicacaoDto) =>
+    pedir<Medicacao>('/medicacoes', { metodo: 'POST', corpo: dados }),
+  alterarMedicacao: (id: string, dados: CadastroMedicacaoDto) =>
+    pedir<Medicacao>(`/medicacoes/${id}`, { metodo: 'PUT', corpo: dados }),
+  excluirMedicacao: (id: string) => pedir<void>(`/medicacoes/${id}`, { metodo: 'DELETE' }),
   tarefas: () => pedir<Tarefa[]>('/tarefas'),
   tarefasConcluidas: () => pedir<Tarefa[]>('/tarefas/concluidas'),
   tarefa: (id: string) => pedir<Tarefa>(`/tarefas/${id}`),
@@ -78,10 +98,17 @@ export const api = {
     pedir<Tarefa>('/tarefas', { metodo: 'POST', corpo: dados }),
   checkinsDeHoje: () => pedir<CheckinsDoDia>('/checkins/hoje'),
   historicoCheckins: () => pedir<Checkin[]>('/checkins'),
+  relatorioSintomas: (dias: number) =>
+    pedir<RelatorioSintomas>(`/checkins/relatorio?dias=${dias}`),
   registrarCheckin: (dados: RegistroCheckinDto) =>
     pedir<Checkin>('/checkins', { metodo: 'POST', corpo: dados }),
   sugestoesAcolhimento: () => pedir<SugestoesDoDia>('/acolhimento/sugestoes'),
   mensagemAcolhimento: () => pedir<MensagemAcolhimentoDoDia>('/acolhimento/mensagem'),
+  favoritasAcolhimento: () => pedir<AtividadesFavoritas>('/acolhimento/favoritas'),
+  marcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'PUT' }),
+  desmarcarFavorita: (pratica: PraticaAcolhimento) =>
+    pedir<AtividadesFavoritas>(`/acolhimento/favoritas/${pratica}`, { metodo: 'DELETE' }),
   corrigirCheckin: (id: string, dados: RegistroCheckinDto) =>
     pedir<Checkin>(`/checkins/${id}`, { metodo: 'PUT', corpo: dados }),
   sinalizarSobrecarga: () =>
@@ -89,6 +116,13 @@ export const api = {
   adiarTarefa: (id: string, dados: AdiamentoTarefaDto) =>
     pedir<Tarefa>(`/tarefas/${id}/adiamento`, {
       metodo: 'PATCH',
+      corpo: dados,
+    }),
+  preferenciasNotificacao: () =>
+    pedir<PreferenciasNotificacao>('/notificacoes/preferencias'),
+  atualizarPreferenciasNotificacao: (dados: PreferenciasNotificacaoDto) =>
+    pedir<PreferenciasNotificacao>('/notificacoes/preferencias', {
+      metodo: 'PUT',
       corpo: dados,
     }),
   recomendacaoDoDia: () => pedir<RecomendacaoReajustada>('/planejamento/hoje'),

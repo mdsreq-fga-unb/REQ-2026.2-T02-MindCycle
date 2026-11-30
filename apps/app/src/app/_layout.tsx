@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { AppState } from 'react-native';
 
+import { etapaDaSessao } from '@/sessao/etapa';
 import { SessaoProvider, useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
@@ -60,27 +61,31 @@ function Navegacao() {
     );
   }
 
-  const termosAceitos = conta?.termosAceitos ?? false;
+  const etapa = etapaDaSessao({ autenticada, conta, travada });
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: cores.ground },
       }}>
-      <Stack.Protected guard={!autenticada}>
+      <Stack.Protected guard={etapa === 'entrada'}>
         <Stack.Screen name="entrar" />
         <Stack.Screen name="cadastro" />
         <Stack.Screen name="recuperar-acesso" />
       </Stack.Protected>
+      {/* HU27: no primeiro uso, a usuária conhece a proposta do sistema. */}
+      <Stack.Protected guard={etapa === 'proposta'}>
+        <Stack.Screen name="proposta" />
+      </Stack.Protected>
       {/* HU12, RNF02: nada é registrado antes do aceite dos termos. */}
-      <Stack.Protected guard={autenticada && !termosAceitos}>
+      <Stack.Protected guard={etapa === 'termos'}>
         <Stack.Screen name="termos" />
       </Stack.Protected>
       {/* HU11: com PIN, o app só abre depois de a usuária digitá-lo. */}
-      <Stack.Protected guard={travada}>
+      <Stack.Protected guard={etapa === 'pin'}>
         <Stack.Screen name="pin" />
       </Stack.Protected>
-      <Stack.Protected guard={autenticada && termosAceitos && !travada}>
+      <Stack.Protected guard={etapa === 'app'}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>
     </Stack>
