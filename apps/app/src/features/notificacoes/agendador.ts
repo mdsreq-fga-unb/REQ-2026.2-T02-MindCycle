@@ -37,6 +37,21 @@ function paraEstado(status: Notifications.NotificationPermissionsStatus): Estado
   return status.canAskAgain ? 'pode-pedir' : 'bloqueada';
 }
 
+/**
+ * HU03, HU14: com o app aberto, o aviso aparece como com ele fechado, sem som
+ * nem contador no ícone. O texto já vem composto com a preferência da conta.
+ */
+export function mostrarAvisosComAppAberto() {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
 export const agendadorDoAparelho: Agendador = {
   permissao: async () => paraEstado(await Notifications.getPermissionsAsync()),
   pedirPermissao: async () => paraEstado(await Notifications.requestPermissionsAsync()),

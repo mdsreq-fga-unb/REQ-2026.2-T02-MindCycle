@@ -742,6 +742,14 @@ export const textos = {
     tentarPermissao: 'Tentar permitir notificações',
     abrirConfiguracoes: 'Abrir configurações do aparelho',
     erro: 'Não deu para salvar agora. Confira a conexão e tente de novo.',
+    // HU03. O neutro não diz que o registro é de ciclo, sintomas ou disposição:
+    // quem vê a tela do aparelho não deve saber do que se trata (RNF01).
+    lembrete: {
+      titulo: 'MindCycle',
+      neutro: 'Quando quiser, conte como está hoje.',
+      comFase: (fase: Fase) =>
+        `Fase ${NOMES_FASE[fase].toLowerCase()} (estimativa). Quando quiser, registre seus sintomas e sua disposição de hoje.`,
+    },
   },
   excluirConta: {
     titulo: 'Excluir minha conta',
