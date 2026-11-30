@@ -25,51 +25,80 @@ def uma_linha(texto):
     return ' '.join((texto or '').split())
 
 
-def motivo_da_api():
-    # "gh project" troca o erro da API por "unknown owner type"; a consulta
-    # direta mostra o motivo de verdade (token inválido, sem permissão...).
-    consulta = 'query{organization(login:"%s"){projectV2(number:%s){title}}}' % (DONO, PROJETO)
-    r = subprocess.run(['gh', 'api', 'graphql', '-f', 'query=' + consulta], capture_output=True, text=True)
-    return '' if r.returncode == 0 else uma_linha(r.stderr or r.stdout)
+def falhar(motivo):
+    # Mostra o motivo (token sem permissão, Project inexistente...). No
+    # GitHub Actions, o aviso aparece no resumo da execução.
+    print('Falhou: %s' % motivo, file=sys.stderr)
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print('::warning title=Quadro kanban não atualizado::%s' % motivo)
+    sys.exit(1)
 
 
-def gh(*args):
-    r = subprocess.run(['gh', *args, '--format', 'json'], capture_output=True, text=True)
+# A leitura é feita direto na API GraphQL. Até 16/11/2026 o script usava
+# "gh project view/item-list", mas no runner do GitHub Actions esses comandos
+# passaram a falhar com "unknown owner type" com o mesmo token que lê o
+# Project pela API sem problema; a publicação seguia com o retrato antigo.
+CONSULTA = '''
+query($dono: String!, $numero: Int!, $depois: String) {
+  organization(login: $dono) {
+    projectV2(number: $numero) {
+      title
+      url
+      field(name: "Status") { ... on ProjectV2SingleSelectField { options { name } } }
+      items(first: 100, after: $depois) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          status: fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+          content {
+            __typename
+            ... on Issue { number title url assignees(first: 20) { nodes { login } } milestone { title dueOn } }
+            ... on PullRequest { number title url assignees(first: 20) { nodes { login } } milestone { title dueOn } }
+            ... on DraftIssue { title assignees(first: 20) { nodes { login } } }
+          }
+        }
+      }
+    }
+  }
+}
+'''
+
+
+def pagina(depois=None):
+    args = ['gh', 'api', 'graphql', '-f', 'query=' + CONSULTA, '-f', 'dono=' + DONO, '-F', 'numero=' + PROJETO]
+    if depois:
+        args += ['-f', 'depois=' + depois]
+    r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
-        # Mostra o motivo (token sem permissão, Project inexistente...). No
-        # GitHub Actions, o aviso aparece no resumo da execução.
-        motivo = uma_linha(r.stderr or r.stdout) or 'sem mensagem'
-        api = motivo_da_api()
-        if api:
-            motivo += ' | API: ' + api
-        print('Falhou: gh %s\n%s' % (' '.join(args), motivo), file=sys.stderr)
-        if os.environ.get('GITHUB_ACTIONS') == 'true':
-            print('::warning title=Quadro kanban não atualizado::gh %s: %s' % (' '.join(args), motivo))
-        sys.exit(1)
-    return json.loads(r.stdout)
+        falhar('gh api graphql (Project %s de %s): %s' % (PROJETO, DONO, uma_linha(r.stderr or r.stdout) or 'sem mensagem'))
+    projeto = ((json.loads(r.stdout).get('data') or {}).get('organization') or {}).get('projectV2')
+    if not projeto:
+        falhar('o Project %s de %s não foi encontrado ou o token não tem acesso a ele' % (PROJETO, DONO))
+    return projeto
 
 
-projeto = gh('project', 'view', PROJETO, '--owner', DONO)
-campos = gh('project', 'field-list', PROJETO, '--owner', DONO)['fields']
-status = next(c for c in campos if c['name'] == 'Status')
-itens = gh('project', 'item-list', PROJETO, '--owner', DONO, '--limit', '1000')['items']
+projeto = pagina()
+itens = list(projeto['items']['nodes'])
+while projeto['items']['pageInfo']['hasNextPage']:
+    projeto_seguinte = pagina(projeto['items']['pageInfo']['endCursor'])
+    itens += projeto_seguinte['items']['nodes']
+    projeto['items'] = projeto_seguinte['items']
 
-colunas = [{'nome': o['name'], 'itens': []} for o in status['options']]
+colunas = [{'nome': o['name'], 'itens': []} for o in projeto['field']['options']]
 por_nome = {c['nome']: c for c in colunas}
 sem_status = {'nome': 'Sem status', 'itens': []}
 
 for i in itens:
     c = i.get('content') or {}
-    marco = i.get('milestone') or None
+    marco = c.get('milestone') or None
     item = {
         'numero': c.get('number'),
-        'titulo': c.get('title') or i.get('title') or '',
+        'titulo': c.get('title') or '',
         'url': c.get('url') or '',
-        'tipo': c.get('type') or 'DraftIssue',
-        'responsaveis': i.get('assignees') or [],
+        'tipo': c.get('__typename') or 'DraftIssue',
+        'responsaveis': [a['login'] for a in (c.get('assignees') or {}).get('nodes') or []],
         'marco': {'titulo': marco['title'], 'data': (marco.get('dueOn') or '')[:10]} if marco else None,
     }
-    por_nome.get(i.get('status'), sem_status)['itens'].append(item)
+    por_nome.get((i.get('status') or {}).get('name'), sem_status)['itens'].append(item)
 
 if sem_status['itens']:
     colunas.append(sem_status)
