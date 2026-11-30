@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ConteudoNotificacao, SituacaoCiclo } from '@mindcycle/shared';
 
 import { useCheckinsDoDia } from '@/features/checkin/consulta';
@@ -8,7 +8,7 @@ import { textos } from '@/textos';
 import { agendadorDoAparelho } from './agendador';
 import { avisarEmDev, controleNotificacoes, usePreferenciasNotificacao } from './consulta';
 import { situacaoNoDia, useVoltasAoApp } from './avisos-diarios';
-import { HORAS_LEMBRETE, proximoDisparo } from './horario';
+import { dataDoAparelho, HORAS_LEMBRETE, proximoDisparo } from './horario';
 
 const t = textos.notificacoes.lembrete;
 

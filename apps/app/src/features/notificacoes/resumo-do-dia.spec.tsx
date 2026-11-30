@@ -220,6 +220,48 @@ describe('useAgendarResumo (HU14)', () => {
     );
   });
 
+  it('o reajuste da HU15 refaz o resumo: a tarefa passada para amanhã sai do de hoje', async () => {
+    consultar.preferencias.mockResolvedValue(preferencias(true, false));
+    const cliente = await abrirApp();
+    expect((await agendadoAs(18)).notificacao.corpo).toContain('Organizar a mesa');
+
+    // O reajuste passou "Organizar a mesa" para amanhã; o plano do dia invalida
+    // a lista de abertas (plano-do-dia/consulta.ts), como faz no app.
+    const movida = { ...MESA, dataPlanejada: '2026-12-01' };
+    consultar.tarefas.mockResolvedValue([movida, AMANHA, REUNIAO, FEITA, ATRASADA]);
+    await act(async () => {
+      await cliente.invalidateQueries({ queryKey: [...chaveTarefas, 'abertas'], exact: true });
+    });
+
+    await waitFor(async () =>
+      expect((await agendadoAs(18)).notificacao.corpo).toBe(
+        '2 tarefas para hoje: Revisar o relatório e Reunião do projeto.',
+      ),
+    );
+  });
+
+  it('com a consulta das tarefas em erro, não agenda com a lista antiga do cache', async () => {
+    consultar.preferencias.mockResolvedValue(preferencias(true, false));
+    const cliente = await abrirApp();
+    await agendadoAs(18);
+    const chamadas = agendador.agendar.mock.calls.length;
+
+    consultar.tarefas.mockRejectedValue(new Error('sem conexão'));
+    await act(async () => {
+      await cliente.refetchQueries({ queryKey: [...chaveTarefas, 'abertas'], exact: true });
+    });
+    // Outra mudança que refaria o resumo: o ciclo chega de novo.
+    await act(async () => {
+      cliente.setQueryData(['ciclo'], { ...CICLO });
+    });
+
+    // O agendamento passa por uma fila assíncrona (HU29): espera ela esvaziar.
+    await act(() => new Promise((resolver) => setTimeout(resolver, 50)));
+
+    expect(cliente.getQueryState([...chaveTarefas, 'abertas'])?.status).toBe('error');
+    expect(agendador.agendar.mock.calls.length).toBe(chamadas);
+  });
+
   it('com as informações do ciclo desligadas, o resumo agendado é o neutro (RNF01)', async () => {
     consultar.preferencias.mockResolvedValue(preferencias(true, false));
     await abrirApp();

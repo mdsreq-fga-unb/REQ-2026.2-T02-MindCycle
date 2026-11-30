@@ -7,15 +7,15 @@
 - Com **Receber notificações** ligado (HU29) e a permissão do aparelho concedida, o app agenda um resumo do dia às **10h** e outro às **18h**, no fuso do aparelho.
 - Cada horário é um aviso próprio (`resumo-10h` e `resumo-18h`), com o próximo disparo sempre agendado. Assim, o das 18h sai mesmo que o app não seja aberto depois das 10h.
 - **O que entra no resumo:** as tarefas abertas com data planejada até o dia do disparo, com as atrasadas incluídas. É o mesmo filtro do plano do dia da HU13 (`recomendar`, na API). As concluídas e as planejadas para depois ficam fora.
-- **Ordem:** a do desempate do plano. Primeiro o prazo mais próximo, depois a prioridade maior, a energia menor e o cadastro mais antigo.
+- **Ordem:** prazo mais próximo, depois prioridade maior, energia menor e cadastro mais antigo. É o desempate do plano do dia, mas **não é a ordem do plano**: o plano primeiro separa as tarefas em grupos pela disposição do dia (urgentes, as que cabem na disposição e as acima dela), e o resumo não usa a disposição. Com disposição baixa, as duas ordens podem divergir.
 - **Sem marca de atraso:** o resumo não destaca as tarefas atrasadas (DoD 5).
 - **O resumo das 18h** lista o que ainda está aberto no dia. As tarefas concluídas até lá saem dele.
-- **O resumo é refeito antes de sair** ao abrir o app, ao voltar a ele e quando mudam as preferências, as tarefas ou o ciclo. A lista de tarefas é atualizada ao cadastrar, editar, concluir ou adiar uma tarefa, e também pelo reajuste da HU15. Assim, o resumo pendente acompanha o plano.
+- **O resumo é refeito antes de sair** ao abrir o app, ao voltar a ele e quando mudam as preferências, as tarefas ou o ciclo. A lista de tarefas é atualizada ao cadastrar, editar, concluir ou adiar uma tarefa, e também pelo reajuste da HU15. Assim, o resumo pendente acompanha o plano. Na revisão do PR #175 apareceu que o reajuste não atualizava a lista: o plano do dia invalidava a chave `['tarefas']`, que não é de nenhuma consulta. Agora ele invalida `['tarefas', 'abertas']`, a lista da aba Tarefas e do resumo. O defeito vinha da HU15 e também deixava a aba Tarefas desatualizada.
 - Textos, em `apps/app/src/textos.ts` (`notificacoes.resumo`):
   - **Neutro**, quando **Mostrar informações do ciclo** está desligado. O título é "Seu dia" e o corpo, por exemplo: "3 tarefas para hoje: Revisar o relatório, Reunião do projeto e Organizar a mesa." Sem tarefas, o corpo é "Nenhuma tarefa prevista para hoje.". O texto não cita fase, sintomas nem disposição.
   - **Com detalhes**, só quando a fase é estimada: "Fase folicular (estimativa). 3 tarefas para hoje: …". A fase é a do **dia do disparo**, calculada por `situacaoDoCiclo`. Sem estimativa, vale só o texto neutro.
   - **Todas as tarefas** entram no corpo, como pede o critério de aceite. No Android, um corpo longo aparece cortado na notificação recolhida e completo ao expandi-la.
-- **Sem a lista de tarefas,** por exemplo sem conexão ao abrir o app, nenhum resumo novo é agendado, porque um resumo incompleto não atende o critério. O resumo pendente fica como estava até a próxima vez que a lista chegar.
+- **Sem a lista de tarefas,** por exemplo sem conexão ao abrir o app, nenhum resumo novo é agendado, porque um resumo incompleto não atende o critério. O resumo pendente fica como estava até a próxima vez que a lista chegar. O mesmo vale quando a consulta falha ao voltar ao app: a lista do cache pode ter tarefas concluídas em outro aparelho ou não ter as novas, então o resumo não é reagendado com ela.
 - Com as notificações desligadas, o app não agenda o resumo nem consulta tarefas e ciclo para isso.
 - **Limitações,** as mesmas da HU03:
   - se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai;
@@ -36,7 +36,7 @@ Da issue:
 Refinados pela equipe e pendentes com a cliente:
 
 - [x] O resumo sai às 10h e às 18h, no fuso do aparelho.
-- [x] As tarefas previstas são as abertas com data planejada até o dia, com as atrasadas, na ordem do plano do dia.
+- [x] As tarefas previstas são as abertas com data planejada até o dia, com as atrasadas, ordenadas por prazo, prioridade, energia e cadastro.
 - [x] Sem tarefas, o resumo diz que nada está previsto.
 - [x] Com as informações do ciclo ligadas, o resumo mostra a fase estimada do dia do disparo, identificada como estimativa.
 
@@ -57,14 +57,14 @@ Da HU03, reaproveita:
 
 ## Verificação automatizada
 
-Executada em 30/11/2026:
+Executada em 30/11/2026, depois dos ajustes da revisão do PR #175:
 
 | Comando | Resultado |
 | --- | --- |
 | `npm run typecheck` | Passou em todos os workspaces. |
 | `npm run lint` | Passou. |
 | `npm test` (shared e API) | 133 e 111 testes passaram. |
-| `npm test` (app) | 210 testes passaram, 15 deles novos em `resumo-do-dia.spec.tsx`. |
+| `npm test` (app) | 218 testes passaram, 17 deles novos em `resumo-do-dia.spec.tsx`. `reajuste.spec.tsx` passou a conferir a chave `['tarefas', 'abertas']`. |
 | `npm run test:e2e` | 362 testes passaram, com PostgreSQL local. A API não mudou nesta história. |
 
 Os testes cobrem:
@@ -77,7 +77,9 @@ Os testes cobrem:
   - uma tarefa nova refaz o resumo pendente;
   - o texto neutro com os detalhes desligados e a fase com os detalhes ligados;
   - nada agendado nem consultado com as notificações desligadas;
-  - nada agendado sem a lista de tarefas.
+  - nada agendado sem a lista de tarefas;
+  - o reajuste da HU15 refazendo o resumo: a tarefa passada para amanhã sai do resumo de hoje;
+  - com a consulta das tarefas em erro, nada agendado com a lista antiga do cache.
 
 ## Ensaio no Expo Go
 
@@ -93,7 +95,7 @@ Os vídeos estão no PR. No ensaio também apareceram duas armadilhas:
 
 ## Verificação no Android pendente
 
-1. Com **Receber notificações** ligado e a permissão concedida, cadastrar tarefas para hoje, uma delas atrasada. Conferir que o resumo das 10h ou das 18h lista todas, na ordem do plano do dia. Para não esperar, adiantar o relógio do aparelho.
+1. Com **Receber notificações** ligado e a permissão concedida, cadastrar tarefas para hoje, uma delas atrasada. Conferir que o resumo das 10h ou das 18h lista todas, por prazo e prioridade. Para não esperar, adiantar o relógio do aparelho.
 2. Concluir uma tarefa antes das 18h e conferir que ela não aparece no resumo das 18h.
 3. Cadastrar muitas tarefas e conferir que o resumo expandido mostra todas.
 4. Ligar **Mostrar informações do ciclo** com um ciclo regular e conferir a fase estimada. Desligar antes do disparo e conferir o texto neutro.
@@ -105,5 +107,6 @@ Os vídeos estão no PR. No ensaio também apareceram duas armadilhas:
 - [x] Listar todas as tarefas do dia e aplicar o sigilo ao texto (RNF01).
 - [x] Conferir no Expo Go, em celular Android, o resumo com e sem as informações do ciclo. Os vídeos estão no PR.
 - [ ] Validar com a cliente os horários fixos das 10h e das 18h e o que entra no resumo, incluindo as tarefas atrasadas.
+- [ ] Validar com a cliente os títulos das tarefas no texto neutro. Com "Mostrar informações do ciclo" desligado, o RNF01 não cobre os títulos, mas um título como "Consulta ginecológica" aparece na tela bloqueada e revela o assunto.
 - [ ] Outro integrante revisar os textos em `apps/app/src/textos.ts` (DoD 5).
 - [ ] Validar no Android físico o roteiro acima, incluindo o leitor de tela e a fonte ampliada na notificação.

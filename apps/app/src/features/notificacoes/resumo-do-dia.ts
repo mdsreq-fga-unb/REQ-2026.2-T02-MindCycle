@@ -23,8 +23,9 @@ const comparar = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 /**
  * As tarefas previstas para o dia: as abertas com data planejada até ele, as
  * atrasadas incluídas, como no plano do dia (HU13, `recomendar` na API). A ordem
- * é a do desempate de lá: prazo mais próximo, prioridade maior, energia menor e
- * cadastro mais antigo.
+ * é só a do desempate de lá: prazo mais próximo, prioridade maior, energia menor
+ * e cadastro mais antigo. Os grupos do plano dependem da disposição do dia, que
+ * o resumo não usa, então com disposição baixa as duas ordens podem divergir.
  */
 export function tarefasPrevistas(tarefas: readonly Tarefa[], dia: DataLocal): Tarefa[] {
   return tarefas
@@ -75,8 +76,11 @@ export function useAgendarResumo(agora: () => Date = () => new Date()) {
 
   useEffect(() => {
     // Desligadas, a sincronização da HU29 já cancelou os pendentes. Sem a lista
-    // de tarefas, não agenda: um resumo incompleto não serve (HU14).
-    if (!preferencias?.ativas || !tarefas.data) {
+    // de tarefas, não agenda: um resumo incompleto não serve (HU14). Com a
+    // consulta em erro, a lista é a do cache, que pode ter tarefas concluídas
+    // em outro aparelho ou faltar as novas: o resumo pendente fica como estava
+    // até a lista voltar.
+    if (!preferencias?.ativas || !tarefas.data || tarefas.isError) {
       return;
     }
     const instante = agora();
@@ -94,5 +98,5 @@ export function useAgendarResumo(agora: () => Date = () => new Date()) {
     }
     // `agora` fica de fora: é o relógio, não um dado que muda o resumo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preferencias, tarefas.data, ciclo.data, voltas]);
+  }, [preferencias, tarefas.data, tarefas.isError, ciclo.data, voltas]);
 }
