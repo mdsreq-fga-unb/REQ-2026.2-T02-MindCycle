@@ -98,6 +98,7 @@
         <a class="card cardb" href="../"><span class="phase">Usuário</span><b class="cardt">Histórias de usuário</b><span class="tpl">Como usuária, quero… para…</span><span class="cardd">Cada história declara a necessidade da usuária e o benefício esperado.</span><span class="cardg">Ver em Requisitos →</span></a>
         <a class="card cardb" href="../"><span class="phase">Produto</span><b class="cardt">Histórias com critérios de aceitação</b><span class="tpl">… só será considerado concluído quando…</span><span class="cardd">Critérios verificáveis, com privacidade, RNFs aplicáveis e ausência de linguagem punitiva.</span><span class="cardg">Ver em Requisitos →</span></a>
         <a class="card cardb" href="../"><span class="phase">Produto</span><b class="cardt">Requisitos não funcionais</b><span class="tpl">Classificação + critério verificável</span><span class="cardd">Ligados às histórias na árvore, cada um diz como será conferido.</span><span class="cardg">Ver em Requisitos →</span></a>
+        <a class="card cardb" href="../"><span class="phase">Produto</span><b class="cardt">Regras de negócio e cenários</b><span class="tpl">Regras + Dado, Quando e Então</span><span class="cardd">Só HU13 e HU15 usam este formato. Recomendar o dia e reajustá-lo são cálculos automáticos, sem diálogo com a usuária, então um caso de uso por caminho não acrescentaria nada. Regras e cenários (principal, alternativos e exceções) bastam para entender e testar.</span><span class="cardg">Ver em Requisitos →</span></a>
       </div>
 
       <h2>Como garantimos que estão certos</h2>
@@ -147,8 +148,8 @@
           <tr><td>Rolagem não percebida (5:38 do teste).</td><td>Nada mudou. As telas usam a rolagem padrão, sem indicação de que há mais conteúdo, e a aba Hoje ficou mais longa (mensagem, sobrecarga, registro e tarefas). Só a sinalização de sobrecarga foi posta no topo, para não depender de rolar (RNF04). Encaminhamento: um indicador visível de rolagem e um item cortado na dobra da tela, conferidos no Android com fonte ampliada. Ainda não há issue aberta.</td><td><span class="state">Pendente</span></td><td><div class="rfl"><button class="rfb mono" type="button" data-historia="HU15">HU15</button><button class="rfb mono" type="button" data-historia="HU13">HU13</button></div></td><td>No código: <code>Tela</code> em <code>ui/componentes.tsx</code> (<code>ScrollView</code> sem indicador próprio) e <code>(abas)/index.tsx</code>.</td></tr>
         </tbody>
       </table></div>
-      <h3 style="margin-top: 18px">Reapresentação planejada: sobrecarga, pausa, adiamento e cuidado</h3>
-      <p><b>Planejado, ainda não realizado.</b> Sem data marcada: acontece na próxima sessão com a usuária representativa, com o APK de teste da <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/blob/main/docs/qualidade/matriz-de-suporte-android.md" target="_blank" rel="noopener">matriz Android</a>, sem a equipe explicar nada antes.</p>
+      <h3 style="margin-top: 18px">Testes faltantes com a usuária</h3>
+      <p><b>Ainda não realizado</b>, sem data. Será feito com o APK de teste, sem a equipe explicar nada antes.</p>
       <div class="tblw"><table>
         <thead><tr><th>Tarefa pedida</th><th>O que será perguntado</th><th>Critério de sucesso</th></tr></thead>
         <tbody>
@@ -158,19 +159,7 @@
           <tr><td>"Volte para o início do dia."</td><td>"Tem mais coisas nessa tela? Como você sabe?"</td><td>Volta sem ajuda e percebe que a tela rola.</td></tr>
         </tbody>
       </table></div>
-      <p class="note">Se qualquer tarefa exigir ajuda da equipe, o achado correspondente volta para Pendente, com nova issue, e o resultado do reteste entra na tabela acima.</p>
-      <h3 style="margin-top: 18px">HU11: PIN numérico e senha de pétalas</h3>
-      <div class="tblw"><table>
-        <thead><tr><th>Representação</th><th>Papel</th><th>Onde está</th></tr></thead>
-        <tbody>
-          <tr><td><b>PIN numérico</b>, 4 dígitos num teclado de 0 a 9</td><td><span class="state">Versão inicial (MVP)</span> É o recorte da HU11 na v1, a condição de aceite da história.</td><td>Tela "PIN" do <a href="../prototipo/#tela-pin">protótipo</a>; critério 1 da HU11.</td></tr>
-          <tr><td><b>Senha de pétalas</b>, 4 toques em 6 pétalas de uma flor</td><td><span class="state">Evolução</span> É o RNF09, classificado como evolutivo. Não é condição de aceite da v1.</td><td>Tela "PIN com pétalas" do <a href="../prototipo/#tela-pin-petalas">protótipo</a>; RNF09.</td></tr>
-        </tbody>
-      </table></div>
-      <p class="note">O app construído já oferece os dois tipos e a usuária escolhe ao definir o PIN (<a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/96" target="_blank" rel="noopener">PR #96</a>). A documentação mantém o recorte numérico como versão inicial; a senha de pétalas vale como evolução já disponível, sem pesar na conclusão da HU11.</p>
-      <h3 style="margin-top: 18px">HU13 e HU15: regras no lugar de casos de uso</h3>
-      <p>Para a recomendação do dia e o reajuste, não escrevemos casos de uso detalhados. O comportamento é um cálculo automático, sem diálogo longo nem outros atores, e cabe em regras de decisão. Em vez de um caso de uso por caminho, cada história traz as regras de negócio e <b>cenários no formato Dado, Quando e Então</b> para o caminho principal, os alternativos e as exceções. Os cenários e os testes automatizados fazem a verificação. Se a cliente mudar as regras ou surgir um caminho que elas não cobrem, voltamos ao caso de uso.</p>
-      <div class="rfl" style="margin-top: 8px"><button class="rfb mono" type="button" data-historia="HU13">HU13</button><button class="rfb mono" type="button" data-historia="HU15">HU15</button></div>
+      <p class="note">Se uma tarefa exigir ajuda da equipe, o achado volta para Pendente, com nova issue.</p>
       <h2>Quem decide quando há conflito</h2>
       <div class="cards">
         <div class="card"><h3>Questão de saúde</h3><p style="margin: 0">Segue a decisão da cliente.</p></div>

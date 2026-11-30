@@ -1177,6 +1177,11 @@ const DADOS = {
       validadaCliente: false,
       iteracao: 6,
       nota: 'Proteção do dado sensível de saúde, com PIN numérico na primeira versão.',
+      observacoes: [
+        'Versão inicial (MVP): PIN numérico de 4 dígitos, num teclado de 0 a 9. É a condição de aceite da história e está na tela "PIN" do protótipo.',
+        'Evolução: senha de pétalas, 4 toques em 6 pétalas (RNF09, classificado como evolutivo). Está na tela "PIN com pétalas (evolução)" do protótipo e não é condição de aceite da v1.',
+        'O app construído já oferece os dois tipos, e a usuária escolhe ao definir o PIN (PR #96). A documentação mantém o recorte numérico como versão inicial.'
+      ],
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
         'Na versão inicial do MVP, a tela de PIN deve permitir definir e informar um PIN numérico de 4 dígitos, digitados num teclado. A senha de pétalas (6 pétalas e sequência de 4 toques, RNF09) é a evolução e não é condição de aceite desta versão.',
