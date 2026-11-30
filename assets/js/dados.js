@@ -919,7 +919,7 @@ const DADOS = {
         'Com a exibição de informações do ciclo desativada, o lembrete não deve apresentar fase, sintomas nem disposição (RNF01).'
       ],
       regras: {
-        situacao: 'Implementada fora do MVP pela equipe no PR #170, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md, e não foram validados com a cliente. A entrega do lembrete foi conferida num Android com o Expo Go.',
+        situacao: 'Implementada fora do MVP pela equipe no PR #170, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md. Por não serem requisito de saúde, desde 30/11/2026 elas são validadas pela equipe e com a usuária representativa. A entrega do lembrete foi conferida num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois lembretes por dia, às 12h e às 20h, no fuso do aparelho.',
           'Com um registro de sintomas e disposição feito no dia (HU04), os lembretes que ainda faltam naquele dia não saem e passam para o dia seguinte. Conta só o registro com a data de hoje no aparelho.',
@@ -929,7 +929,7 @@ const DADOS = {
           'O app agenda o próximo lembrete de cada horário ao abrir, ao voltar ao app e quando mudam as preferências, os registros do dia ou o ciclo. Se o app ficar mais de um dia sem ser aberto, só o próximo lembrete de cada horário sai. Um lembrete atrasado pelo Android não é cancelado ao abrir o app, a menos que a usuária já tenha registrado no dia: aí ele é trocado pelo de amanhã. Quando o lembrete atrasado sai com o app aberto, o próximo daquele horário é agendado na hora.'
         ],
         pendencias: [
-          'Validar com a cliente os horários das 12h e das 20h e a regra de não lembrar quem já registrou no dia.',
+          'Validar com a usuária representativa os horários das 12h e das 20h e a regra de não lembrar quem já registrou no dia.',
           'Validar no APK, em Android físico, a entrega, o toque no lembrete e a acessibilidade.'
         ]
       }
@@ -1273,7 +1273,7 @@ const DADOS = {
         'Com a exibição de informações do ciclo desativada, o resumo não deve apresentar fase, sintomas nem disposição (RNF01).'
       ],
       regras: {
-        situacao: 'Implementada fora do MVP pela equipe no PR #175, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md, e não foram validados com a cliente. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
+        situacao: 'Implementada fora do MVP pela equipe no PR #175, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md. Por não serem requisito de saúde, desde 30/11/2026 elas são validadas pela equipe e com a usuária representativa. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois resumos por dia, às 10h e às 18h, no fuso do aparelho.',
           'O resumo lista todas as tarefas abertas com data planejada até o dia, inclusive as atrasadas, o mesmo filtro do plano do dia (HU13). A ordem é prazo mais próximo, prioridade maior, energia menor e cadastro mais antigo. Diferente do plano, o resumo não agrupa pela disposição do dia, então com disposição baixa as duas ordens podem divergir. As concluídas e as planejadas para depois ficam fora, e nenhuma tarefa é marcada como atrasada.',
@@ -1283,8 +1283,8 @@ const DADOS = {
           'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se a consulta das tarefas falhar ao voltar ao app, o resumo também não é reagendado com a lista antiga, que pode ter tarefas já concluídas ou não ter as novas: o resumo que já estava agendado continua de pé, com a lista de quando foi agendado. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
         ],
         pendencias: [
-          'Validar com a cliente os horários das 10h e das 18h e se as tarefas atrasadas devem entrar no resumo.',
-          'Validar com a cliente os títulos das tarefas no texto neutro: com Mostrar informações do ciclo desligado, o RNF01 não cobre os títulos, mas um título como “Consulta ginecológica” aparece na tela bloqueada e revela o assunto.',
+          'Validar com a usuária representativa os horários das 10h e das 18h e se as tarefas atrasadas devem entrar no resumo.',
+          'Validar com a usuária representativa os títulos das tarefas no texto neutro: com Mostrar informações do ciclo desligado, o RNF01 não cobre os títulos, mas um título como “Consulta ginecológica” aparece na tela bloqueada e revela o assunto.',
           'Validar no APK, em Android físico, a entrega, o resumo expandido com muitas tarefas e a acessibilidade.'
         ]
       }
@@ -1647,7 +1647,7 @@ const DADOS = {
         'Com as notificações desativadas, nenhum lembrete ou resumo deve ser enviado.'
       ],
       regras: {
-        situacao: 'Implementada fora do MVP pela equipe no PR #162, integrado à main em 29/11/2026. As regras abaixo são propostas da equipe, registradas em docs/qualidade/hu29-gerenciamento-de-notificacoes.md, e não foram validadas com a cliente. A interface, a permissão e a entrega com e sem as informações do ciclo foram conferidas num Android com o Expo Go.',
+        situacao: 'Implementada fora do MVP pela equipe no PR #162, integrado à main em 29/11/2026. As regras abaixo são propostas da equipe, registradas em docs/qualidade/hu29-gerenciamento-de-notificacoes.md. Por não serem requisito de saúde, desde 30/11/2026 elas são validadas pela equipe e com a usuária representativa. A interface, a permissão e a entrega com e sem as informações do ciclo foram conferidas num Android com o Expo Go.',
         itens: [
           'Na aba Conta, a seção Notificações tem dois interruptores: Receber notificações e Mostrar informações do ciclo nas notificações. Os dois começam desligados numa conta nova.',
           'As escolhas ficam salvas na conta e valem em todos os aparelhos. A permissão do Android é de cada aparelho.',
@@ -1658,7 +1658,7 @@ const DADOS = {
           'O payload das notificações leva só o tipo do aviso, nunca dados do ciclo.'
         ],
         pendencias: [
-          'Validar com a cliente os valores iniciais desligados e o texto neutro das notificações.',
+          'Validar com a usuária representativa os valores iniciais desligados e o texto neutro das notificações.',
           'Validar no APK, em Android físico, a permissão, a persistência entre aparelhos, a troca de conta e a acessibilidade dos controles.'
         ]
       }
@@ -2255,7 +2255,7 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Registradas as regras de negócio e as decisões pendentes: o cartão “Para hoje” no topo da tela Hoje, uma mensagem por dia, as 8 mensagens da primeira versão e o cartão só de leitura.',
-        motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a interatividade pedida pela cliente em 05/10 ainda precisa ser confirmada com ela. Inclui o estímulo ao concluir uma tarefa, pedido na validação do MVP de 25/11/2026.'
+        motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a forma da interatividade pedida pela cliente em 05/10 ainda precisa ser decidida, pela equipe e com a usuária representativa. Inclui o estímulo ao concluir uma tarefa, pedido na validação do MVP de 25/11/2026.'
       },
       {
         data: '01/12/2026',
@@ -2314,7 +2314,7 @@ const DADOS = {
       {
         data: '29/11/2026',
         alteracao: 'Implementada fora do MVP no PR #162: preferências por conta na aba Conta, permissão do Android, sigilo das informações do ciclo também nos avisos já agendados e cancelamento ao desligar ou sair da conta.',
-        motivo: 'Issue #135. Base para o lembrete da HU03 e o resumo da HU14. A história continua fora do MVP, e as regras aguardam validação com a cliente.'
+        motivo: 'Issue #135. Base para o lembrete da HU03 e o resumo da HU14. A história continua fora do MVP, e as regras aguardam validação pela equipe e com a usuária representativa.'
       }
     ],
     HU35: [
@@ -2426,7 +2426,7 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Implementada fora do MVP no PR #170: lembretes às 12h e às 20h, que não saem depois de um registro no dia, com texto neutro e fase estimada só com as informações do ciclo ligadas.',
-        motivo: 'Issue #123. Usa as preferências e o sigilo da HU29. A história continua fora do MVP, e os horários aguardam validação com a cliente.'
+        motivo: 'Issue #123. Usa as preferências e o sigilo da HU29. A história continua fora do MVP, e os horários aguardam validação pela equipe e com a usuária representativa.'
       }
     ],
     HU14: [
@@ -2438,7 +2438,7 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Implementada fora do MVP no PR #175: resumo às 10h e às 18h com todas as tarefas abertas do dia, inclusive as atrasadas, ordenadas por prazo, prioridade, energia e cadastro, e fase estimada só com as informações do ciclo ligadas.',
-        motivo: 'Issue #128. Usa as preferências da HU29 e o agendamento da HU03. A história continua fora do MVP, e os horários e o que entra no resumo aguardam validação com a cliente.'
+        motivo: 'Issue #128. Usa as preferências da HU29 e o agendamento da HU03. A história continua fora do MVP, e os horários e o que entra no resumo aguardam validação pela equipe e com a usuária representativa.'
       }
     ],
     RNF11: [
