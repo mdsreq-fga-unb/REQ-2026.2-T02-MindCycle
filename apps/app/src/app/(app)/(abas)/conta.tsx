@@ -7,15 +7,17 @@ import { useSessao } from '@/sessao/sessao';
 import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
+import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { espaco } from '@/ui/tema';
 
 // Dados da conta, saída, exclusão (HU36), PIN (HU11), notificações (HU29) e dados de saúde (HU30, HU34).
 export default function Conta() {
   const corDaFase = useCorDaFaseHoje();
+  const atualizar = useAtualizarTela();
   const { conta, sair } = useSessao();
 
   return (
-    <Tela naAba fundo="mare" corDaFase={corDaFase}>
+    <Tela naAba aoAtualizar={atualizar} fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.conta.titulo}</Titulo>
       {conta && <Texto>{textos.conta.email(conta.email)}</Texto>}
       <SecaoPin />

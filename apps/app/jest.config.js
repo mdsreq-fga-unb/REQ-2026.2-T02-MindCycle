@@ -11,5 +11,7 @@ module.exports = {
   // O Reanimated 4 precisa do resolver dele no Jest: ele troca os módulos nativos
   // (worklets) pelas versões de JS puro, e o hook de movimento reduzido roda nos testes.
   resolver: 'react-native-reanimated/jest/resolver',
+  // Mock do Gesture Handler (ver o arquivo).
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testMatch: ['**/*.spec.ts', '**/*.spec.tsx'],
 };

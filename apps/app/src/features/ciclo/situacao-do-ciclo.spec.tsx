@@ -1,4 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
+import { PixelRatio } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { FASES, type MotivoSemFase } from '@mindcycle/shared';
 
@@ -6,6 +7,12 @@ import { textos } from '@/textos';
 
 import { FasesDoCiclo } from './fases-do-ciclo';
 import { SituacaoDoCiclo } from './situacao-do-ciclo';
+
+// Com movimento reduzido o número do anel já nasce no valor final (sem contar de 0).
+jest.mock('@/ui/movimento', () => ({
+  ...jest.requireActual<typeof import('@/ui/movimento')>('@/ui/movimento'),
+  useMovimentoReduzido: () => true,
+}));
 
 // Na @testing-library/react-native 14, render é assíncrono.
 const t = textos.ciclo.situacao;
@@ -62,6 +69,22 @@ describe('SituacaoDoCiclo (HU05)', () => {
     );
 
     expect(screen.getByLabelText(t.dia(9))).toBeTruthy();
+  });
+});
+
+describe('anel do ciclo com a fonte ampliada', () => {
+  // Ponto de atenção 2: com a fonte em escala 2, o anel ainda mostra o número do dia.
+  it('mostra o número do dia', async () => {
+    const espiao = jest.spyOn(PixelRatio, 'getFontScale').mockReturnValue(2);
+    await render(
+      <SituacaoDoCiclo
+        situacao={{ estimada: true, diaDoCiclo: 14, fase: 'ovulatoria', duracao: 28 }}
+      />,
+    );
+
+    expect(screen.getByText('14')).toBeTruthy();
+    expect(screen.getByLabelText(t.anelRotulo(14, 28))).toBeTruthy();
+    espiao.mockRestore();
   });
 });
 

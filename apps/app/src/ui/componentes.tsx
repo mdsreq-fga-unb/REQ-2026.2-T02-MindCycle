@@ -1,7 +1,6 @@
-import type { PropsWithChildren } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -11,12 +10,25 @@ import {
   type TextInputProps,
   type TextProps,
 } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  Keyframe,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Nivel } from '@mindcycle/shared';
 
 import { FundoCeu } from './fundos/fundo-ceu';
 import { FundoMare } from './fundos/fundo-mare';
 import { FundoPapel } from './fundos/fundo-papel';
+import { curvaSuave, duracoes, molaSuave, molaToque, useMovimentoReduzido } from './movimento';
+import { Pressionavel } from './pressionavel';
+import { PuxarParaAtualizar } from './puxar-para-atualizar';
 import { cores, espaco, larguraMaxima, raio } from './tema';
 
 // Numa aba, a barra de abas já ocupa a margem inferior do aparelho.
@@ -31,25 +43,36 @@ export function Tela({
   noTopo,
   fundo,
   corDaFase = cores.rose,
+  aoAtualizar,
 }: PropsWithChildren<{
   naAba?: boolean;
   noTopo?: boolean;
   fundo?: 'mare' | 'ceu' | 'papel';
   corDaFase?: string;
+  /** Liga o puxar para atualizar (a lua); refaz as consultas da tela. */
+  aoAtualizar?: () => Promise<unknown>;
 }>) {
+  const miolo = (
+    <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>
+      {fundo === 'ceu' && <FundoCeu />}
+      {children}
+    </View>
+  );
+  const estiloRolagem = [styles.rolagem, noTopo && styles.rolagemNoTopo];
   return (
     <SafeAreaView
       style={styles.tela}
       edges={naAba ? ['top', 'left', 'right'] : undefined}>
       {fundo === 'papel' && <FundoPapel />}
-      <ScrollView
-        contentContainerStyle={[styles.rolagem, noTopo && styles.rolagemNoTopo]}
-        keyboardShouldPersistTaps="handled">
-        <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>
-          {fundo === 'ceu' && <FundoCeu />}
-          {children}
-        </View>
-      </ScrollView>
+      {aoAtualizar ? (
+        <PuxarParaAtualizar aoAtualizar={aoAtualizar} contentContainerStyle={estiloRolagem}>
+          {miolo}
+        </PuxarParaAtualizar>
+      ) : (
+        <ScrollView contentContainerStyle={estiloRolagem} keyboardShouldPersistTaps="handled">
+          {miolo}
+        </ScrollView>
+      )}
       {fundo === 'mare' && <FundoMare cor={corDaFase} />}
     </SafeAreaView>
   );
@@ -100,15 +123,14 @@ export function Botao({
   const primario = variante === 'primario';
   const secundario = variante === 'secundario';
   return (
-    <Pressable
+    <Pressionavel
       accessibilityRole="button"
       accessibilityLabel={rotuloAcessivel}
       accessibilityState={{ busy: carregando, disabled: carregando || desabilitado }}
       disabled={carregando || desabilitado}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         primario ? styles.botao : secundario ? styles.botaoSecundario : styles.link,
-        pressed && styles.pressionado,
         desabilitado && styles.desabilitado,
       ]}>
       {carregando ? (
@@ -116,7 +138,7 @@ export function Botao({
       ) : (
         <Text style={primario || secundario ? styles.botaoTexto : styles.linkTexto}>{titulo}</Text>
       )}
-    </Pressable>
+    </Pressionavel>
   );
 }
 
@@ -178,8 +200,18 @@ export function Contador({
   rotuloDiminuir: string;
   rotuloAumentar: string;
 }) {
-  const mudar = (passo: number) =>
+  const reduzido = useMovimentoReduzido();
+  // Sentido do último toque: "+" sobe o número novo por baixo, "−" por cima.
+  const [sentido, setSentido] = useState<1 | -1 | 0>(0);
+  // A altura da janela do odômetro vem do texto medido, para a fonte ampliada caber.
+  const [altura, setAltura] = useState(0);
+  const mudar = (passo: number) => {
+    setSentido(passo > 0 ? 1 : -1);
     aoMudar(valor === null ? inicial : Math.min(maximo, Math.max(minimo, valor + passo)));
+  };
+  const texto = valor === null ? textoVazio : formatar(valor);
+  const estiloValor = [styles.contadorValor, valor === null && styles.contadorVazio];
+  const animar = !reduzido && sentido !== 0 && altura > 0;
   return (
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
@@ -190,11 +222,29 @@ export function Contador({
           desativado={valor !== null && valor <= minimo}
           onPress={() => mudar(-1)}
         />
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[styles.contadorValor, valor === null && styles.contadorVazio]}>
-          {valor === null ? textoVazio : formatar(valor)}
-        </Text>
+        <View style={styles.contadorJanela}>
+          {/* O texto de verdade: define o tamanho da janela e o que o leitor de tela anuncia. */}
+          <Text
+            accessibilityLiveRegion="polite"
+            onLayout={(e) => setAltura(e.nativeEvent.layout.height)}
+            style={[estiloValor, styles.contadorMedida]}>
+            {texto}
+          </Text>
+          {/* A cópia que se move, só para os olhos. */}
+          <View
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={StyleSheet.absoluteFill}>
+            <Animated.Text
+              key={texto}
+              entering={animar ? odometroEntrada(sentido, altura) : undefined}
+              exiting={animar ? odometroSaida(sentido, altura) : undefined}
+              style={[estiloValor, styles.contadorCopia]}>
+              {texto}
+            </Animated.Text>
+          </View>
+        </View>
         <PassoContador
           simbolo="+"
           rotulo={rotuloAumentar}
@@ -204,6 +254,20 @@ export function Contador({
       </View>
     </View>
   );
+}
+
+function odometroEntrada(sentido: 1 | -1 | 0, altura: number) {
+  return new Keyframe({
+    0: { opacity: 0, transform: [{ translateY: sentido * altura }] },
+    100: { opacity: 1, transform: [{ translateY: 0 }], easing: curvaSuave },
+  }).duration(duracoes.odometro);
+}
+
+function odometroSaida(sentido: 1 | -1 | 0, altura: number) {
+  return new Keyframe({
+    0: { opacity: 1, transform: [{ translateY: 0 }] },
+    100: { opacity: 0, transform: [{ translateY: -sentido * altura }], easing: curvaSuave },
+  }).duration(duracoes.odometro);
 }
 
 function PassoContador({
@@ -218,20 +282,16 @@ function PassoContador({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Pressionavel
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       accessibilityState={{ disabled: desativado }}
       disabled={desativado}
       onPress={onPress}
       hitSlop={espaco.xs}
-      style={({ pressed }) => [
-        styles.passo,
-        desativado && styles.passoDesativado,
-        pressed && styles.pressionado,
-      ]}>
+      style={[styles.passo, desativado && styles.passoDesativado]}>
       <Text style={styles.passoSimbolo}>{simbolo}</Text>
-    </Pressable>
+    </Pressionavel>
   );
 }
 
@@ -261,30 +321,81 @@ export function SeletorNivel({
   aoMudar: (valor: Nivel) => void;
   desabilitado?: boolean;
 }) {
+  const reduzido = useMovimentoReduzido();
+  // Posição e largura de cada opção, medidas no layout; o indicador desliza até a marcada.
+  const [medidas, setMedidas] = useState<Partial<Record<Nivel, { x: number; largura: number; altura: number }>>>({});
+  const medida = valor === undefined ? undefined : medidas[valor];
+  const x = useSharedValue(0);
+  const largura = useSharedValue(0);
+  const altura = useSharedValue(0);
+  const visivel = useSharedValue(0);
+  const posicionado = useRef(false);
+
+  useEffect(() => {
+    if (!medida) {
+      visivel.value = 0;
+      posicionado.current = false;
+      return;
+    }
+    visivel.value = 1;
+    largura.value = medida.largura;
+    altura.value = medida.altura;
+    if (reduzido || !posicionado.current) {
+      // A primeira marcação aparece no lugar, sem deslizar desde o canto.
+      x.value = medida.x;
+    } else {
+      x.value = withSpring(medida.x, molaSuave);
+    }
+    posicionado.current = true;
+  }, [medida, reduzido, x, largura, altura, visivel]);
+
+  const estiloIndicador = useAnimatedStyle(() => ({
+    opacity: visivel.value,
+    width: largura.value,
+    height: altura.value,
+    transform: [{ translateX: x.value }],
+  }));
+
   return (
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={styles.opcoes}>
+        <Animated.View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.indicador, estiloIndicador]}
+        />
         {([1, 2, 3] as const).map((nivel) => {
           const marcado = valor === nivel;
+          // Enquanto o indicador não foi medido, a opção marcada se pinta sozinha.
+          const sobreIndicador = marcado && medidas[nivel] !== undefined;
           return (
-            <Pressable
+            <Pressionavel
               key={nivel}
               accessibilityRole="radio"
               accessibilityLabel={rotulos[nivel]}
               accessibilityState={{ checked: marcado, disabled: desabilitado }}
               disabled={desabilitado}
               onPress={() => aoMudar(nivel)}
-              style={({ pressed }) => [
+              onLayout={(e) => {
+                const { x: ox, width, height } = e.nativeEvent.layout;
+                setMedidas((atual) => {
+                  const antes = atual[nivel];
+                  return antes && antes.x === ox && antes.largura === width && antes.altura === height
+                    ? atual
+                    : { ...atual, [nivel]: { x: ox, largura: width, altura: height } };
+                });
+              }}
+              style={[
                 styles.opcao,
-                marcado && styles.opcaoMarcada,
-                pressed && styles.pressionado,
+                marcado && (sobreIndicador ? styles.opcaoSobreIndicador : styles.opcaoMarcada),
                 desabilitado && styles.desabilitado,
               ]}>
               <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
                 {rotulos[nivel]}
               </Text>
-            </Pressable>
+            </Pressionavel>
           );
         })}
       </View>
@@ -313,23 +424,22 @@ export function SeletorOpcao<T extends string>({
         {opcoes.map((opcao) => {
           const marcado = valor === opcao.valor;
           return (
-            <Pressable
+            <Pressionavel
               key={opcao.valor}
               accessibilityRole="radio"
               accessibilityLabel={opcao.rotulo}
               accessibilityState={{ checked: marcado, disabled: desabilitado }}
               disabled={desabilitado}
               onPress={() => aoMudar(opcao.valor)}
-              style={({ pressed }) => [
+              style={[
                 styles.opcao,
                 marcado && styles.opcaoMarcada,
-                pressed && styles.pressionado,
                 desabilitado && styles.desabilitado,
               ]}>
               <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
                 {opcao.rotulo}
               </Text>
-            </Pressable>
+            </Pressionavel>
           );
         })}
       </View>
@@ -358,21 +468,42 @@ export function Chip({
   rotuloAcessivel?: string;
   dica?: string;
 }) {
+  const reduzido = useMovimentoReduzido();
+  const pop = useSharedValue(1);
+  const estiloPop = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const jaMarcado = useRef(marcado);
+
+  // Ao virar marcado, um pop de escala até 1.08; desmarcar não anima.
+  useEffect(() => {
+    if (marcado && !jaMarcado.current && !reduzido) {
+      pop.set(withSequence(
+        withTiming(1.08, { duration: duracoes.toque }),
+        withSpring(1, molaToque),
+      ));
+    }
+    jaMarcado.current = marcado;
+  }, [marcado, reduzido, pop]);
+
   return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityLabel={rotuloAcessivel ?? rotulo}
-      accessibilityHint={dica}
-      accessibilityState={{ checked: marcado }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        marcado && styles.opcaoMarcada,
-        pressed && styles.pressionado,
-      ]}>
-      <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>{rotulo}</Text>
-      {marcado && detalhe ? <Text style={styles.chipDetalhe}>{detalhe}</Text> : null}
-    </Pressable>
+    <Animated.View style={estiloPop}>
+      <Pressionavel
+        accessibilityRole="checkbox"
+        accessibilityLabel={rotuloAcessivel ?? rotulo}
+        accessibilityHint={dica}
+        accessibilityState={{ checked: marcado }}
+        onPress={onPress}
+        style={[styles.chip, marcado && styles.opcaoMarcada]}>
+        <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>{rotulo}</Text>
+        {marcado && detalhe ? (
+          <Animated.Text
+            entering={reduzido ? undefined : FadeIn.duration(duracoes.curta)}
+            exiting={reduzido ? undefined : FadeOut.duration(duracoes.curta)}
+            style={styles.chipDetalhe}>
+            {detalhe}
+          </Animated.Text>
+        ) : null}
+      </Pressionavel>
+    </Animated.View>
   );
 }
 
@@ -451,6 +582,9 @@ const styles = StyleSheet.create({
     backgroundColor: cores.white,
   },
   contadorValor: { fontSize: 20, fontWeight: '700', color: cores.ink },
+  contadorJanela: { overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
+  contadorMedida: { opacity: 0 },
+  contadorCopia: { textAlign: 'center', textAlignVertical: 'center', flex: 1 },
   contadorVazio: { fontSize: 16, fontWeight: '600', color: cores.inkSoft },
   passo: {
     width: 48,
@@ -477,6 +611,17 @@ const styles = StyleSheet.create({
   },
   // A seleção não depende só da cor: a borda engrossa e o texto fica em negrito.
   opcaoMarcada: { borderWidth: 3, borderColor: cores.plum, backgroundColor: cores.rose },
+  // Com o indicador deslizante atrás, a opção marcada fica transparente.
+  opcaoSobreIndicador: { borderColor: 'transparent', backgroundColor: 'transparent' },
+  indicador: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    borderRadius: raio.campo,
+    borderWidth: 3,
+    borderColor: cores.plum,
+    backgroundColor: cores.rose,
+  },
   opcaoTexto: { fontSize: 16, color: cores.ink },
   opcaoTextoMarcado: { fontWeight: '700' },
   chip: {
@@ -491,7 +636,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   chipDetalhe: { fontSize: 14, fontWeight: '700', color: cores.ink },
-  pressionado: { opacity: 0.8 },
   desabilitado: { opacity: 0.55 },
   aviso: {
     padding: espaco.md,
