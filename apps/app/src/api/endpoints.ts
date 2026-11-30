@@ -27,6 +27,7 @@ import type {
   RegistroAtividadeDto,
   RegistroCheckinDto,
   RelatorioSintomas,
+  RetrospectivaDTO,
   SinalizacaoSobrecarga,
   SugestoesDoDia,
   Tarefa,
@@ -130,4 +131,6 @@ export const api = {
       `/planejamento/hoje/movidas/${tarefaId}/desfazimento`,
       { metodo: 'POST' },
     ),
+  retrospectivaMensal: (ano: number, mes: number) =>
+    pedir<RetrospectivaDTO>(`/retrospectiva/${ano}/${mes}`),
 };

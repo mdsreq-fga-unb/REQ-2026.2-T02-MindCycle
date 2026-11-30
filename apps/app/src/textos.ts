@@ -745,6 +745,50 @@ export const textos = {
     email: (email: string) => `Conta: ${email}`,
     sair: 'Sair',
     excluir: 'Excluir minha conta',
+    retrospectiva: 'Retrospectiva mensal',
+  },
+  // HU23. Resumo do mês sem pontuação nem cobrança: o que a usuária registrou,
+  // sem comparação com outros meses ou avaliação de desempenho.
+  retrospectivaMensal: {
+    titulo: 'Retrospectiva mensal',
+    subtitulo: 'Um resumo do mês, pelo que você registrou.',
+    mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
+    mesAnterior: 'Mês anterior',
+    proximoMes: 'Próximo mês',
+    carregando: 'Montando sua retrospectiva...',
+    semDados: 'Nenhum registro encontrado neste mês.',
+    ciclo: {
+      titulo: 'Ciclo',
+      vazio: 'Nenhum início de menstruação registrado neste mês.',
+      inicio: (data: string) => `Iniciou em ${data}`,
+    },
+    checkins: {
+      titulo: 'Sintomas e disposição',
+      vazio: 'Nenhum registro de sintomas ou disposição neste mês.',
+      resumo: (diasComRegistro: number, diasSemSintomas: number) => {
+        const com = diasComRegistro === 1 ? '1 dia com registro' : `${diasComRegistro} dias com registro`;
+        return diasSemSintomas > 0
+          ? `${com}, ${diasSemSintomas === 1 ? '1 deles' : `${diasSemSintomas} deles`} sem sintomas.`
+          : `${com}.`;
+      },
+      semSintomas: 'Sem sintomas',
+      disposicao: (nivel: string) => `Disposição: ${nivel.toLowerCase()}`,
+    },
+    tarefas: {
+      titulo: 'Tarefas concluídas',
+      vazio: 'Nenhuma tarefa concluída neste mês.',
+      resumo: (n: number) =>
+        n === 1 ? '1 tarefa concluída neste mês.' : `${n} tarefas concluídas neste mês.`,
+      concluidaEm: (data: string) => `em ${data}`,
+    },
+    atividades: {
+      titulo: 'Atividades de acolhimento',
+      vazio: 'Nenhuma atividade de acolhimento registrada neste mês.',
+      resumo: (n: number) =>
+        n === 1 ? '1 atividade realizada neste mês.' : `${n} atividades realizadas neste mês.`,
+      vezes: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
+    },
+    voltar: 'Voltar',
   },
   // HU29, RNF01
   notificacoes: {
