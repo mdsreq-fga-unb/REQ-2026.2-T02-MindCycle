@@ -191,7 +191,7 @@ const DADOS = {
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '5 critérios registrados em 30/11/2026, verificáveis: pétalas (RNF09), escolha do numérico, senha para mudar o PIN, trava com bloqueio e isolamento entre contas. Em 16/11/2026 eram 2, e a opção numérica não tinha critério (ver a reavaliação).' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
         '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
@@ -514,7 +514,7 @@ const DADOS = {
     HU11: {
       versao: 'PR #96, commit b3aded6',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; a usuária escolhe entre pétalas e numérico ao definir o PIN (app/(app)/pin-definir.tsx). Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B". Reconferido em 30/11/2026 com os critérios novos, nos testes do PR #96: 2, bloco "tipo do PIN" ("define o numérico…", "a mesma sequência de outro tipo não vale…"); 3, "recusa a senha errada e não muda nada", "exige a senha também para trocar" e "recusa a senha errada e mantém o PIN"; 4, bloco "bloqueio por tentativas" e, por inspeção, a trava em app/_layout.tsx e pin.tsx; 5, "o PIN de A não destrava B".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; a usuária escolhe entre pétalas e numérico ao definir o PIN (app/(app)/pin-definir.tsx). Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF09: pin.e2e-spec.ts "aceita dígitos e pétalas repetidos" e "uma pétala fora da faixa é PIN incorreto". RNF03: pin.e2e-spec.ts "a sessão de B não altera nem remove o PIN de A". RNF11: cores de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #96 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -1211,7 +1211,7 @@ const DADOS = {
       valor: 4,
       validadaCliente: false,
       iteracao: 6,
-      nota: 'Proteção do dado sensível de saúde. A primeira versão tem os dois tipos de PIN, à escolha da usuária: o de pétalas, que atende ao RNF09, e o numérico (issue #70, PR #96).',
+      nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       relacionadas: ['HU25', 'HU26'],
       criterios: [
@@ -3269,13 +3269,13 @@ const DADOS = {
     ],
     // O que ainda falta em cada história. A validação com a cliente, só nos requisitos de saúde, fica em validacaoCliente.
     pendencias: {
-      HU36: 'Os critérios foram escritos em 30/11/2026, depois da implementação (PR #95, 15/11/2026), e conferidos no DoD no mesmo dia, com os testes do PR. No DoR, a entrada sem critérios fica registrada como desvio. Falta a equipe decidir se o app mostra uma mensagem de que a exclusão terminou.',
+      HU36: 'Não tem critérios de aceitação registrados e está reprovada no critério 1 do DoD. A exclusão tem teste (exclusao-conta.e2e-spec.ts), mas falta definir confirmação, o que acontece com a conta e os dados, falha e encerramento da sessão (issue #154).',
       HU05: 'O DoD está reprovado no critério 1 com base num texto antigo do critério, que exigia o modelo validado pela cliente. O critério atual pede o modelo proposto pela equipe, e desde 30/11/2026 a validação com a cliente fica fora do DoD: falta reconferir o critério 1. A revisão do modelo (método, limites de cada fase e durações aceitas) pela cliente continua pendente, por ser requisito de saúde.',
-      HU10: 'O DoR foi conferido só em 30/11/2026, depois do desenvolvimento. Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
+      HU10: 'Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
       HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120).',
-      HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96); desde 30/11/2026 os critérios cobrem os dois tipos, a senha, a trava e o bloqueio. Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
+      HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
       HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela.',
-      HU13: 'As regras de ordenação são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157) e ver com uma usuária se o aviso de disposição assumida é compreensível.',
+      HU13: 'As regras de ordenação são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
       HU15: 'As regras do reajuste são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
     },
     // Itens que a apresentação do MVP à cliente e à usuária precisa mostrar.
