@@ -2481,8 +2481,8 @@ const DADOS = {
   // das evidências são relativos à raiz do site; vídeos, endereços completos.
   // iteracoes[].numero liga a iteração às histórias (historias[].iteracao) e a
   // iteracaoAtual; o nome é só o que aparece na página.
-  // iteracoes[].registro: compromisso, responsaveis, resultado, pendencias e
-  // decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
+  // iteracoes[].registro: compromisso, responsaveis, resultado, dificuldades,
+  // pendencias e decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
   fases: [
     {
       nome: 'Concepção',
@@ -2723,15 +2723,21 @@ const DADOS = {
           registro: {
             compromisso: 'Implementar as histórias do MVP, cada uma num PR revisado, com testes e CI verde, e publicar a API e o APK de teste.',
             responsaveis: 'Esqueleto, hospedagem e conta: Tiago (HU25, HU36, HU26, HU11, HU06, HU07, HU17, HU04). Tarefas e termos: Arthur (HU18, HU12, HU16, HU19, HU20). Planejamento do dia e sobrecarga: Ana Luisa (HU13, HU15, HU02). Acolhimento: Luana (HU21) e Gustavo (HU22). Ciclo: Pedro Ian (HU28, HU05, HU10, HU01, HU09).',
-            resultado: 'As 23 histórias do MVP foram integradas na main entre 14 e 16/11/2026, cada uma verificada pela equipe na revisão do PR e nos testes, com a API publicada no Render e o APK gerado pelo CI. Nenhuma foi validada com a cliente na iteração.',
+            resultado: 'As 23 histórias do MVP foram integradas na main entre 13 e 16/11/2026, com a API publicada no Render e o APK gerado pelo CI. Pelo DoD, 20 de 23 estão verificadas: a HU05 e a HU36 têm o critério 1 reprovado e a HU10 não tem registro. Nenhuma foi validada com a cliente.',
+            dificuldades: [
+              'O e2e do contrato do refresh token falhava de forma intermitente (PR #99).',
+              'O CI ficou vermelho no PR #100 (HU04) por tempo limite dos testes e2e, corrigido no PR #101.',
+              'O setup do e2e não rodava no Windows (PR #105).',
+              'O modelo das fases da HU05 foi implementado antes da validação da cliente, por decisão do grupo (PR #122).'
+            ],
             pendencias: [
               'A avaliação externa de todas as histórias ficou pendente: a situação de cada uma está na página DoR e DoD.',
               'O modelo das fases (HU05), os sintomas comuns (HU01) e os conteúdos (HU09) aguardam a revisão da Dra. Cláudia. O PR #120 mostra a diferença: revisão, correções e checks concluídos, conteúdo ainda não validado.',
-              'O texto dos termos de uso aguarda a revisão da cliente (issue #55).'
+              '12 PRs de história foram aprovados pelo WhatsApp, sem aprovação registrada no GitHub; o DoD registra que essa comprovação ainda vai ser feita.'
             ],
             decisaoProxima: 'Na mudança de 16/11/2026, a primeira semana da antiga Iteração 7 passou para a Construção, para manter o segundo incremento.'
           },
-          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
+          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 13 e 16/11, inclusive a HU10, que entrou no MVP em 16/11 (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
             { tipo: 'PR #57', titulo: 'HU25: criar conta', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/57' },
             { tipo: 'PR #94', titulo: 'HU06 e HU07: registrar início da menstruação e informar características do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/94' },
@@ -2764,15 +2770,15 @@ const DADOS = {
           objetivo: 'Entregar o segundo incremento.',
           registro: {
             compromisso: 'Integrar o segundo incremento e apresentar a Unidade 3.',
-            responsaveis: 'Apresentação da Unidade 3: Tiago (PR #138). Documentação final: Allan (PR #137). Cronograma e glossário: Ana Luisa (PR #139).',
-            resultado: 'A equipe apresentou a Unidade 3 em 17/11/2026 e consolidou a documentação do site. Nenhuma história nova foi integrada na semana.',
+            responsaveis: 'Apresentação da Unidade 3: Tiago (PR #138). Lições aprendidas: Allan (PR #137). Cronograma e glossário: Ana Luisa (PR #139).',
+            resultado: 'A equipe apresentou a Unidade 3 em 17/11/2026 e atualizou a documentação do site. As 12 histórias planejadas para esta iteração já tinham sido integradas na Iteração 6, adiantadas; nenhuma história nova entrou na semana.',
             pendencias: [
-              'O segundo incremento não foi integrado dentro da iteração.'
+              'O segundo incremento, com histórias de fora do MVP, ficou para a Iteração 8.'
             ]
           },
           nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
           evidencias: [
-            { tipo: 'PR #137', titulo: 'Documentação final da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137' },
+            { tipo: 'PR #137', titulo: 'Lições aprendidas da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137' },
             { tipo: 'PR #138', titulo: 'Vídeo da apresentação da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/138' },
             { tipo: 'PR #139', titulo: 'Mudança das fases no cronograma e glossário', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/139' }
           ]
@@ -2808,7 +2814,7 @@ const DADOS = {
           registro: {
             compromisso: 'Integrar o segundo incremento, homologar o MVP com a cliente e fechar a entrega.',
             responsaveis: 'Relatório de sintomas, proposta do sistema e favoritas: Tiago (HU35, HU27, HU33). Notificações: Gustavo (HU29). Medicações e diagnósticos: Pedro Ian (HU30, HU34).',
-            resultado: 'O segundo incremento, com seis histórias de fora do MVP, foi integrado entre 29 e 30/11/2026, verificado pela equipe na revisão dos PRs e nos testes. O MVP segue publicado no Render desde 14/11/2026.',
+            resultado: 'O segundo incremento, com seis histórias de fora do MVP, foi integrado entre 29 e 30/11/2026, com os PRs aprovados e o CI verde, mas nenhuma das seis tem registro no DoD. O MVP segue publicado no Render desde 14/11/2026.',
             pendencias: [
               'A homologação do MVP com a cliente e com as usuárias representativas não foi registrada.',
               'Os termos de uso ganharam as seções de medicações e diagnósticos, que aguardam a revisão da cliente.'

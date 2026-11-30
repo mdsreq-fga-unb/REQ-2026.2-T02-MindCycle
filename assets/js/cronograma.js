@@ -68,6 +68,7 @@
       (it.estado === 'Prevista' ? '' : linha('Histórias feitas', chips(feitas))) +
       linha('Responsáveis', r.responsaveis && esc(r.responsaveis)) +
       linha('Resultado', r.resultado && esc(r.resultado)) +
+      linha('Dificuldades', r.dificuldades && r.dificuldades.length && r.dificuldades.map(esc).join('<br>')) +
       linha('Pendências', r.pendencias && r.pendencias.length && r.pendencias.map(esc).join('<br>')) +
       linha('Decisão para a próxima', r.decisaoProxima && esc(r.decisaoProxima));
     return corpo ? '<h3 style="margin-top: 18px">Planejado e realizado</h3><dl class="dl">' + corpo + '</dl>' : '';
