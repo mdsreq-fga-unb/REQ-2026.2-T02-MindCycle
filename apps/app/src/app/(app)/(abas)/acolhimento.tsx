@@ -4,20 +4,24 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useSugestoesAcolhimento } from '@/features/acolhimento/consulta';
 import { SecaoFavoritas, useFavoritas } from '@/features/acolhimento/favoritas';
 import { ListaSugestoes } from '@/features/acolhimento/lista-sugestoes';
+import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Tela, Texto, Titulo } from '@/ui/componentes';
+import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { espaco } from '@/ui/tema';
 
 // HU21: as sugestões do dia. HU33: favoritas. HU24: registrar práticas.
 export default function Acolhimento() {
+  const corDaFase = useCorDaFaseHoje();
+  const atualizar = useAtualizarTela();
   const sugestoes = useSugestoesAcolhimento();
   const favoritas = useFavoritas();
   const { conta } = useSessao();
   const t = textos.acolhimento.sugestoes;
 
   return (
-    <Tela naAba>
+    <Tela naAba aoAtualizar={atualizar} fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.acolhimento.titulo}</Titulo>
       <Texto suave>{t.convite}</Texto>
 

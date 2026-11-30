@@ -20,7 +20,7 @@ export default function Proposta() {
   });
 
   return (
-    <Tela>
+    <Tela fundo="papel">
       <ConteudoProposta />
       <Aviso>{vista.isError && mensagemDeErro(vista.error)}</Aviso>
       <Botao

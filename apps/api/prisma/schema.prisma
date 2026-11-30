@@ -39,6 +39,8 @@ model Usuaria {
   preferenciasNotificacao PreferenciasNotificacao?
   favoritas               AtividadeFavorita[]
   atividadesAcolhimento   AtividadeAcolhimento[]
+  medicacoes              Medicacao[]
+  diagnosticos            Diagnostico[]
 
   @@map("usuarias")
 }
@@ -244,6 +246,45 @@ model MovimentacaoTarefa {
 
   @@index([tarefaId, criadaEm])
   @@map("movimentacoes_tarefa")
+}
+
+enum UsoMedicacao {
+  diario
+  esporadico
+
+  @@map("uso_medicacao")
+}
+
+// HU30. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Alterar troca nome e uso na mesma linha, sem criar outra.
+model Medicacao {
+  id           String       @id @default(uuid()) @db.Uuid
+  usuariaId    String       @map("usuaria_id") @db.Uuid
+  nome         String
+  uso          UsoMedicacao
+  criadaEm     DateTime     @default(now()) @map("criada_em") @db.Timestamptz
+  atualizadaEm DateTime     @updatedAt @map("atualizada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@index([usuariaId])
+  @@map("medicacoes")
+}
+
+// HU34. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Registrar de novo o mesmo diagnóstico (ignorando maiúsculas, acentos e
+// espaços, ver normalizarNomeDiagnostico) não cria outro registro.
+model Diagnostico {
+  id              String   @id @default(uuid()) @db.Uuid
+  usuariaId       String   @map("usuaria_id") @db.Uuid
+  nome            String
+  nomeNormalizado String   @map("nome_normalizado")
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuariaId, nomeNormalizado])
+  @@map("diagnosticos")
 }
 
 // HU29. Uma linha por usuária, criada na primeira mudança; sem linha, valem os

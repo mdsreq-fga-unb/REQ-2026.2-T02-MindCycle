@@ -1,11 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { CodigoErro, formatarDataBr, type Tarefa } from '@mindcycle/shared';
 
 import { ErroApi } from '@/api/cliente';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Botao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, papeis, raio, sombra } from '@/ui/tema';
 
 const t = textos.reajuste;
 
@@ -25,58 +25,64 @@ export function avisoDoDesfazer(titulo: string, erro: unknown): string {
 }
 
 /**
- * HU15: as tarefas que o reajuste de hoje passou para amanhã. Cada uma pode
- * voltar para hoje com um toque; a que volta não é movida de novo no dia. O
- * pedido fica com quem chama, que continua na tela quando a seção some.
+ * HU15: o título e a explicação da seção das tarefas que o reajuste de hoje
+ * passou para amanhã. Os cartões (CartaoDaMovida) ficam como irmãos deles no
+ * mesmo pai da lista do dia, para a tarefa que volta deslizar de uma seção
+ * para a outra (ver ListaDoDia).
  */
-export function TarefasMovidas({
-  movidas,
+export function CabecalhoDasMovidas() {
+  return (
+    <>
+      <Texto accessibilityRole="header" style={styles.titulo}>
+        {t.titulo}
+      </Texto>
+      <Texto suave>{t.explicacao}</Texto>
+    </>
+  );
+}
+
+/**
+ * O conteúdo do cartão de uma tarefa movida; cada uma pode voltar para hoje com
+ * um toque, e a que volta não é movida de novo no dia. O pedido fica com quem
+ * chama, que continua na tela quando a seção some.
+ */
+export function CartaoDaMovida({
+  tarefa,
   trazendo,
   aoTrazer,
 }: {
-  movidas: Tarefa[];
+  tarefa: Tarefa;
   /** A tarefa que está voltando agora, se alguma. */
   trazendo?: string;
   aoTrazer: (tarefa: Tarefa) => void;
 }) {
   return (
-    <View style={styles.secao}>
-      <Texto accessibilityRole="header" style={styles.titulo}>
-        {t.titulo}
-      </Texto>
-      <Texto suave>{t.explicacao}</Texto>
-      {movidas.map((tarefa) => (
-        <View key={tarefa.id} style={styles.cartao}>
-          <Texto style={styles.destaque}>{tarefa.titulo}</Texto>
-          <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
-          <Texto suave>
-            {textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}
-          </Texto>
-          <Botao
-            titulo={t.trazer}
-            rotuloAcessivel={t.rotuloTrazer(tarefa.titulo)}
-            variante="link"
-            carregando={trazendo === tarefa.id}
-            desabilitado={trazendo !== undefined}
-            onPress={() => aoTrazer(tarefa)}
-          />
-        </View>
-      ))}
-    </View>
+    <>
+      <Texto style={styles.destaque}>{tarefa.titulo}</Texto>
+      <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
+      <Texto suave>{textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}</Texto>
+      <Botao
+        titulo={t.trazer}
+        rotuloAcessivel={t.rotuloTrazer(tarefa.titulo)}
+        variante="link"
+        carregando={trazendo === tarefa.id}
+        desabilitado={trazendo !== undefined}
+        onPress={() => aoTrazer(tarefa)}
+      />
+    </>
   );
 }
 
+export const estiloCartaoMovida = {
+  padding: espaco.md,
+  gap: espaco.xs,
+  borderRadius: raio.cartao,
+  backgroundColor: papeis.superficie,
+  ...sombra.cartao,
+  borderStyle: 'dashed',
+} as const;
+
 const styles = StyleSheet.create({
-  secao: { gap: espaco.sm, marginTop: espaco.sm },
-  titulo: { fontSize: 17, lineHeight: 24, fontWeight: '700' },
-  cartao: {
-    padding: espaco.md,
-    gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
-    borderStyle: 'dashed',
-  },
+  titulo: { fontSize: 17, lineHeight: 24, fontWeight: '700', marginTop: espaco.sm },
   destaque: { fontWeight: '700' },
 });

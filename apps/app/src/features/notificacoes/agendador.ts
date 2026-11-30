@@ -27,6 +27,12 @@ export interface Agendador {
   pendentes(): Promise<string[]>;
   /** Cancela todos os agendamentos deste aparelho. Não restaura nada depois. */
   cancelarTodos(): Promise<void>;
+  /**
+   * Avisa quando um aviso é entregue com o app aberto, com o tipo dele. Com o app
+   * em segundo plano ou fechado, o sistema entrega sem acordar o JavaScript.
+   * Devolve a função que para de ouvir.
+   */
+  aoEntregar(ouvinte: (tipo: string | undefined) => void): () => void;
 }
 
 function paraEstado(status: Notifications.NotificationPermissionsStatus): EstadoPermissao {
@@ -35,6 +41,21 @@ function paraEstado(status: Notifications.NotificationPermissionsStatus): Estado
   }
   // Pedir de novo com canAskAgain falso volta "negada" na hora, sem diálogo.
   return status.canAskAgain ? 'pode-pedir' : 'bloqueada';
+}
+
+/**
+ * HU03, HU14: com o app aberto, o aviso aparece como com ele fechado, sem som
+ * nem contador no ícone. O texto já vem composto com a preferência da conta.
+ */
+export function mostrarAvisosComAppAberto() {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
 }
 
 export const agendadorDoAparelho: Agendador = {
@@ -50,4 +71,11 @@ export const agendadorDoAparelho: Agendador = {
   pendentes: async () =>
     (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier),
   cancelarTodos: () => Notifications.cancelAllScheduledNotificationsAsync(),
+  aoEntregar: (ouvinte) => {
+    const inscricao = Notifications.addNotificationReceivedListener((notificacao) => {
+      const tipo = notificacao.request.content.data?.tipo;
+      ouvinte(typeof tipo === 'string' ? tipo : undefined);
+    });
+    return () => inscricao.remove();
+  },
 };

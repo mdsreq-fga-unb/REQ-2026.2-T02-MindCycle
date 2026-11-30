@@ -13,7 +13,7 @@
 ## Persistência e integração
 
 - `GET /notificacoes/preferencias` lê as preferências da conta autenticada. `PUT /notificacoes/preferencias` grava as duas escolhas. A tabela `preferencias_notificacao` tem uma linha por usuária, criada na primeira alteração e removida junto com a conta.
-- A HU29 fornece composição, agendamento e cancelamento locais. A [HU03 (#123)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/123) vai gerar o lembrete de registro. A [HU14 (#128)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/128) vai gerar o resumo diário.
+- A HU29 fornece composição, agendamento e cancelamento locais. A [HU03 (#123)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/123) gera o lembrete de registro. A [HU14 (#128)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/128) gera o resumo do dia ([hu14-resumo-do-dia.md](hu14-resumo-do-dia.md)).
 
 ## Como a HU03 e a HU14 agendam
 
@@ -32,11 +32,12 @@ await controleNotificacoes.agendar(
 ```
 
 - O resultado diz se o aviso foi agendado ou por que não foi (`desativadas` ou `sem-permissao`).
-- Há um aviso pendente por tipo. Agendar de novo o mesmo tipo substitui o anterior, então a HU14 pode refazer o resumo quando o plano do dia mudar sem afetar o lembrete da HU03.
+- Há um aviso pendente por identificador, que por padrão é o tipo. Agendar de novo o mesmo identificador substitui o anterior, então a HU14 pode refazer o resumo quando o plano do dia mudar sem afetar o lembrete da HU03.
+- Um aviso vencido que o Android ainda não entregou (alarme inexato, sem a permissão de alarme exato) não é substituído por até 1h: `agendar` devolve `aguardando-entrega`. Se os detalhes forem desligados nesse intervalo, ele é cancelado.
 - O payload leva só o tipo, nunca dados do ciclo.
 - O cancelamento, a sincronização entre aparelhos, a limpeza ao sair da conta e a reescrita ao mudar a preferência já valem para qualquer tipo.
 
-Ficam com cada história, porque dependem das regras dela: o horário e a repetição (o gatilho atual é uma data única; um aviso diário pode ser reagendado para o dia seguinte a cada abertura do app), o que acontece ao tocar no aviso, o comportamento com o app aberto (`setNotificationHandler`) e um canal de notificação próprio no Android. Se um tipo novo for criado, ele entra em `TipoNotificacao` (`packages/shared/src/notificacoes.ts`).
+Cada história define o próprio horário e a regra de repetição. O gatilho é uma data única, e o app reagenda o próximo aviso a cada abertura (`apps/app/src/features/notificacoes/horario.ts`). A HU03 fixou os lembretes às 12h e às 20h, pulando o dia que já tem registro, passou um `id` por horário a `agendar` (por padrão, o id é o tipo) e começou a mostrar os avisos com o app aberto (`mostrarAvisosComAppAberto`). Ver [hu03-lembrete-de-registro.md](hu03-lembrete-de-registro.md). A HU14 fixou o resumo às 10h e às 18h, com um `id` por horário. Ver [hu14-resumo-do-dia.md](hu14-resumo-do-dia.md). Se um tipo novo for criado, ele entra em `TipoNotificacao` (`packages/shared/src/notificacoes.ts`).
 
 ## Verificação automatizada
 

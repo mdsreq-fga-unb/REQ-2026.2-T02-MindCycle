@@ -33,12 +33,22 @@ const MESES = [
   'Dezembro',
 ];
 
+const DIAS_DA_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+
 const NOMES_FASE = {
   menstrual: 'Menstrual',
   folicular: 'Folicular',
   ovulatoria: 'Ovulatória',
   lutea: 'Lútea',
 } satisfies Record<Fase, string>;
+
+/** "A", "A e B", "A, B e C". */
+function listaPorExtenso(itens: string[]): string {
+  if (itens.length <= 1) {
+    return itens.join('');
+  }
+  return `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`;
+}
 
 /** "1 dia", "3 dias". */
 function emDias(dias: number): string {
@@ -200,6 +210,13 @@ export const textos = {
   },
   hoje: {
     titulo: 'Hoje',
+    /** "Segunda, 30 de novembro · fase lútea, dia 21"; sem fase, só a data. */
+    subtitulo: (diaDaSemana: number, dia: number, mes: number, fase?: Fase, diaDoCiclo?: number) => {
+      const data = `${DIAS_DA_SEMANA[diaDaSemana]}, ${dia} de ${MESES[mes - 1].toLowerCase()}`;
+      return fase && diaDoCiclo
+        ? `${data} · fase ${NOMES_FASE[fase].toLowerCase()}, dia ${diaDoCiclo}`
+        : data;
+    },
     // HU13
     plano: {
       titulo: 'Suas tarefas de hoje',
@@ -620,7 +637,10 @@ export const textos = {
       titulo: 'Sua lista está livre por enquanto',
       texto: 'Quando quiser, adicione uma tarefa e ela entra no seu planejamento.',
     },
+    relativa: { hoje: 'hoje', amanha: 'amanhã', ontem: 'ontem' },
     item: {
+      /** "Planejada para hoje · prazo amanhã", com datas já relativas. */
+      quando: (planejada: string, prazo: string) => `Planejada para ${planejada} · prazo ${prazo}`,
       dataPlanejada: (data: string) => `Planejada para ${data}`,
       prazo: (data: string) => `Prazo: ${data}`,
       prioridade: (nivel: string) => `Prioridade ${nivel.toLowerCase()}`,
@@ -747,6 +767,11 @@ export const textos = {
     excluir: 'Excluir minha conta',
     retrospectiva: 'Retrospectiva mensal',
     comparacao: 'Comparação de meses',
+    saude: 'Sua saúde',
+    seguranca: 'Segurança',
+    sobre: 'Sobre',
+    medicacoes: 'Medicações',
+    diagnosticos: 'Diagnósticos',
   },
   // HU31. Sem pontuação, ranking nem linguagem de desempenho (DoD critério 5).
   comparacaoMensal: {
@@ -832,6 +857,62 @@ export const textos = {
     },
     voltar: 'Voltar',
   },
+  // HU34
+  diagnosticos: {
+    titulo: 'Seus diagnósticos',
+    intro: 'As condições de saúde que você já tem, para consultar ao acompanhar seus sintomas.',
+    carregando: 'Carregando seus diagnósticos...',
+    vazio: {
+      titulo: 'Nenhum diagnóstico registrado',
+      texto: 'Se tiver alguma condição de saúde, registre aqui para consultar quando precisar.',
+    },
+    adicionar: 'Adicionar diagnóstico',
+    novoTitulo: 'Novo diagnóstico',
+    campoNome: 'Nome do diagnóstico',
+    exemploNome: 'Ex.: Enxaqueca',
+    salvar: 'Salvar diagnóstico',
+    nomeVazio: 'Escreva o nome do diagnóstico.',
+    registrado: 'Diagnóstico registrado.',
+    removido: 'Diagnóstico removido.',
+    remover: 'Remover',
+    rotuloRemover: (nome: string) => `Remover ${nome}`,
+    avisoRemocao: (nome: string) => `Remover ${nome} da sua lista?`,
+    confirmarRemocao: 'Remover diagnóstico',
+    cancelar: 'Cancelar',
+    voltar: 'Voltar à conta',
+  },
+  // HU30
+  medicacoes: {
+    titulo: 'Suas medicações',
+    intro: 'Uma lista para ter à mão quando precisar dizer o que você usa, como numa consulta.',
+    carregando: 'Carregando suas medicações...',
+    vazio: {
+      titulo: 'Nenhuma medicação cadastrada',
+      texto: 'Se usar alguma, cadastre aqui para consultar quando precisar.',
+    },
+    adicionar: 'Adicionar medicação',
+    novaTitulo: 'Nova medicação',
+    campoNome: 'Nome da medicação',
+    exemploNome: 'Ex.: Losartana 50 mg',
+    campoUso: 'Uso',
+    usos: { diario: 'Diário', esporadico: 'Esporádico' },
+    usoNaLista: { diario: 'Uso diário', esporadico: 'Uso esporádico' },
+    salvarNova: 'Salvar medicação',
+    salvarAlteracao: 'Salvar alterações',
+    cancelar: 'Cancelar',
+    nomeVazio: 'Escreva o nome da medicação.',
+    usoVazio: 'Escolha se o uso é diário ou esporádico.',
+    cadastrada: 'Medicação cadastrada.',
+    alterada: 'Alterações salvas.',
+    excluida: 'Medicação excluída.',
+    alterar: 'Alterar',
+    rotuloAlterar: (nome: string) => `Alterar ${nome}`,
+    excluir: 'Excluir',
+    rotuloExcluir: (nome: string) => `Excluir ${nome}`,
+    avisoExclusao: (nome: string) => `Excluir ${nome} da sua lista?`,
+    confirmarExclusao: 'Excluir medicação',
+    voltar: 'Voltar à conta',
+  },
   // HU29, RNF01
   notificacoes: {
     titulo: 'Notificações',
@@ -846,6 +927,23 @@ export const textos = {
     tentarPermissao: 'Tentar permitir notificações',
     abrirConfiguracoes: 'Abrir configurações do aparelho',
     erro: 'Não deu para salvar agora. Confira a conexão e tente de novo.',
+    // HU03. O neutro não diz que o registro é de ciclo, sintomas ou disposição:
+    // quem vê a tela do aparelho não deve saber do que se trata (RNF01).
+    lembrete: {
+      titulo: 'MindCycle',
+      neutro: 'Quando quiser, conte como está hoje.',
+      comFase: (fase: Fase) =>
+        `Fase ${NOMES_FASE[fase].toLowerCase()} (estimativa). Quando quiser, registre seus sintomas e sua disposição de hoje.`,
+    },
+    // HU14. Lista todas as tarefas abertas do dia, sem marcar atraso (DoD 5).
+    resumo: {
+      titulo: 'Seu dia',
+      semTarefas: 'Nenhuma tarefa prevista para hoje.',
+      tarefas: (titulos: string[]) =>
+        `${titulos.length === 1 ? '1 tarefa' : `${titulos.length} tarefas`} para hoje: ${listaPorExtenso(titulos)}.`,
+      comFase: (fase: Fase, corpo: string) =>
+        `Fase ${NOMES_FASE[fase].toLowerCase()} (estimativa). ${corpo}`,
+    },
   },
   excluirConta: {
     titulo: 'Excluir minha conta',
@@ -855,6 +953,7 @@ export const textos = {
       'Seu ciclo e os registros dele',
       'Seus sintomas e a sua disposição de cada dia',
       'Suas tarefas',
+      'Suas medicações e seus diagnósticos',
       'O aceite dos termos de uso, que fica revogado',
       'Seu e-mail e sua senha: a conta deixa de existir',
     ],

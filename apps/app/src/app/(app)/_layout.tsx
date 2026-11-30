@@ -1,12 +1,21 @@
 import { Stack } from 'expo-router';
 
+import { mostrarAvisosComAppAberto } from '@/features/notificacoes/agendador';
 import { useSincronizarNotificacoes } from '@/features/notificacoes/consulta';
+import { useAgendarLembrete } from '@/features/notificacoes/lembrete-registro';
+import { useAgendarResumo } from '@/features/notificacoes/resumo-do-dia';
 import { cores } from '@/ui/tema';
+
+mostrarAvisosComAppAberto();
 
 // Telas da usuária autenticada e com os termos aceitos.
 export default function AppLayout() {
   // HU29: aplica neste aparelho as preferências da conta, ao abrir e ao voltar.
   useSincronizarNotificacoes();
+  // HU03: o próximo lembrete de registro, com o texto do dia do disparo.
+  useAgendarLembrete();
+  // HU14: o próximo resumo do dia, com as tarefas do dia do disparo.
+  useAgendarResumo();
   return (
     <Stack
       screenOptions={{

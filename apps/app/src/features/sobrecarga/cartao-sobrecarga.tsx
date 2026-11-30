@@ -4,7 +4,7 @@ import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
 
 import { useSinalizarSobrecarga } from './consulta';
 
@@ -72,10 +72,9 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.sm,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.cartao,
 });

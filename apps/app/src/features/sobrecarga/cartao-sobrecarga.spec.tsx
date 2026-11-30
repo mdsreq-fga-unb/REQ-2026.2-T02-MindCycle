@@ -17,6 +17,7 @@ jest.mock('@/api/endpoints', () => ({ api: { sinalizarSobrecarga: jest.fn() } })
 jest.mock('@/features/checkin/cartao-checkin', () => ({ CartaoCheckin: () => null }));
 jest.mock('@/features/acolhimento/cartao-mensagem', () => ({ CartaoMensagem: () => null }));
 jest.mock('@/features/plano-do-dia/plano-do-dia', () => ({ PlanoDoDia: () => null }));
+jest.mock('@/features/hoje/cabecalho-hoje', () => ({ CabecalhoDaHoje: () => null }));
 
 const t = textos.sobrecarga;
 const sinalizar = jest.mocked(api.sinalizarSobrecarga);
