@@ -50,7 +50,7 @@ Fora isso, os lembretes herdam as regras da HU29:
 - o cancelamento ao desligar as notificações, inclusive vindo de outro aparelho;
 - a limpeza da agenda ao sair da conta.
 
-O cálculo do horário (`proximoDisparo`, `HORAS_LEMBRETE` e `HORA_RESUMO`) fica em `apps/app/src/features/notificacoes/horario.ts`, para ser reaproveitado pela HU14.
+O cálculo do horário (`proximoDisparo`, `HORAS_LEMBRETE` e `HORAS_RESUMO`) fica em `apps/app/src/features/notificacoes/horario.ts`. A fase no dia do disparo (`situacaoNoDia`) e o contador de voltas ao app (`useVoltasAoApp`) ficam em `avisos-diarios.ts`. Os dois arquivos são compartilhados com a HU14.
 
 ## Verificação automatizada
 

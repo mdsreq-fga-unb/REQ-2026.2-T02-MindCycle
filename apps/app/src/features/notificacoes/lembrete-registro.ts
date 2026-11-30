@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
-import {
-  situacaoDoCiclo,
-  type Ciclo,
-  type ConteudoNotificacao,
-  type SituacaoCiclo,
-} from '@mindcycle/shared';
+import type { ConteudoNotificacao, SituacaoCiclo } from '@mindcycle/shared';
 
 import { useCheckinsDoDia } from '@/features/checkin/consulta';
 import { useCiclo } from '@/features/ciclo/consulta';
@@ -13,6 +7,7 @@ import { textos } from '@/textos';
 
 import { agendadorDoAparelho } from './agendador';
 import { avisarEmDev, controleNotificacoes, usePreferenciasNotificacao } from './consulta';
+import { situacaoNoDia, useVoltasAoApp } from './avisos-diarios';
 import { dataDoAparelho, HORAS_LEMBRETE, proximoDisparo } from './horario';
 
 const t = textos.notificacoes.lembrete;
@@ -36,18 +31,6 @@ export function conteudoLembrete(situacao: SituacaoCiclo | null): ConteudoNotifi
       comDetalhes: { titulo: t.titulo, corpo: t.comFase(situacao.fase) },
     }),
   };
-}
-
-/** A fase no dia do disparo, que pode ser amanhã: não a de quando o app abriu. */
-function situacaoNoDia(ciclo: Ciclo | undefined, disparo: Date): SituacaoCiclo | null {
-  if (!ciclo) {
-    return null;
-  }
-  return situacaoDoCiclo({
-    inicios: ciclo.inicios,
-    perfil: ciclo.perfil,
-    hoje: dataDoAparelho(disparo),
-  });
 }
 
 /**
@@ -113,18 +96,4 @@ function useEntregasDeLembrete() {
     [],
   );
   return entregas;
-}
-
-/** Conta as voltas ao app: de um dia para o outro, o próximo disparo muda. */
-function useVoltasAoApp() {
-  const [voltas, setVoltas] = useState(0);
-  useEffect(() => {
-    const ouvinte = AppState.addEventListener('change', (estado) => {
-      if (estado === 'active') {
-        setVoltas((n) => n + 1);
-      }
-    });
-    return () => ouvinte.remove();
-  }, []);
-  return voltas;
 }

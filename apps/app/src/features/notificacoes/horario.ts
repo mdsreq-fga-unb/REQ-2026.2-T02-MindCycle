@@ -5,8 +5,8 @@ import type { DataLocal } from '@mindcycle/shared';
 
 /** Lembrete de registro (HU03): um no meio do dia e outro à noite. */
 export const HORAS_LEMBRETE = [12, 20] as const;
-/** Resumo do dia (HU14). */
-export const HORA_RESUMO = 8;
+/** Resumo do dia (HU14): um de manhã e outro no fim da tarde. */
+export const HORAS_RESUMO = [10, 18] as const;
 
 /**
  * O próximo disparo na hora dada: hoje, se ainda não passou, ou amanhã. Com

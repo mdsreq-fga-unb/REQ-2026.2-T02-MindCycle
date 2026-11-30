@@ -5,10 +5,14 @@ import { chaveTarefa, chaveTarefas } from './cache';
 
 export { chaveTarefa, chaveTarefas } from './cache';
 
-export function useTarefas(concluidas = false) {
+export function useTarefas(
+  concluidas = false,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: [...chaveTarefas, concluidas ? 'concluidas' : 'abertas'],
     queryFn: concluidas ? api.tarefasConcluidas : api.tarefas,
+    enabled,
   });
 }
 
