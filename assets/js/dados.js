@@ -27,8 +27,8 @@ const DADOS = {
     {
       id: '1',
       titulo: 'Rastreável',
-      descricao: 'Deriva de um requisito funcional e está vinculada à característica e ao objetivo.',
-      conferencia: 'A história aparece na árvore, sob uma característica ligada a um objetivo específico.',
+      descricao: 'Traz o requisito funcional no próprio registro (a declaração "Deve ser possível à usuária…") e está vinculada à característica e ao objetivo.',
+      conferencia: 'A história aparece na árvore, sob uma característica ligada a um objetivo específico, e o detalhe dela mostra o requisito funcional.',
       admiteExcecao: false
     },
     {
@@ -179,10 +179,10 @@ const DADOS = {
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas e é o padrão; o numérico é opção a mais (PR #96).' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
         '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
-        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é opção a mais.' }
+        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
       }
     },
     HU12: {
@@ -368,7 +368,7 @@ const DADOS = {
     {
       id: '6',
       titulo: 'Rastreabilidade',
-      descricao: 'A história está vinculada ao requisito funcional na árvore de requisitos, e a documentação de uso foi atualizada quando necessário.',
+      descricao: 'A história, com o requisito funcional que ela traz, está vinculada à característica na árvore de requisitos, e a documentação de uso foi atualizada quando necessário.',
       protocolo: 'Conferir os vínculos na árvore e a documentação de uso.'
     }
   ],
@@ -377,11 +377,11 @@ const DADOS = {
   // Registre aqui os resultados reais por HU e pelo ID estável do critério.
   // Exemplo de criterios: { '1': { resultado: 'Aprovado', data: 'DD/MM/AAAA',
   // evidencia: 'Referência da evidência' } }. No critério 4, `revisor` diz quem aprovou.
-  // Versão e avaliação externa ficam no registro da HU.
+  // A versão fica no registro da HU. A validação com a cliente não faz parte do
+  // DoD: fica em validacaoCliente, só para os requisitos de saúde.
   aplicacaoDod: {
     HU01: {
       versao: 'PR #119, commit 8cf089d',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'sintomas-da-fase.spec.tsx: "lista os sintomas comuns da fase estimada de hoje"; a fase vem de GET /ciclo no fuso da usuária (ciclo.e2e-spec.ts, "conta os dias no calendário do fuso").' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: GET /ciclo só devolve a conta da sessão (ciclo.e2e-spec.ts, a consulta da outra conta vem vazia) e exige sessão (401). RNF11: inkSoft sobre ground 5,18 (tema.ts).' },
@@ -393,7 +393,6 @@ const DADOS = {
     },
     HU02: {
       versao: 'PR #113, commit 9333e05',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: sobrecarga.e2e-spec.ts "pode ser feita mais de uma vez no dia" e "sem registro no dia, a recomendação considera disposição baixa" (readequação pela HU15). Critério 2: cartao-sobrecarga.spec.tsx "conclui em 2 toques". Critério 3, de tempo, fora do DoD.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF04: cartao-sobrecarga.spec.tsx "a partir da aba Hoje, conclui em 2 toques". RNF02: sobrecarga.e2e-spec.ts "sem o aceite, responde 403". RNF03: "a sinalização de uma conta não muda a disposição da outra". RNF11: tema.ts.' },
@@ -405,7 +404,6 @@ const DADOS = {
     },
     HU04: {
       versao: 'PR #100, commit 667ad11',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critérios 1 e 2: checkin.e2e-spec.ts "registra sintomas com intensidade e disposição", "registra sem sintomas com a disposição", "com dois registros no mesmo dia, o mais recente é o vigente" e o bloco "correção". Critério 3 por inspeção (RNF04). Critério 4, de tempo, fora do DoD.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: checkin.e2e-spec.ts "sem o aceite, POST e PUT respondem 403". RNF03: "nega a correção do registro de outra conta". RNF04: na aba Hoje o formulário já abre; disposição, Sem sintomas e Registrar = 3 toques (formulario-checkin.tsx). RNF11: tema.ts.' },
@@ -417,7 +415,6 @@ const DADOS = {
     },
     HU05: {
       versao: 'PR #117, commit 58e3ec6',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'Critério 1 exige "modelo de cálculo validado", e o modelo não foi validado pela cliente (decisão do grupo no PR #122, aberto). Critérios 2 e 3 passam em ciclo.e2e-spec.ts (situação do ciclo, HU05).' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: ciclo.e2e-spec.ts, "acesso exclusivo da usuária": outra conta recebe 403 e a consulta dela não mostra os dados alheios. RNF11: tinta e inkSoft sobre os fundos da situação passam de 4,5 (tema.ts).' },
@@ -429,7 +426,6 @@ const DADOS = {
     },
     HU06: {
       versao: 'PR #94, commit b146cc7',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "registra e lista" (critério 2), "não grava nada antes do aceite dos termos" (3) e "acompanha a mudança das entradas" (1, entrada da HU05).' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: ConsentGuard no POST /ciclo/inicios, e2e "consentimento (RNF02)" e cascata na exclusão da usuária. RNF03: e2e de acesso negado a outra conta. RNF11: cores de tema.ts acima de 4,5.' },
@@ -441,7 +437,6 @@ const DADOS = {
     },
     HU07: {
       versao: 'PR #94, commit b146cc7',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "guarda a duração média", "guarda o ciclo irregular sem duração", "recusa duração inválida"; formulario-ciclo.spec.tsx exige duração ou ciclo irregular.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: ConsentGuard no PUT /ciclo/perfil e e2e "consentimento (RNF02)"; cascata do perfil. RNF03: "registrar e informar só afetam a conta da sessão". RNF11: cores de tema.ts acima de 4,5.' },
@@ -453,7 +448,6 @@ const DADOS = {
     },
     HU09: {
       versao: 'PR #120, commit ce7beb9',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conteudos.spec.ts: "só recomenda conteúdo ligado à fase ou a um sintoma registrado"; seu-ciclo.spec.tsx põe primeiro o conteúdo do sintoma do check-in de hoje.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: GET /ciclo isolado por conta (ciclo.e2e-spec.ts) e checkin.e2e-spec.ts "os GETs de uma conta não mostram os registros da outra". RNF11: plum sobre branco 5,42; inkSoft 5,73.' },
@@ -465,7 +459,6 @@ const DADOS = {
     },
     HU28: {
       versao: 'PR #106, commit 54dbb13',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'textos.ts, ciclo.fases: caracterização de menstrual, folicular, ovulatória e lútea; fases.spec.ts lista as quatro fases; formulario-ciclo.spec.tsx mostra as fases.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Sem RNF próprio; RNF11: tinta sobre as cores das fases 4,86 a 8,52 e plum sobre ground 4,90, documentados em tema.ts.' },
@@ -477,9 +470,8 @@ const DADOS = {
     },
     HU11: {
       versao: 'PR #96, commit b3aded6',
-      avaliacaoExterna: 'Pendente',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; o tipo padrão é pétalas e o numérico é opção a mais. Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; a usuária escolhe entre pétalas e numérico ao definir o PIN (app/(app)/pin-definir.tsx). Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF09: pin.e2e-spec.ts "aceita dígitos e pétalas repetidos" e "uma pétala fora da faixa é PIN incorreto". RNF03: pin.e2e-spec.ts "a sessão de B não altera nem remove o PIN de A". RNF11: cores de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #96 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -489,7 +481,6 @@ const DADOS = {
     },
     HU12: {
       versao: 'PR #108, commit 28c15e4',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: consent.e2e-spec.ts "protege as rotas reais de ciclo, sintomas e disposição até o aceite". Critério 2: apps/api/src/modules/consent/termos.ts traz a finalidade de conta, ciclo, sintomas e disposição, e tarefas.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: consent.e2e-spec.ts "bloqueia a gravação de dado sensível até o aceite" e "recusa o aceite de uma versão que não é a vigente". RNF11: cores de tema.ts documentadas acima de 4,5:1.' },
@@ -501,7 +492,6 @@ const DADOS = {
     },
     HU36: {
       versao: 'PR #95, commit d5a6404',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'A história não tem critérios de aceitação registrados em dados.js; não há o que conferir. A exclusão em si está coberta por exclusao-conta.e2e-spec.ts.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: exclusao-conta.e2e-spec.ts "nenhuma linha da usuária sobra em …" (cascata) e revogação do aceite. RNF03: "a exclusão de A deixa B intacta". RNF11: cores de tema.ts.' },
@@ -513,7 +503,6 @@ const DADOS = {
     },
     HU13: {
       versao: 'PR #110, commit 05b7c5b',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Ordem pelas regras da história em recomendacao.e2e-spec.ts (\'ordena pelos grupos e pelos desempates\', \'sem registro, disposição média\', \'inclui as atrasadas…\'). O critério de tempo fica fora.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: recomendacao.e2e-spec.ts \'traz só as tarefas e a disposição da própria usuária\'. RNF11: plum, ink e inkSoft sobre branco e blush, de 4,54 a 13,98 (tema.ts). RNF06 fora.' },
@@ -525,7 +514,6 @@ const DADOS = {
     },
     HU15: {
       versao: 'PR #114, commit 2ec901c',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'reajuste.e2e-spec.ts: passa para amanhã com o mesmo prazo; prazo hoje ou vencido não sai; desfazer; volta quando a disposição sobe. O critério de tempo fica fora.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: reajuste.e2e-spec.ts \'o registro de uma conta não move as tarefas de outra\' e \'outra conta não vê nem desfaz a movida\'. RNF11 pelos tokens de tema.ts (≥4,54). RNF07 fora.' },
@@ -537,7 +525,6 @@ const DADOS = {
     },
     HU16: {
       versao: 'PR #109, commit 82b02b0',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'atualiza a mesma tarefa sem duplicar ou mudar planejamento e cadastro\'.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: manutencao-tarefa.e2e-spec.ts \'o detalhe não expõe a tarefa de outra conta\'. RNF11: telas de tarefa com ink e inkSoft sobre branco e blush (≥4,80, tema.ts).' },
@@ -549,7 +536,6 @@ const DADOS = {
     },
     HU17: {
       versao: 'PR #98, commit 71a959b',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'tarefas.e2e-spec.ts \'registra a tarefa com todos os campos, planejada para hoje\' (título, prazo, prioridade e energia), com as recusas de campo vazio e prazo passado.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: tarefas.e2e-spec.ts \'nega o acesso à tarefa de outra conta\' e \'traz só as tarefas da própria usuária\'. RNF11 pelos tokens de tema.ts (≥4,80).' },
@@ -561,7 +547,6 @@ const DADOS = {
     },
     HU18: {
       versao: 'PR #102, commit 96febb5',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'adiamento-tarefa.e2e-spec.ts \'muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro\'.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: adiamento-tarefa.e2e-spec.ts \'não permite que outra conta adie a tarefa\'. RNF11: formulário de adiamento com ink sobre branco (13,98, tema.ts).' },
@@ -573,7 +558,6 @@ const DADOS = {
     },
     HU19: {
       versao: 'PR #109, commit 82b02b0',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'remove a tarefa das consultas, listas e seu histórico em cascata\'; a recomendação lê as tarefas por TarefasService.abertasAte, então a excluída some dela também.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: manutencao-tarefa.e2e-spec.ts \'nega outra conta sem alterar a tarefa\'. RNF11 pelos tokens de tema.ts (≥4,80).' },
@@ -585,7 +569,6 @@ const DADOS = {
     },
     HU20: {
       versao: 'PR #115, commit 9f08da4',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conclusao-tarefa.e2e-spec.ts \'registra o instante e mantém os demais dados, separando abertas de concluídas\' e \'repetir a conclusão preserva a primeira data\'.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: conclusao-tarefa.e2e-spec.ts \'nega concluir a tarefa de outra conta\' e \'a lista de concluídas não expõe registros de outra conta\'. RNF11 pelos tokens de tema.ts.' },
@@ -597,7 +580,6 @@ const DADOS = {
     },
     HU21: {
       versao: 'PR #107, commit 013130e',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'acolhimento.e2e-spec.ts \'só sugere prática dentro do teto de duração\' (DURACAO_MAXIMA_PRATICA_MINUTOS = 10 em shared/acolhimento.ts) e lista-sugestoes.spec.tsx.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Só o RNF11 se aplica (RNF10 fora): cartões com ink e inkSoft sobre branco, 13,98 e 5,73 (tema.ts).' },
@@ -609,7 +591,6 @@ const DADOS = {
     },
     HU22: {
       versao: 'PR #116, commit 6e26529',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'cartao-mensagem.spec.tsx \'tem texto não vazio e sem cobrança ou culpa para toda mensagem da lista\', com regex corrigida e testada contra frases de cobrança; acolhimento.e2e-spec.ts HU22.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Só o RNF11 se aplica: rótulo plum sobre blush 4,54 e texto ink sobre blush 11,71 (cartao-mensagem.tsx, tema.ts).' },
@@ -621,7 +602,6 @@ const DADOS = {
     },
     HU25: {
       versao: 'PR #57, commit 156e7df',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/auth.e2e-spec.ts "cadastra e entra de novo depois de sair".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: auth.e2e-spec.ts "exige token nas rotas privadas" e "renova o token e revoga a família quando um refresh é reutilizado". RNF11: cores de apps/app/src/ui/tema.ts, combinações de texto documentadas acima de 4,5:1.' },
@@ -633,7 +613,6 @@ const DADOS = {
     },
     HU26: {
       versao: 'PR #97, commit a078510',
-      avaliacaoExterna: 'Pendente',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/recuperacao.e2e-spec.ts "devolve a mesma conta, com o histórico, a quem confirma o código".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: recuperacao.e2e-spec.ts "não deixa o código de uma conta valer para outra" e "conta as tentativas erradas de cada conta separadamente". RNF11: cores de tema.ts documentadas acima de 4,5:1.' },
@@ -642,6 +621,12 @@ const DADOS = {
         '5': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'textos.ts, bloco recuperar e erro CodigoRecuperacaoInvalido: acolhedores ("Tudo bem, acontece"), sem cobrança nem culpa.' },
         '6': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Na árvore, sob a CP7, ligada à issue da história no quadro.' }
       }
+    },
+    // Integrada no PR #118 (merge em 16/11/2026); os critérios do DoD ainda não
+    // foram conferidos, então a história segue em verificação.
+    HU10: {
+      versao: 'PR #118, commit f516ef6',
+      criterios: {}
     }
   },
 
@@ -934,7 +919,7 @@ const DADOS = {
         'Com a exibição de informações do ciclo desativada, o lembrete não deve apresentar fase, sintomas nem disposição (RNF01).'
       ],
       regras: {
-        situacao: 'Implementada fora do MVP pela equipe no PR #170, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md, e não foram validados com a cliente. A entrega do lembrete foi conferida num Android com o Expo Go.',
+        situacao: 'Implementada fora do MVP pela equipe no PR #170, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md, e não foram validados com a cliente. A entrega do lembrete foi conferida num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois lembretes por dia, às 12h e às 20h, no fuso do aparelho.',
           'Com um registro de sintomas e disposição feito no dia (HU04), os lembretes que ainda faltam naquele dia não saem e passam para o dia seguinte. Conta só o registro com a data de hoje no aparelho.',
@@ -966,17 +951,21 @@ const DADOS = {
         'O registro só será considerado concluído quando incluir a disposição e, para os sintomas, a intensidade de cada um dos selecionados ou a indicação explícita de ausência de sintomas, conforme as regras desta história.',
         'Novos registros e correções devem preservar o histórico e identificar o registro vigente conforme as regras desta história.',
         'O registro deve ser concluído em no máximo 3 toques a partir da tela inicial (RNF04).',
-        'A confirmação do registro deve aparecer em até 2 segundos (RNF08).'
+        'A confirmação do registro deve aparecer em até 2 segundos (RNF08).',
+        'A lista de sintomas deve incluir também dor pélvica que não seja cólica, dor durante a relação sexual, alteração intestinal (solta ou presa), dor nas pernas e inchaço generalizado, na barriga e nas pernas.',
+        'O registro deve permitir informar o estado emocional do momento: tristeza e felicidade, além da irritabilidade e da ansiedade que já estão na lista.',
+        'Cada intensidade deve ter, além do texto, uma cor própria em tons de rosa, do mais claro para leve ao mais forte para intensa, sem que a intensidade dependa só da cor (RNF11).'
       ],
       regras: {
         situacao: 'Proposta de detalhamento da equipe para a issue #38, pendente de validação. Em 05/10/2026 a cliente pediu ajustes na lista de sintomas e a distinção entre cansaço e desânimo; escalas, correção e frequência abaixo não foram confirmadas naquela reunião.',
         itens: [
           'Cada registro reúne a data local do dia, o instante de criação, a disposição e zero ou mais sintomas distintos. A opção sem sintomas não pode ser combinada com sintomas selecionados.',
           'Cada sintoma selecionado exige uma intensidade: 1 leve, 2 moderada ou 3 intensa. Sintomas não selecionados não recebem intensidade.',
-          'A disposição usa os níveis definidos em HU13. A lista deve distinguir cansaço de desânimo e incorporar a revisão de sintomas registrada na reunião de 05/10/2026.',
+          'A disposição usa os níveis definidos em HU13. A lista deve distinguir cansaço de desânimo e incorporar as revisões de sintomas das reuniões de 05/10/2026 e de 25/11/2026.',
           'Podem existir vários registros no mesmo dia. Para recomendação e reajuste vale o mais recente do dia, conforme HU13 e HU15; os anteriores permanecem no histórico.',
           'A usuária pode corrigir sintomas, intensidades e disposição de um registro próprio. A correção substitui o conteúdo sem duplicar o registro nem mudar seu instante de criação. Corrigir a disposição do registro mais recente de hoje dispara HU15; corrigir um registro anterior não muda a disposição vigente.',
-          'A ausência de registro não significa ausência de sintomas. O comportamento da recomendação sem registro está definido em HU13.'
+          'A ausência de registro não significa ausência de sintomas. O comportamento da recomendação sem registro está definido em HU13.',
+          'A lista fica no essencial, para o registro não virar um questionário: decisão da reunião de 25/11/2026.'
         ]
       }
     },
@@ -1137,7 +1126,8 @@ const DADOS = {
       nota: 'Reduz autoculpa; validado com entusiasmo pela cliente.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
       criterios: [
-        'Cada conteúdo recomendado só será considerado adequado quando estiver relacionado à fase atual ou a um sintoma registrado pela usuária.'
+        'Cada conteúdo recomendado só será considerado adequado quando estiver relacionado à fase atual ou a um sintoma registrado pela usuária.',
+        'Como já existe para a cólica, desânimo, tristeza e ansiedade devem ter um conteúdo do que costuma aliviar, como exercício respiratório e caminhada, e cada sintoma registrado deve ter uma explicação do que é.'
       ]
     },
     {
@@ -1153,7 +1143,8 @@ const DADOS = {
       nota: 'Educação sobre regularidade pedida pela cliente; nota ainda em hipótese.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
       criterios: [
-        'A consulta só será considerada completa quando apresentar a caracterização de cada uma das quatro fases do ciclo.'
+        'A consulta só será considerada completa quando apresentar a caracterização de cada uma das quatro fases do ciclo.',
+        'A consulta deve começar por como contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima, com a variação normal de até 3 dias antes ou depois.'
       ]
     },
     {
@@ -1169,18 +1160,18 @@ const DADOS = {
       nota: 'Pedida pela cliente em 05/10/2026 (aos 11:54 da gravação); entrou no MVP por decisão do grupo em 15/11/2026.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
-        'O calendário só será considerado correto quando cada dia exibido indicar a fase do ciclo correspondente.'
+        'O calendário só será considerado correto quando cada dia exibido indicar a fase do ciclo correspondente.',
+        'Com ciclo regular, o calendário deve marcar com um círculo a provável data da próxima menstruação, identificada como provável.'
       ],
       regras: {
-        situacao: 'Proposta da equipe para a issue #121, implementada no PR #118, com validação da cliente pendente.',
+        situacao: 'Proposta da equipe para a issue #121, implementada no PR #118. Em 25/11/2026 a cliente pediu mostrar a provável data da próxima menstruação, o que resolveu a pendência sobre prever o próximo ciclo; a regra 3 foi ajustada e ainda precisa ser implementada.',
         itens: [
           'Um dia é pintado pela fase do ciclo que o contém, contado a partir do início mais recente que não seja posterior a ele, com o modelo de fases de HU05.',
           'Num ciclo já fechado, isto é, com um início depois, vale a duração real dele; no ciclo atual, a duração média informada em HU07.',
-          'Dias depois do fim da duração, ciclos fechados fora da faixa do modelo, ciclo irregular ou sem duração ficam sem fase. Não há previsão do próximo ciclo, pela mesma regra de HU05.',
+          'Dias depois do fim da duração, ciclos fechados fora da faixa do modelo, ciclo irregular ou sem duração ficam sem fase. Com ciclo regular, a data de início mais a duração média é marcada com um círculo como provável data da próxima menstruação, identificada como provável e com a variação normal de até 3 dias; os dias depois dela continuam sem fase. Com ciclo irregular ou sem duração, não há previsão.',
           'A fase nunca depende só da cor: cada dia mostra a inicial da fase, e o leitor de tela lê a fase, o início e o dia de hoje.'
         ],
         pendencias: [
-          'A cliente deve decidir o critério de aceite diante da regra de não prever o próximo ciclo, que deixa sem fase os dias depois do fim da duração.',
           'A cliente deve validar o uso da duração real nos ciclos já fechados.'
         ]
       }
@@ -1195,7 +1186,7 @@ const DADOS = {
       valor: 4,
       validadaCliente: false,
       iteracao: 6,
-      nota: 'Proteção do dado sensível de saúde, com PIN numérico na primeira versão.',
+      nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
         'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
@@ -1252,7 +1243,7 @@ const DADOS = {
       ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras: validar a ordem na próxima reunião.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
         itens: [
           'Disposição, energia necessária e prioridade têm três níveis: 1 baixa, 2 média e 3 alta.',
           'Entram na recomendação as tarefas não concluídas com data planejada até hoje. A data planejada nasce no dia do cadastro e só muda pelo adiamento (HU18) ou pelo reajuste (HU15).',
@@ -1282,14 +1273,14 @@ const DADOS = {
         'Com a exibição de informações do ciclo desativada, o resumo não deve apresentar fase, sintomas nem disposição (RNF01).'
       ],
       regras: {
-        situacao: 'Implementada fora do MVP pela equipe no PR #175, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md, e não foram validados com a cliente. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
+        situacao: 'Implementada fora do MVP pela equipe no PR #175, integrado à main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md, e não foram validados com a cliente. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois resumos por dia, às 10h e às 18h, no fuso do aparelho.',
           'O resumo lista todas as tarefas abertas com data planejada até o dia, inclusive as atrasadas, o mesmo filtro do plano do dia (HU13). A ordem é prazo mais próximo, prioridade maior, energia menor e cadastro mais antigo. Diferente do plano, o resumo não agrupa pela disposição do dia, então com disposição baixa as duas ordens podem divergir. As concluídas e as planejadas para depois ficam fora, e nenhuma tarefa é marcada como atrasada.',
           'Texto neutro, com Mostrar informações do ciclo desligado: “3 tarefas para hoje: Revisar o relatório, Reunião do projeto e Organizar a mesa.” Sem tarefas: “Nenhuma tarefa prevista para hoje.” O texto não cita fase, sintomas nem disposição.',
           'Com Mostrar informações do ciclo ligado e a fase estimada, o resumo começa pela fase do dia do disparo, identificada como estimativa, por exemplo “Fase lútea (estimativa).”. Sem fase estimada, vale o texto neutro.',
           'O resumo que ainda não saiu é refeito quando as tarefas mudam (cadastrar, editar, concluir, adiar ou o reajuste da HU15), ao abrir e ao voltar ao app. O resumo das 18h já vem sem as tarefas concluídas no dia.',
-          'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se a consulta das tarefas falhar ao voltar ao app, o resumo também não é reagendado com a lista antiga, que pode ter tarefas já concluídas ou não ter as novas. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
+          'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se a consulta das tarefas falhar ao voltar ao app, o resumo também não é reagendado com a lista antiga, que pode ter tarefas já concluídas ou não ter as novas: o resumo que já estava agendado continua de pé, com a lista de quando foi agendado. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
         ],
         pendencias: [
           'Validar com a cliente os horários das 10h e das 18h e se as tarefas atrasadas devem entrar no resumo.',
@@ -1317,7 +1308,7 @@ const DADOS = {
       ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras: validar na próxima reunião.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
         itens: [
           'O reajuste dispara com um novo registro de disposição (HU04) ou com a sinalização de sobrecarga (HU02), que conta como disposição baixa até o próximo registro.',
           'A lista do dia é recalculada com as regras de ordem da HU13.',
@@ -1359,7 +1350,8 @@ const DADOS = {
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       relacionadas: ['HU13'],
       criterios: [
-        'O cadastro só será considerado concluído quando a tarefa tiver título, prazo, prioridade e energia necessária registrados.'
+        'O cadastro só será considerado concluído quando a tarefa tiver título, prazo, prioridade e energia necessária registrados.',
+        'Ao informar a duração estimada, que é opcional, a usuária pode escolher 30 minutos, 45 minutos ou 1 hora, ou informar outro valor.'
       ]
     },
     {
@@ -1378,7 +1370,8 @@ const DADOS = {
       criterios: [
         'O adiamento só será considerado correto quando a tarefa aparecer na nova data com título, prioridade e prazo inalterados.',
         'O adiamento não deve gerar contador de falhas nem mensagem de cobrança.',
-        'A mudança de data feita pela usuária deve ser distinguida de uma movimentação automática de HU15; as condições de retorno automático estão definidas em HU15.'
+        'A mudança de data feita pela usuária deve ser distinguida de uma movimentação automática de HU15; as condições de retorno automático estão definidas em HU15.',
+        'Depois do adiamento, a tarefa deve mostrar a nova data planejada e o prazo final com rótulos que não se confundam.'
       ]
     },
     {
@@ -1410,7 +1403,8 @@ const DADOS = {
       nota: 'Fecha o laço mínimo de valor.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A conclusão só será considerada registrada quando a tarefa ficar marcada como concluída com a data de conclusão.'
+        'A conclusão só será considerada registrada quando a tarefa ficar marcada como concluída com a data de conclusão.',
+        'Ao concluir, o app deve mostrar uma mensagem de incentivo, sem comparação, contagem nem cobrança (HU22).'
       ]
     },
     {
@@ -1426,23 +1420,25 @@ const DADOS = {
       nota: '18 práticas com embasamento científico; guias interativos para respiração 4-7-8, respiração lenta, scan corporal, relaxamento progressivo e pausa de autocompaixão.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
-        'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
+        'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.',
+        'A prática de pausa sem tela deve ser apresentada como o compromisso de usar o celular só para o necessário naquele dia.',
+        'As sugestões do dia só serão consideradas apresentadas quando aparecerem na aba Acolhimento, três práticas por dia, as mesmas durante todo o dia.'
       ],
       regras: {
-        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 18 práticas e os guias vieram no PR #168 e o registro da prática feita no PR #163 (HU24), ainda aberto para a main. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. Na validação do MVP, em 25/11/2026, ela confirmou as práticas que se renovam a cada dia, citando respiração lenta e alongamento (43:14), e pediu trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia (44:28). A quantidade por dia e o teto de 10 minutos não foram discutidos, e o momento em que as sugestões aparecem não foi avaliado com a usuária.',
+        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 10 práticas novas e os guias vieram no PR #168, que foi integrado à branch do PR #163 (HU24). O #163 ainda está aberto: hoje a main tem as 8 práticas do PR #107, sem guias e sem o “Eu fiz!”, e o documento de referências das práticas ainda não está nela. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. Na validação do MVP, em 25/11/2026, ela confirmou as práticas que se renovam a cada dia, citando respiração lenta e alongamento (43:14), e pediu trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia (44:28). A quantidade por dia e o teto de 10 minutos não foram discutidos, e o momento em que as sugestões aparecem não foi avaliado com a usuária.',
         itens: [
           'Onde: na aba Acolhimento, quando a usuária abre a aba (PR #107). As sugestões não aparecem na tela Hoje nem chegam por notificação.',
           'Quando: 3 práticas por dia, as mesmas durante todo o dia no fuso da usuária. A seleção anda a cada dia, então dias seguidos não repetem prática e, com o tempo, todas aparecem (PR #107).',
           'Cada sugestão mostra o nome, o tempo que leva e como fazer. Nenhuma prática passa de 10 minutos, e o convite da aba diz: “Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.” (PR #107)',
-          'Conteúdo da primeira versão: as práticas e os guias descritos no papel no MVP desta história (PR #168), com as referências em docs/qualidade/hu21-sugestoes-acolhimento.md.',
-          'Interatividade: 5 práticas têm o botão “Iniciar”, que abre um guia passo a passo (PR #168). São elas: Respiração 4-7-8 e Respiração lenta, com um círculo animado que marca inspirar, segurar e expirar; Scan corporal, Relaxamento progressivo e Pausa de autocompaixão, com passos cronometrados e uma barra de progresso. Ao concluir o guia, a atividade é registrada. As demais práticas têm o botão “Eu fiz!” (PR #163).',
-          'A usuária pode guardar qualquer prática como favorita, e as favoritas aparecem numa seção própria abaixo das sugestões (PR #161, HU33).',
+          'Conteúdo da primeira versão. Na main, 8 práticas (PR #107): Respiração lenta, Alongamento curto, Pausa sem tela, Um copo de água, Caminhada curta, Música calma, Anotar três coisas e Compressa morna. Com o PR #163, entram mais 10 (PR #168): Respiração 4-7-8, Automassagem abdominal, Pernas na parede, Scan corporal, Chá de ervas, Escrita expressiva, Pausa de autocompaixão, Relaxamento progressivo, Olhar pela janela e Movimento livre, com as referências em docs/qualidade/hu21-sugestoes-acolhimento.md.',
+          'Interatividade, que chega com o PR #163 (HU24), fora do MVP e ainda aberto: 5 práticas têm o botão “Iniciar”, que abre um guia passo a passo (PR #168). Na Respiração 4-7-8, um círculo animado marca inspirar, segurar e expirar; na Respiração lenta, só inspirar e expirar; no Scan corporal, no Relaxamento progressivo e na Pausa de autocompaixão, passos cronometrados com uma barra de progresso. Ao concluir o guia, a atividade é registrada. As demais práticas têm o botão “Eu fiz!”.',
+          'A usuária pode guardar como favorita uma prática sugerida no dia, e as favoritas aparecem numa seção própria abaixo das sugestões (PR #161, HU33). A HU33 está fora do MVP.',
           'As sugestões não dependem da disposição, dos sintomas nem da fase do ciclo: a mesma data traz as mesmas 3 práticas.'
         ],
         pendencias: [
           'Implementar o pedido de 25/11/2026: trocar a Pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia.',
-          'Em 25/11/2026 a cliente confirmou as práticas de forma geral. As 10 práticas novas do PR #168 não foram avaliadas uma a uma, sobretudo Chá de ervas, Automassagem abdominal e Pernas na parede (issues #78 e #147).',
-          'Confirmar com a cliente a quantidade de 3 sugestões por dia e o teto de 10 minutos por prática (issue #78).',
+          'Em 25/11/2026 a cliente confirmou as práticas de forma geral. As 10 práticas novas do PR #168 não foram avaliadas uma a uma, sobretudo Chá de ervas, Automassagem abdominal e Pernas na parede (issue #147).',
+          'Confirmar com a cliente a quantidade de 3 sugestões por dia e o teto de 10 minutos por prática (issue #147).',
           'Decidir se as sugestões também devem aparecer em outro ponto da jornada, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga (HU02). Em 25/11/2026 surgiu um caso concreto: um botão para crise de ansiedade, com práticas de respiração e atenção, que pergunta se a usuária está melhorando (26:54). É um requisito novo, ainda fora da árvore.',
           'Avaliar com a usuária representativa o entendimento dos guias e da linguagem das práticas.'
         ]
@@ -1460,9 +1456,12 @@ const DADOS = {
       iteracao: 7,
       nota: 'Tom acolhedor que atravessa todo o percurso.',
       esforco: { esforco: 2, complexidade: 1, lacuna: 2, consolidado: '1,7' },
-      criterios: ['Nenhuma mensagem de acolhimento pode conter linguagem de cobrança ou de culpa.'],
+      criterios: [
+        'Nenhuma mensagem de acolhimento pode conter linguagem de cobrança ou de culpa.',
+        'A mensagem do dia só será considerada apresentada quando aparecer no cartão “Para hoje”, no topo da tela Hoje, ao abrir o app, a mesma durante todo o dia.'
+      ],
       regras: {
-        situacao: 'Como foi implementado no PR #116 (na main), registrado para a issue #158. Em 05/10/2026 a cliente disse que mensagens interativas de acolhimento completam o produto, e a HU22 subiu para Must, mas a forma dessa interatividade não foi detalhada com ela. O PR deixou a lista de mensagens e o momento de exibição como provisórios, à espera da cliente (issue #77), e nada foi avaliado com a usuária. Na validação do MVP, em 25/11/2026, a cliente pediu um estímulo ao concluir uma tarefa, como um sorriso ou um parabéns (41:08).',
+        situacao: 'Como foi implementado no PR #116 (na main), registrado para a issue #158. Em 05/10/2026 a cliente disse que mensagens interativas de acolhimento completam o produto, e a HU22 subiu para Must, mas a forma dessa interatividade não foi detalhada com ela. O PR deixou a lista de mensagens e o momento de exibição como provisórios, e nada foi avaliado com a usuária. Na validação do MVP, em 25/11/2026, a cliente pediu um estímulo ao concluir uma tarefa, como um sorriso ou um parabéns (41:08).',
         itens: [
           'Onde: num cartão com o rótulo “Para hoje”, no topo da tela Hoje, a primeira tela depois de entrar. Ele fica acima da sinalização de sobrecarga, do registro de disposição e do plano do dia. A mensagem não chega por notificação.',
           'Quando: uma mensagem por dia, a mesma durante todo o dia no fuso da usuária, e outra no dia seguinte, sem repetir em dias consecutivos. A troca acontece ao abrir ou voltar ao app depois da meia-noite.',
@@ -1471,8 +1470,8 @@ const DADOS = {
           'A mensagem não depende da disposição, dos sintomas, da sobrecarga nem da fase do ciclo. Enquanto carrega ou se a busca falhar, o cartão não aparece e não há mensagem de erro.'
         ],
         pendencias: [
-          'Interatividade: no MVP, a mensagem é só de leitura, e a interação com o acolhimento está nos guias e no “Eu fiz!” das sugestões (HU21 e HU24). Em 25/11/2026 a cliente indicou uma mensagem que reage à usuária: o estímulo ao concluir uma tarefa (HU20). Falta implementar esse estímulo e confirmar se, com ele, as “mensagens interativas” de 05/10 ficam atendidas, ou se a mensagem também deve reagir a um registro de disposição baixa ou à sinalização de sobrecarga.',
-          'Revisão das 8 mensagens e do momento de exibição pela cliente (issue #77).',
+          'Interatividade no MVP: o cartão da HU22 é só de leitura. O “Eu fiz!” (HU24) e as favoritas (HU33) estão fora do MVP. Falta decidir se o estímulo ao concluir uma tarefa, pedido pela cliente em 25/11/2026 (HU20, 41:08), entra no MVP como a interatividade das “mensagens interativas” de 05/10, e implementá-lo.',
+          'Revisão das 8 mensagens e do momento de exibição. Como a HU22 não é requisito de saúde, desde 30/11/2026 ela fica com a equipe e com a usuária representativa (issue #147).',
           'Avaliar com a usuária representativa a linguagem, o entendimento e o lugar do cartão na tela Hoje.'
         ]
       }
@@ -1654,7 +1653,7 @@ const DADOS = {
           'As escolhas ficam salvas na conta e valem em todos os aparelhos. A permissão do Android é de cada aparelho.',
           'Ao ligar Receber notificações, o app pede a permissão do Android. Se a usuária fechar o pedido sem escolher, a tela oferece Tentar permitir notificações. Quando o Android deixa de mostrar o pedido, depois de recusas, a tela leva às configurações do aparelho.',
           'Com Mostrar informações do ciclo desligado, as notificações não citam fase, sintomas nem disposição. Isso vale também para os avisos já agendados, que são reescritos com o texto neutro no mesmo horário.',
-          'Desligar Receber notificações cancela na hora os avisos agendados neste aparelho, e nos outros aparelhos na próxima sincronização. Religar não restaura os avisos cancelados. Sair da conta apaga os avisos agendados no aparelho.',
+          'Desligar Receber notificações cancela na hora os avisos agendados neste aparelho, e nos outros aparelhos na próxima sincronização. Religar não restaura os avisos cancelados, mas o app volta a agendar os próximos lembretes (HU03) e resumos (HU14). Sair da conta apaga os avisos agendados no aparelho.',
           'Uma mudança que protege mais (desligar as notificações ou as informações do ciclo) vale na hora no aparelho, mesmo antes da resposta do servidor. Ligar as informações do ciclo só vale depois de gravado.',
           'O payload das notificações leva só o tipo do aviso, nunca dados do ciclo.'
         ],
@@ -1872,7 +1871,7 @@ const DADOS = {
     { termo: 'Retrospectiva mensal', definicao: 'Consolidação, ao final de cada mês, das tarefas concluídas e das atividades de acolhimento realizadas no período.', historias: ['HU23'] },
     { termo: 'Relatório mensal', definicao: 'Consolidação completa do mês da usuária: fases do ciclo e menstruação, sintomas e disposição registrados e a retrospectiva mensal (tarefas concluídas e atividades de acolhimento).', historias: ['HU23', 'HU31', 'HU32'] },
     { termo: 'Relatório de sintomas', definicao: 'Histórico dos sintomas registrados, com intensidade e frequência, preparado para ser levado a uma consulta médica. Mais restrito que o relatório mensal.', historias: ['HU35'] },
-    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. Na primeira versão é numérico; a forma-alvo é a senha de pétalas.', historias: ['HU11'], rnfs: ['RNF09'] },
+    { termo: 'PIN', definicao: 'Credencial que protege o acesso à conta. A usuária escolhe informá-la pela senha de pétalas ou por números.', historias: ['HU11'], rnfs: ['RNF09'] },
     { termo: 'Senha de pétalas', definicao: 'Forma de informar o PIN pela sequência de toques nas pétalas de uma flor exibida na tela, como um desenho de desbloqueio em que as pétalas ocupam o lugar dos pontos.', historias: ['HU11'], rnfs: ['RNF09'] }
   ],
 
@@ -1947,6 +1946,12 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: nova data planejada e prazo final com rótulos que não se confundam.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2375 }
       }
     ],
     HU08: [
@@ -1993,6 +1998,12 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Detalhados campos, intensidades, frequência e correção como proposta.',
         motivo: 'Issue #38: alinhar o dado-fonte ao registro mais recente usado pelas regras do PR #49; não atribuir escalas à validação de 05/10.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critérios incluídos: novos sintomas (dor pélvica, dor na relação, alteração intestinal, dor nas pernas, inchaço generalizado), estado emocional e cor por intensidade. Regra incluída: a lista fica no essencial.',
+        motivo: 'Pedidos da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 287 }
       }
     ],
     HU10: [
@@ -2010,6 +2021,12 @@ const DADOS = {
         data: '16/11/2026',
         alteracao: 'Incluída no MVP, na Iteração 7, com regras propostas e pendências com a cliente.',
         motivo: 'Pedido da cliente na reunião de 05/10/2026 (aos 11:54) e decisão do grupo em 15/11/2026. Issue #121.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Regra 3 e critério ajustados: com ciclo regular, o calendário marca a provável data da próxima menstruação. A pendência sobre prever o próximo ciclo foi resolvida.',
+        motivo: 'Decisão da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2123 }
       }
     ],
     HU05: [
@@ -2087,6 +2104,12 @@ const DADOS = {
         data: '13/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteção das recomendações personalizadas.',
         motivo: 'Sugestão de Arthur Palhares na revisão do PR #54: HU09 utiliza fase e sintomas da usuária, portanto sua personalização deve integrar a verificação de acesso no DoD. Conteúdos informativos genéricos não precisam ser privados.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: conteúdo do que costuma aliviar para desânimo, tristeza e ansiedade e explicação de cada sintoma registrado.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2246 }
       }
     ],
     HU11: [
@@ -2094,6 +2117,13 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Escopo da v1 reduzido a PIN numérico; esforço de 3,0 → 1,0.',
         motivo: 'A senha de pétalas passou para entrega futura. É a única redução de escopo do MVP.'
+      },
+      {
+        data: '30/11/2026',
+        // Correção de texto, não efeito do risco: fica fora da tabela de riscos.
+        correcao: true,
+        alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
+        motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
       }
     ],
     HU13: [
@@ -2160,6 +2190,12 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: durações prontas de 30 minutos, 45 minutos ou 1 hora.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2452 }
       }
     ],
     HU19: [
@@ -2185,6 +2221,12 @@ const DADOS = {
         }
       },
       {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: a pausa sem tela vira o compromisso de usar o celular só para o necessário.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2668 }
+      },
+      {
         data: '30/11/2026',
         alteracao: 'Lista de práticas ampliada de 8 para 18 entradas; guia interativo para a respiração 4-7-8.',
         motivo: 'Práticas selecionadas com base em revisões sistemáticas e ensaios clínicos relevantes para saúde no ciclo menstrual (Jerath et al. 2015, Kim et al. 2018, Yang & Kim 2016, Kabat-Zinn 1990, Rahnama et al. 2012, Pennebaker 1997, Neff & Germer 2013, Jacobson 1938, Kaplan 1995, Koch et al. 2019). Referências completas em docs/qualidade/hu21-sugestoes-acolhimento.md no repositório.'
@@ -2192,7 +2234,12 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Registradas as regras de negócio e as decisões pendentes: onde e quando as sugestões aparecem e como a usuária interage com elas (guias, registro da prática feita e favoritas).',
-        motivo: 'Issue #158: descrever a jornada como foi implementada nos PRs #107, #161, #168 e #163, para a validação com a cliente e a usuária. A quantidade de 3 sugestões por dia e o teto de 10 minutos seguem pendentes com a cliente (issue #78). As decisões pendentes incluem o que a cliente pediu na validação do MVP de 25/11/2026: a troca da pausa sem tela e o botão para crise de ansiedade.'
+        motivo: 'Issue #158: descrever a jornada como foi implementada nos PRs #107, #161, #168 e #163, para a validação com a cliente e a usuária. A quantidade de 3 sugestões por dia e o teto de 10 minutos seguem pendentes com a cliente (issue #147). As decisões pendentes incluem o que a cliente pediu na validação do MVP de 25/11/2026: a troca da pausa sem tela e o botão para crise de ansiedade.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Critério incluído: as sugestões do dia aparecem na aba Acolhimento, três por dia, as mesmas durante todo o dia. Regras ajustadas para separar o que está na main (8 práticas, sem guias) do que chega com o PR #163, fora do MVP.',
+        motivo: 'Issue #158 e revisão do PR #177: a issue diz que os critérios não bastavam para confirmar o momento da exibição.'
       }
     ],
     HU22: [
@@ -2209,6 +2256,11 @@ const DADOS = {
         data: '30/11/2026',
         alteracao: 'Registradas as regras de negócio e as decisões pendentes: o cartão “Para hoje” no topo da tela Hoje, uma mensagem por dia, as 8 mensagens da primeira versão e o cartão só de leitura.',
         motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a interatividade pedida pela cliente em 05/10 ainda precisa ser confirmada com ela. Inclui o estímulo ao concluir uma tarefa, pedido na validação do MVP de 25/11/2026.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Critério incluído: a mensagem do dia aparece no cartão “Para hoje”, no topo da tela Hoje, ao abrir o app. A interatividade no MVP fica como decisão pendente: o cartão é só de leitura, e o “Eu fiz!” e as favoritas estão fora do MVP.',
+        motivo: 'Issue #158 e revisão do PR #177: a issue diz que os critérios não bastavam para confirmar o momento da exibição.'
       }
     ],
     HU26: [
@@ -2233,6 +2285,12 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Benefício diferenciado da recomendação contextual de conteúdo.',
         motivo: 'Explicitar que a consulta ensina a distinguir as quatro fases do ciclo.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: a consulta começa por como contar o ciclo, com a variação normal de até 3 dias.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 818 }
       }
     ],
     HU34: [
@@ -2349,6 +2407,12 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '25/11/2026',
+        alteracao: 'Critério incluído: mensagem de incentivo ao concluir a tarefa.',
+        motivo: 'Pedido da cliente na validação do MVP.',
+        video: { id: 'sPiu1lH9LpY', tempo: 2468 }
       }
     ],
     HU16: [
@@ -2566,8 +2630,124 @@ const DADOS = {
         { tempo: 628, tipo: 'Refinamento', texto: 'Ao aceitar os termos e voltar, o app reiniciou a entrada e ela precisou refazer o acesso. Os termos foram aceitos sem comentário.', historias: ['HU11'] },
         { tempo: 763, tipo: 'Refinamento', texto: 'Sugeriu dicas explicativas e um guia no primeiro acesso, especialmente para "Estou sobrecarregada".', historias: ['HU02'] }
       ]
+    },
+    // Os tempos vêm de uma transcrição automática da gravação; os textos
+    // resumem o que foi dito, sem citar falas.
+    {
+      id: 'sPiu1lH9LpY',
+      tipo: 'Transição · Validação com a cliente',
+      nome: 'Validação do MVP com a Dra. Cláudia',
+      meta: '25/11/2026 · Gravação de 53:00 · App demonstrado no emulador: conta, registro, ciclo, tarefas, acolhimento e PIN',
+      decisoes: [
+        { tempo: 230, tipo: 'Requisito novo', texto: 'A partir do histórico, prever o que a usuária pode sentir: se a enxaqueca se repete na TPM, avisar no mês seguinte, antes do registro.', historias: ['HU04', 'HU23'] },
+        { tempo: 244, tipo: 'Requisito novo', texto: 'Orientar a procurar uma ginecologista quando o fluxo intenso se repete todo mês.', historias: [] },
+        { tempo: 255, tipo: 'Confirmado', texto: 'Manter a intensidade dos sintomas em leve, moderada e intensa, para acompanhar se a dor vem crescendo.', historias: ['HU04'] },
+        { tempo: 287, tipo: 'Refinamento', texto: 'Incluir dor pélvica que não seja cólica e dor durante a relação sexual na lista de sintomas.', historias: ['HU04'] },
+        { tempo: 394, tipo: 'Requisito novo', texto: 'Registrar o que melhora o quadro (atividade física, jardinagem, pintura), perguntar se melhorou e sugerir de novo na próxima TPM.', historias: ['HU24', 'HU33'] },
+        { tempo: 421, tipo: 'Requisito novo', texto: 'Uma personagem que conversa com a usuária, como uma amiga, para criar vínculo.', historias: [] },
+        { tempo: 487, tipo: 'Decisão', texto: 'O app apoia e orienta, mas não substitui o médico: se ela fez tudo e não melhorou, orientar a procurar um médico.', historias: [] },
+        { tempo: 538, tipo: 'Decisão', texto: 'Não transformar o registro num questionário mensal: incluir só o essencial.', historias: ['HU04'] },
+        { tempo: 543, tipo: 'Requisito novo', texto: 'Registrar atividade física, alimentação e hidratação e relacionar com a melhora dos sintomas.', historias: [] },
+        { tempo: 609, tipo: 'Requisito novo', texto: 'Perguntar se a medicação aliviou e, no ciclo seguinte, lembrar de tomá-la antes (por exemplo, o anti-inflamatório um ou dois dias antes da cólica).', historias: ['HU30'] },
+        { tempo: 694, tipo: 'Requisito novo', texto: 'Dor de cabeça com aura ou cada vez mais intensa: orientar a procurar um neurologista ou um médico.', historias: [] },
+        { tempo: 755, tipo: 'Refinamento', texto: 'O relatório geral deixa escolher o período de 3, 6 ou 9 meses, com no mínimo 3 meses, que é o que dá dois ciclos.', historias: ['HU23', 'HU31'] },
+        { tempo: 779, tipo: 'Refinamento', texto: 'A cada 3 meses, registrar se o ciclo ficou regular, o que mudou na rotina (provas, fatores de estresse) e se o fluxo foi maior, menor ou igual.', historias: ['HU23', 'HU31'] },
+        { tempo: 818, tipo: 'Refinamento', texto: 'Ensinar a contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima, com variação normal de 3 dias antes ou depois.', historias: ['HU28', 'HU07'] },
+        { tempo: 934, tipo: 'Requisito novo', texto: 'Um diário de bordo só dela, com acontecimentos bons e ruins, para entender, por exemplo, um atraso depois de um aborrecimento.', historias: [] },
+        { tempo: 1364, tipo: 'Refinamento', texto: 'O ciclo tem intervalo e duração: registrar os dois.', historias: ['HU06', 'HU07'] },
+        { tempo: 1433, tipo: 'Refinamento', texto: 'Registrar o estado emocional do período: tristeza, felicidade, irritabilidade e ansiedade.', historias: ['HU04'] },
+        { tempo: 1453, tipo: 'Refinamento', texto: 'Separar os sintomas em pré, per e pós-menstruais, para ela reconhecer o comportamento em cada período.', historias: ['HU04', 'HU35'] },
+        { tempo: 1510, tipo: 'Refinamento', texto: 'Mostrar a intensidade com uma a três estrelinhas e registrar o fluxo (pouco, médio, intenso) com gotinhas ou corações.', historias: ['HU04', 'HU06'] },
+        { tempo: 1614, tipo: 'Requisito novo', texto: 'Um botão para crise de ansiedade, com práticas de respiração e atenção, perguntando se está melhorando. Sugestão da equipe, apoiada pela cliente.', historias: ['HU21'] },
+        { tempo: 1724, tipo: 'Requisito novo', texto: 'Cólica intensa ou que vem aumentando: orientar a procurar um médico, porque pode ser, por exemplo, endometriose.', historias: [] },
+        { tempo: 1798, tipo: 'Refinamento', texto: 'Cor da intensidade, além do texto: rosa bebê para leve, rosa médio para moderada e rosa choque para intensa.', historias: ['HU04'] },
+        { tempo: 1874, tipo: 'Confirmado', texto: 'Manter a opção "sem sintomas", porque nem todo mundo tem.', historias: ['HU04'] },
+        { tempo: 1888, tipo: 'Refinamento', texto: 'Incluir alteração intestinal (solta ou presa) e dor nas pernas; o inchaço é generalizado, na barriga e nas pernas.', historias: ['HU04'] },
+        { tempo: 2024, tipo: 'Refinamento', texto: 'Na explicação das fases, começar por "como contar o ciclo", para ela saber se ele é regular e de quanto é.', historias: ['HU28'] },
+        { tempo: 2049, tipo: 'Escopo', texto: 'A equipe confirmou que o produto não trata de relação sexual, risco de gravidez nem ovulação.', historias: ['HU05', 'HU28'] },
+        { tempo: 2123, tipo: 'Refinamento', texto: 'O calendário deve mostrar a provável data da próxima menstruação, marcada com um círculo, lembrando a variação de 3 dias.', historias: ['HU10'] },
+        { tempo: 2246, tipo: 'Refinamento', texto: 'Repetir o formato de "cólica: o que costuma aliviar" para desânimo, tristeza e ansiedade (exercício respiratório, caminhada).', historias: ['HU09', 'HU01'] },
+        { tempo: 2288, tipo: 'Refinamento', texto: 'Explicar o sintoma que ela registrou, por exemplo o inchaço.', historias: ['HU09'] },
+        { tempo: 2375, tipo: 'Refinamento', texto: 'Depois do adiamento, prazo e data planejada confundem: talvez mostrar "nova data" e "novo prazo".', historias: ['HU18', 'HU17'] },
+        { tempo: 2398, tipo: 'Refinamento', texto: 'Ao adiar, perguntar o motivo antes de confirmar e sugerir reprogramar. A cliente vê isso como responsabilizar, não cobrar; a equipe precisa conciliar com a regra de não cobrar.', historias: ['HU18'] },
+        { tempo: 2452, tipo: 'Refinamento', texto: 'Sugerir durações prontas para a tarefa: 30 minutos, 45 minutos ou uma hora.', historias: ['HU17'] },
+        { tempo: 2468, tipo: 'Refinamento', texto: 'Ao concluir uma tarefa, mostrar um estímulo, como um sorriso ou um parabéns.', historias: ['HU20', 'HU22'] },
+        { tempo: 2486, tipo: 'Requisito novo', texto: 'Um avatar que aparece e anima a usuária, no estilo do Duolingo. A equipe acha complexo para esta entrega.', historias: [] },
+        { tempo: 2594, tipo: 'Confirmado', texto: 'Práticas de acolhimento que se renovam a cada dia: respiração lenta, alongamento.', historias: ['HU21'] },
+        { tempo: 2668, tipo: 'Refinamento', texto: 'Trocar a "pausa sem tela" por um compromisso de usar o celular só para o necessário naquele dia.', historias: ['HU21'] },
+        { tempo: 2721, tipo: 'Confirmado', texto: 'Aprovou a senha de pétalas.', historias: ['HU11'] },
+        { tempo: 2733, tipo: 'Requisito novo', texto: 'O diário como "minhas anotações", parecido com as notas do celular, com figurinhas (flor, coração, bonequinho). A cliente gostou do nome "diário de bordo".', historias: [] },
+        { tempo: 2949, tipo: 'Refinamento', texto: 'Reforçou as cores por intensidade e sugeriu um gráfico de cores ao longo dos meses, para ela lembrar quando foi mais forte.', historias: ['HU04', 'HU23'] },
+        { tempo: 3054, tipo: 'Decisão', texto: 'Um único PIN para o app e para o diário, para não confundir.', historias: ['HU11'] },
+        { tempo: 3066, tipo: 'Refinamento', texto: 'Em vez de escolher cores, desenhar a própria flor (número de pétalas, juntas ou separadas) como senha.', historias: ['HU11'] }
+      ]
     }
   ],
+
+  // Validação com a cliente, decidida em 30/11/2026: só os requisitos de saúde
+  // (sintomas, ciclo e fases, conteúdos e orientações de saúde, medicações e
+  // diagnósticos) são validados com a Dra. Cláudia. A validação é do requisito,
+  // no refinamento ou numa reunião, e não trava o DoR nem o DoD. As demais
+  // histórias são validadas pela equipe e não aparecem aqui.
+  //   situacao: 'Validado', 'Em parte' (o requisito sim, um conteúdo ou modelo
+  //   ainda não) ou 'Pendente'.
+  //   evidencias: reunião (código do vídeo) e momento, em segundos.
+  validacaoCliente: {
+    decididoEm: '30/11/2026',
+    historias: {
+      HU01: { situacao: 'Em parte', nota: 'A consulta foi mostrada em 25/11/2026; os sintomas listados em cada fase ainda precisam da revisão dela.', evidencias: [{ reuniao: 'sPiu1lH9LpY', tempo: 1996 }] },
+      HU04: { situacao: 'Validado', nota: 'A lista de sintomas foi revista em 05/10/2026 e em 25/11/2026, e a intensidade foi confirmada. Os ajustes de 25/11 estão a implementar.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 200 }, { reuniao: 'sPiu1lH9LpY', tempo: 255 }, { reuniao: 'sPiu1lH9LpY', tempo: 1888 }] },
+      HU05: { situacao: 'Pendente', nota: 'O modelo de cálculo das fases (método, limites de cada fase e durações aceitas) ainda precisa da revisão dela.', evidencias: [] },
+      HU06: { situacao: 'Validado', nota: 'Registrar a duração da menstruação e o fluxo, pedidos em 25/11/2026, está em decisão.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 514 }, { reuniao: 'sPiu1lH9LpY', tempo: 1364 }] },
+      HU07: { situacao: 'Validado', nota: '', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 378 }, { reuniao: 'sPiu1lH9LpY', tempo: 818 }] },
+      HU09: { situacao: 'Em parte', nota: 'O requisito e o formato foram aprovados, mas os conteúdos são rascunhos e ainda precisam da revisão dela (PR #120).', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 748 }, { reuniao: 'sPiu1lH9LpY', tempo: 2246 }] },
+      HU10: { situacao: 'Validado', nota: 'A provável data da próxima menstruação, pedida em 25/11/2026, está a implementar.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 714 }, { reuniao: 'sPiu1lH9LpY', tempo: 2123 }] },
+      HU21: { situacao: 'Validado', nota: '', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 286 }, { reuniao: 'sPiu1lH9LpY', tempo: 2594 }] },
+      HU28: { situacao: 'Em parte', nota: 'Ela pediu começar por como contar o ciclo; o conteúdo de cada fase ainda precisa da revisão dela.', evidencias: [{ reuniao: 'sPiu1lH9LpY', tempo: 2024 }] },
+      HU08: { situacao: 'Pendente', nota: '', evidencias: [] },
+      HU23: { situacao: 'Em parte', nota: 'Ela pediu o intervalo entre ciclos e um período de 3, 6 ou 9 meses; o conteúdo completo do relatório ainda não foi validado.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 865 }, { reuniao: 'sPiu1lH9LpY', tempo: 755 }] },
+      HU30: { situacao: 'Pendente', nota: 'Em 25/11/2026 ela sugeriu lembrar da medicação que aliviou; o cadastro em si não foi avaliado.', evidencias: [] },
+      HU31: { situacao: 'Em parte', nota: 'Ela pediu comparar a cada 3 meses; a comparação em si não foi avaliada.', evidencias: [{ reuniao: 'sPiu1lH9LpY', tempo: 779 }] },
+      HU34: { situacao: 'Pendente', nota: '', evidencias: [] },
+      HU35: { situacao: 'Pendente', nota: '', evidencias: [] }
+    }
+  },
+
+  // Pedidos da cliente sobre histórias que já existem, na validação de 25/11/2026.
+  // situacao:
+  //   'A implementar'  o critério ou a regra da história já foi atualizado; falta o app.
+  //   'Para depois'    fica registrado, sem mudar a história agora.
+  //   'Em decisão'     a equipe precisa decidir antes de mudar a história.
+  // Os pedidos de requisitos novos (diário de bordo, avatar, botão de crise,
+  // previsão de sintomas, hábitos, alertas para procurar o médico) ficam só na
+  // reunião até a equipe decidir onde entram na árvore.
+  pedidosCliente: {
+    reuniao: 'sPiu1lH9LpY',
+    data: '25/11/2026',
+    itens: [
+      { tempo: 287, historias: ['HU04'], situacao: 'A implementar', texto: 'Incluir dor pélvica que não seja cólica, dor durante a relação sexual, alteração intestinal (solta ou presa) e dor nas pernas; o inchaço passa a ser generalizado.' },
+      { tempo: 1433, historias: ['HU04'], situacao: 'A implementar', texto: 'Registrar o estado emocional: tristeza e felicidade, além da irritabilidade e da ansiedade.' },
+      { tempo: 1798, historias: ['HU04'], situacao: 'A implementar', texto: 'Cor por intensidade, em tons de rosa do mais claro ao mais forte, além do texto.' },
+      { tempo: 1510, historias: ['HU04'], situacao: 'Para depois', texto: 'Mostrar a intensidade com uma a três estrelinhas.' },
+      { tempo: 1453, historias: ['HU04', 'HU35'], situacao: 'Para depois', texto: 'Separar os sintomas em pré, per e pós-menstruais. Muda o modelo do registro e do relatório.' },
+      { tempo: 1364, historias: ['HU06', 'HU07'], situacao: 'Em decisão', texto: 'O ciclo tem intervalo e duração: registrar também quantos dias dura a menstruação.' },
+      { tempo: 1510, historias: ['HU06'], situacao: 'Em decisão', texto: 'Registrar o fluxo da menstruação: pouco, médio ou intenso.' },
+      { tempo: 2123, historias: ['HU10'], situacao: 'A implementar', texto: 'Marcar com um círculo a provável data da próxima menstruação, lembrando a variação de até 3 dias.' },
+      { tempo: 818, historias: ['HU28'], situacao: 'A implementar', texto: 'Começar por como contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima.' },
+      { tempo: 2246, historias: ['HU09', 'HU01'], situacao: 'A implementar', texto: 'Repetir o formato de "cólica: o que costuma aliviar" para desânimo, tristeza e ansiedade, e explicar o sintoma registrado.' },
+      { tempo: 2452, historias: ['HU17'], situacao: 'A implementar', texto: 'Sugerir durações prontas: 30 minutos, 45 minutos ou 1 hora.' },
+      { tempo: 2375, historias: ['HU18'], situacao: 'A implementar', texto: 'Depois do adiamento, deixar clara a diferença entre a nova data e o prazo.' },
+      { tempo: 2398, historias: ['HU18'], situacao: 'Em decisão', texto: 'Perguntar o motivo antes de confirmar o adiamento. Precisa ser conciliado com o critério de não gerar cobrança.' },
+      { tempo: 2468, historias: ['HU20', 'HU22'], situacao: 'A implementar', texto: 'Mostrar um parabéns ao concluir a tarefa.' },
+      { tempo: 2668, historias: ['HU21'], situacao: 'A implementar', texto: 'Trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia.' },
+      { tempo: 3066, historias: ['HU11'], situacao: 'Para depois', texto: 'Desenhar a própria flor (número de pétalas, juntas ou separadas) como senha, em vez de escolher cores. Muda o RNF09.' },
+      { tempo: 755, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'Relatório com período escolhido de 3, 6 ou 9 meses, com no mínimo 3 meses.' },
+      { tempo: 779, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'A cada 3 meses: se o ciclo ficou regular, o que mudou na rotina e se o fluxo foi maior, menor ou igual.' },
+      { tempo: 2949, historias: ['HU23'], situacao: 'Para depois', texto: 'Gráfico de cores ao longo dos meses, para lembrar quando os sintomas foram mais fortes.' },
+      { tempo: 394, historias: ['HU24', 'HU33'], situacao: 'Para depois', texto: 'Registrar o que melhorou o quadro e sugerir de novo na próxima TPM.' },
+      { tempo: 609, historias: ['HU30'], situacao: 'Para depois', texto: 'Perguntar se a medicação aliviou e lembrar de tomá-la antes no ciclo seguinte.' }
+    ]
+  },
 
   // Vídeos de apresentação das entregas (código do vídeo no YouTube).
   apresentacoes: [
@@ -2988,6 +3168,65 @@ const DADOS = {
     { nome: 'Iteração 8', inicio: '2026-11-24', fim: '2026-11-30', fechamento: false },
     { nome: 'Fechamento R4', inicio: '2026-12-01', fim: '2026-12-10', fechamento: true }
   ],
+
+  // Página do MVP: a jornada, as ligações entre as etapas e o que falta em cada
+  // história. Implementada, verificada e avaliada não são guardadas aqui: saem do
+  // registro do DoD (aplicacaoDod) e do quadro, para não ficarem em dois lugares.
+  mvp: {
+    // Versão a que a situação da página se refere.
+    versao: 'main em 16/11/2026, com os PRs das 23 histórias integrados (o último é o PR #120)',
+    atualizadoEm: '30/11/2026',
+    jornada: [
+      { titulo: 'Cria uma conta protegida', historias: ['HU25', 'HU12', 'HU11', 'HU26', 'HU36'] },
+      { titulo: 'Entende seu ciclo', historias: ['HU06', 'HU07', 'HU05', 'HU10', 'HU01', 'HU09', 'HU28'] },
+      { titulo: 'Registra como se sente hoje', historias: ['HU04'] },
+      { titulo: 'Recebe tarefas coerentes com a disposição', historias: ['HU17', 'HU16', 'HU18', 'HU19', 'HU20', 'HU13'] },
+      { titulo: 'Vê a lista se reorganizar ao sinalizar sobrecarga', historias: ['HU02', 'HU15'] }
+    ],
+    // Aparecem ao longo do percurso; o momento exato ainda está em aberto (issue #158).
+    emTodoOPercurso: ['HU21', 'HU22'],
+    // Cada ligação entre etapas, com o teste de integração da API (apps/api/test, na main) que a mostra.
+    ligacoes: [
+      {
+        de: 'HU04', para: 'HU13',
+        comportamento: 'A recomendação do dia usa a disposição do registro mais recente do dia. Sem registro, assume disposição média.',
+        evidencia: 'recomendacao.e2e-spec.ts: "usa o registro mais recente do dia" e "sem registro no dia, assume disposição média".'
+      },
+      {
+        de: 'HU04', para: 'HU15',
+        comportamento: 'Depois do registro, a tarefa acima da disposição com prazo à frente passa para amanhã, com o mesmo prazo. Corrigir o registro também reajusta a lista, e a usuária pode desfazer no mesmo dia.',
+        evidencia: 'reajuste.e2e-spec.ts: "depois do registro, a tarefa acima da disposição com prazo à frente passa para amanhã com o mesmo prazo", "a correção do registro vigente também reajusta a lista" e o bloco "desfazer no mesmo dia".'
+      },
+      {
+        de: 'HU02', para: 'HU15',
+        comportamento: 'Sinalizar sobrecarga vale como disposição baixa até o próximo registro, e o reajuste usa essa disposição.',
+        evidencia: 'sobrecarga.e2e-spec.ts: "sem registro no dia, a recomendação considera disposição baixa" e "CheckinService.disposicaoVigente, contrato com o reajuste da HU15, já devolve baixa".'
+      },
+      {
+        de: 'HU05', para: 'HU13',
+        comportamento: 'Limite da primeira versão: a fase do ciclo é mostrada à usuária, mas não entra no cálculo da recomendação.',
+        evidencia: 'recomendacao.e2e-spec.ts: "a fase do ciclo não entra no cálculo".'
+      }
+    ],
+    // O que ainda falta em cada história. A validação com a cliente, só nos requisitos de saúde, fica em validacaoCliente.
+    pendencias: {
+      HU36: 'Não tem critérios de aceitação registrados e está reprovada no critério 1 do DoD. A exclusão tem teste (exclusao-conta.e2e-spec.ts), mas falta definir confirmação, o que acontece com a conta e os dados, falha e encerramento da sessão (issue #154).',
+      HU05: 'O DoD está reprovado no critério 1 com base num texto antigo do critério, que exigia o modelo validado pela cliente. O critério atual pede o modelo proposto pela equipe, e desde 30/11/2026 a validação com a cliente fica fora do DoD: falta reconferir o critério 1. A revisão do modelo (método, limites de cada fase e durações aceitas) pela cliente continua pendente, por ser requisito de saúde.',
+      HU10: 'Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
+      HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120).',
+      HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
+      HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela.',
+      HU13: 'As regras de ordenação são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
+      HU15: 'As regras do reajuste são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
+    },
+    // Itens que a apresentação do MVP à cliente e à usuária precisa mostrar.
+    limites: [
+      'No MVP, a adaptação das tarefas vem da disposição registrada pela usuária. A fase do ciclo é acompanhada e mostrada, mas não entra na ordenação.',
+      'A fase é sempre uma estimativa e pode não aparecer: sem data válida, com ciclo irregular ou fora de 21 a 35 dias, o app informa "fase não estimada" e o motivo.',
+      'O PIN pode ser de pétalas ou numérico, à escolha da usuária. Desenhar a própria flor como senha, pedido de 25/11/2026, fica para depois.',
+      'Os tempos de resposta (RNF06, RNF07 e RNF08) ainda não foram medidos, e o ensaio em aparelho Android físico (RNF10) ainda não foi feito.'
+    ]
+  },
 
   // Composição do MVP pela matriz valor × esforço (Priorização).
   quadrantesMvp: [
