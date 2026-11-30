@@ -3,6 +3,7 @@ import { SplashScreen, Stack } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { AppState } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SessaoProvider, useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
@@ -25,12 +26,14 @@ focusManager.setEventListener((aoMudarFoco) => {
 
 export default function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <SessaoProvider>
-        <StatusBar style="dark" />
-        <Navegacao />
-      </SessaoProvider>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <SessaoProvider>
+          <StatusBar style="dark" />
+          <Navegacao />
+        </SessaoProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -28,6 +28,7 @@ import { FundoMare } from './fundos/fundo-mare';
 import { FundoPapel } from './fundos/fundo-papel';
 import { curvaSuave, duracoes, molaSuave, molaToque, useMovimentoReduzido } from './movimento';
 import { Pressionavel } from './pressionavel';
+import { PuxarParaAtualizar } from './puxar-para-atualizar';
 import { cores, espaco, larguraMaxima, raio } from './tema';
 
 // Numa aba, a barra de abas já ocupa a margem inferior do aparelho.
@@ -42,25 +43,36 @@ export function Tela({
   noTopo,
   fundo,
   corDaFase = cores.rose,
+  aoAtualizar,
 }: PropsWithChildren<{
   naAba?: boolean;
   noTopo?: boolean;
   fundo?: 'mare' | 'ceu' | 'papel';
   corDaFase?: string;
+  /** Liga o puxar para atualizar (a lua); refaz as consultas da tela. */
+  aoAtualizar?: () => Promise<unknown>;
 }>) {
+  const miolo = (
+    <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>
+      {fundo === 'ceu' && <FundoCeu />}
+      {children}
+    </View>
+  );
+  const estiloRolagem = [styles.rolagem, noTopo && styles.rolagemNoTopo];
   return (
     <SafeAreaView
       style={styles.tela}
       edges={naAba ? ['top', 'left', 'right'] : undefined}>
       {fundo === 'papel' && <FundoPapel />}
-      <ScrollView
-        contentContainerStyle={[styles.rolagem, noTopo && styles.rolagemNoTopo]}
-        keyboardShouldPersistTaps="handled">
-        <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>
-          {fundo === 'ceu' && <FundoCeu />}
-          {children}
-        </View>
-      </ScrollView>
+      {aoAtualizar ? (
+        <PuxarParaAtualizar aoAtualizar={aoAtualizar} contentContainerStyle={estiloRolagem}>
+          {miolo}
+        </PuxarParaAtualizar>
+      ) : (
+        <ScrollView contentContainerStyle={estiloRolagem} keyboardShouldPersistTaps="handled">
+          {miolo}
+        </ScrollView>
+      )}
       {fundo === 'mare' && <FundoMare cor={corDaFase} />}
     </SafeAreaView>
   );

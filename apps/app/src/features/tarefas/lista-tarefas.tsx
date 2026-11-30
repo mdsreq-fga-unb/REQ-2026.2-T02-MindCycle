@@ -1,12 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { router } from 'expo-router';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { dataLocal, formatarDataBr, type Tarefa } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
 import { Botao, Confirmacao, Texto } from '@/ui/componentes';
+import { duracoes } from '@/ui/movimento';
 import { cores, espaco, raio } from '@/ui/tema';
 import { FormularioAdiamento } from './formulario-adiamento';
+
+const transicao = LinearTransition.duration(duracoes.layout);
 
 /** HU17. A ordem é a da API; a recomendação do dia (HU13) fica na aba Hoje. */
 export function ListaTarefas({
@@ -37,9 +41,14 @@ export function ListaTarefas({
     );
   }
   return (
-    <View style={styles.lista}>
+    <Animated.View style={styles.lista} layout={transicao}>
       {tarefas.map((tarefa) => (
-        <View key={tarefa.id} style={styles.cartao}>
+        <Animated.View
+          key={tarefa.id}
+          style={styles.cartao}
+          entering={FadeIn.duration(duracoes.curta)}
+          exiting={FadeOut.duration(duracoes.curta)}
+          layout={transicao}>
           <Texto style={styles.destaque}>{tarefa.titulo}</Texto>
           {tarefa.concluidaEm && (
             <Texto suave>
@@ -95,9 +104,9 @@ export function ListaTarefas({
                 }}
               />
             ))}
-        </View>
+        </Animated.View>
       ))}
-    </View>
+    </Animated.View>
   );
 }
 

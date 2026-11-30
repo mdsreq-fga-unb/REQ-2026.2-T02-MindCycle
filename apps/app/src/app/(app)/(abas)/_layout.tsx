@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { textos } from '@/textos';
+import { BarraDeAbas } from '@/ui/barra-de-abas';
 import { cores } from '@/ui/tema';
 
 type Icone = Extract<SymbolViewProps['name'], object>;
@@ -13,6 +14,7 @@ type Icone = Extract<SymbolViewProps['name'], object>;
 export default function AbasLayout() {
   return (
     <Tabs
+      tabBar={(props) => <BarraDeAbas {...props} />}
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: cores.ground },

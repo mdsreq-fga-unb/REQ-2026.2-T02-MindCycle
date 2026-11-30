@@ -7,6 +7,7 @@ import { PlanoDoDia } from "@/features/plano-do-dia/plano-do-dia";
 import { CartaoSobrecarga } from "@/features/sobrecarga/cartao-sobrecarga";
 import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from "@/textos";
+import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { Tela, Titulo } from "@/ui/componentes";
 import { curvaSuave, duracoes, useMovimentoReduzido } from '@/ui/movimento';
 
@@ -37,6 +38,7 @@ function Entrada({ indice, animar, children }: { indice: number; animar: boolean
 // as tarefas do dia da HU13. O reajuste pela disposição (HU15) entra nesta mesma lista.
 export default function Hoje() {
   const corDaFase = useCorDaFaseHoje();
+  const atualizar = useAtualizarTela();
   const reduzido = useMovimentoReduzido();
   // Decidido uma vez, na montagem; a marca só sobe depois, para o render não mutar o módulo.
   const [primeira] = useState(() => !jaEntrou);
@@ -45,7 +47,7 @@ export default function Hoje() {
   }, []);
   const animar = primeira && !reduzido;
   return (
-    <Tela naAba fundo="mare" corDaFase={corDaFase}>
+    <Tela naAba aoAtualizar={atualizar} fundo="mare" corDaFase={corDaFase}>
       <Entrada indice={0} animar={animar}>
         <Titulo>{textos.hoje.titulo}</Titulo>
       </Entrada>
