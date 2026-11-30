@@ -82,7 +82,7 @@
     },
     {
       id: 'pin', nome: 'PIN', fluxo: 'entrada', hus: ['HU11'],
-      notas: ['O PIN protege a abertura do app.'],
+      notas: ['Versão inicial (MVP): PIN numérico de 4 dígitos, no teclado.', 'O PIN protege a abertura do app.', 'A senha de pétalas é a evolução: ver a tela PIN com pétalas.'],
       elementos: [
         { t: 'espaco' },
         { t: 'pin', rotulo: 'Digite seu PIN', cheios: 2 },
@@ -90,6 +90,18 @@
         { t: 'espaco' },
         { t: 'botao', x: 'Entrar', vai: 'hoje' },
         { t: 'botao', x: 'Esqueci meu PIN', vai: 'recuperar', tipo: 'texto' }
+      ]
+    },
+    {
+      id: 'pin-petalas', nome: 'PIN com pétalas (evolução)', fluxo: 'entrada', hus: ['HU11'],
+      notas: ['Evolução (RNF09), fora da versão inicial: 4 toques em 6 pétalas, com repetição.', 'No app construído, a usuária escolhe entre este PIN e o numérico.'],
+      elementos: [
+        { t: 'espaco' },
+        { t: 'pin', rotulo: 'Toque nas pétalas da sua sequência', cheios: 2 },
+        { t: 'petalas' },
+        { t: 'espaco' },
+        { t: 'botao', x: 'Entrar', vai: 'hoje' },
+        { t: 'botao', x: 'Usar PIN numérico', vai: 'pin', tipo: 'texto' }
       ]
     },
     {
@@ -138,7 +150,7 @@
     },
     {
       id: 'hoje-leve', nome: 'Dia reajustado', fluxo: 'hoje', hus: ['HU02', 'HU15', 'HU22'], aba: 'Hoje',
-      notas: ['Fica o que tem prazo hoje; o resto vai para os próximos dias, sem mudar o prazo.', 'Desfazer devolve o dia como era.'],
+      notas: ['Fica o que tem prazo hoje; o resto vai para os próximos dias, sem mudar o prazo.', 'Desfazer devolve o dia como era.', 'Versão testada com a usuária em 05/10. No app, a opção de pausa saiu daqui e o desfazer passou a ser por tarefa: ver Engenharia de requisitos.'],
       elementos: [
         { t: 'cap', x: 'Dia mais leve' },
         { t: 'titulo', x: 'Só o essencial hoje' },
@@ -377,6 +389,8 @@
       case 'pin':
         return '<div class="wf-pin"><span class="wf-rotulo">' + esc(e.rotulo) + '</span><div>' +
           [0, 1, 2, 3].map((i) => '<i class="' + (i < e.cheios ? 'on' : '') + '"></i>').join('') + '</div></div>';
+      case 'petalas':
+        return '<div class="wf-petalas" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map((n) => '<span>' + n + '</span>').join('') + '</div>';
       case 'teclado':
         return '<div class="wf-teclado" aria-hidden="true">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫']
           .map((k) => '<span' + (k ? '' : ' class="vazia"') + '>' + k + '</span>').join('') + '</div>';

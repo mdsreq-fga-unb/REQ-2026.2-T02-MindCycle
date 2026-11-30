@@ -136,6 +136,8 @@ a.wf-botao[href]:hover, .wf-linha:hover, .wf-tarefa:hover, .wf-lista a:hover { b
 .wf-teclado { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 22px; padding: 0 12px; }
 .wf-teclado span { display: grid; place-items: center; height: 38px; border: 1.5px solid var(--wf-traco); border-radius: 50%; font-size: 14px; font-weight: 700; }
 .wf-teclado span.vazia { border: 0; }
+.wf-petalas { display: grid; grid-template-columns: repeat(3, 52px); justify-content: center; gap: 8px 14px; }
+.wf-petalas span { display: grid; place-items: center; height: 52px; border: 1.5px solid var(--wf-traco); border-radius: 50% 50% 50% 8px; font-size: 13px; font-weight: 700; }
 
 .wf-aviso { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border: 1.5px dashed var(--wf-tinta); border-radius: 10px; }
 .wf-aviso a { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }

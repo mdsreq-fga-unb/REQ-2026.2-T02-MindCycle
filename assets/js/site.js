@@ -334,6 +334,12 @@ const MC = (() => {
             (h.regras.origem ? '<p><a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/' +
               esc(h.regras.origem) + '" target="_blank" rel="noopener">Origem: PR #' + esc(h.regras.origem) + '</a></p>' : '') +
             '<ol class="ol">' + h.regras.itens.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>' +
+            (h.regras.cenarios
+              ? '<h3 style="margin-top: 16px">Cenários de verificação</h3>' +
+                (h.regras.justificativa ? '<p class="note" style="margin: 0 0 8px">' + esc(h.regras.justificativa) + '</p>' : '') +
+                '<ol class="ol">' + h.regras.cenarios.map((c) =>
+                  '<li><b>' + esc(c.tipo) + ': ' + esc(c.nome) + '.</b> Dado ' + esc(c.dado) + ', quando ' + esc(c.quando) +
+                  ', então ' + esc(c.entao) + '.</li>').join('') + '</ol>' : '') +
             (h.regras.pendencias
               ? '<h3 style="margin-top: 16px">Decisões pendentes</h3><ul class="ol">' +
                 h.regras.pendencias.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '')
