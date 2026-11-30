@@ -57,14 +57,14 @@ framework de gerenciamento **Kanban**, com iterações de duas semanas.
 
 | Release | Unidade | Período | Entrega | Data |
 |---|---|---|---|---|
-| 1 | Unidade 1 | 11/08 – 14/09/2026 | Documento de Visão do Produto e Projeto, v1.0 | 08/09/2026 |
-| 2 | Unidade 2 | 15/09 – 19/10/2026 | Requisitos, DoR e DoD, backlog priorizado e MVP delimitado | 13/10/2026 |
+| 1 | Unidade 1 | 11/08 – 14/09/2026 | Documento de Visão 1.0 publicado | 07/09/2026 |
+| 2 | Unidade 2 | 15/09 – 19/10/2026 | Requisitos, rastreabilidade, DoR e DoD, backlog priorizado e MVP delimitado | 13/10/2026 |
 | 3 | Unidade 3 | 20/10 – 23/11/2026 | Incrementos funcionais verificados e validados | 17/11/2026 |
 | 4 | Unidade 4 | 24/11 – 10/12/2026 | MVP integrado e homologado, Documento de Visão consolidado | 01/12/2026 |
 
 Até o fim da Release 2 o trabalho é de Engenharia de Requisitos; os incrementos funcionais
 começam na Release 3. O [cronograma completo](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/cronograma/)
-traz cada iteração, as entregas esperadas e o que o cliente valida em cada ciclo.
+traz cada iteração, as entregas esperadas e o que é validado em cada ciclo.
 
 ## Tecnologias
 
