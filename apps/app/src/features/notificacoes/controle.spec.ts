@@ -22,6 +22,7 @@ function agendadorFalso(permissao: EstadoPermissao = 'concedida') {
     }),
     pendentes: jest.fn(async () => [...agendadas.keys()]),
     cancelarTodos: jest.fn(async () => agendadas.clear()),
+    aoEntregar: jest.fn(() => () => {}),
   };
   return agendador;
 }
@@ -207,6 +208,20 @@ describe('Controle de notificações (HU29)', () => {
 
       expect(resultado).toEqual({ agendada: false, motivo: 'aguardando-entrega' });
       expect(agendador.agendadas.get('lembrete-12h')?.em).toEqual(gatilho.em);
+    });
+
+    it('quem chama pode pedir para substituir o atrasado (HU03: o dia já tem registro)', async () => {
+      const prefs = { ativas: true, detalhesDoCiclo: false };
+      await controle.agendar(lembrete, gatilho, prefs, 'lembrete-12h');
+      agora = gatilho.em.getTime() + 60 * 1000;
+      const amanha = { em: new Date('2026-12-02T12:00:00Z') };
+
+      const resultado = await controle.agendar(lembrete, amanha, prefs, 'lembrete-12h', {
+        substituirAtrasado: true,
+      });
+
+      expect(resultado).toEqual({ agendada: true, id: 'lembrete-12h' });
+      expect(agendador.agendadas.get('lembrete-12h')?.em).toEqual(amanha.em);
     });
 
     it('entregue, ou vencido há mais que a tolerância, o aviso dá lugar ao próximo', async () => {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, waitFor } from '@testing-library/react-native';
+import { act, render, waitFor } from '@testing-library/react-native';
 import {
   FASES,
   type Checkin,
@@ -28,6 +28,7 @@ jest.mock('./agendador', () => ({
     cancelar: jest.fn(),
     pendentes: jest.fn(),
     cancelarTodos: jest.fn(),
+    aoEntregar: jest.fn(),
   },
 }));
 jest.mock('./registro', () => {
@@ -85,6 +86,12 @@ async function abrirApp() {
   );
 }
 
+/** O corpo do último aviso agendado para um horário, ou undefined. */
+function corpoAgendadoAs(hora: number) {
+  const doHorario = agendador.agendar.mock.calls.filter(([, , id]) => id === idLembrete(hora));
+  return (doHorario.at(-1)?.[0] as NotificacaoComposta | undefined)?.corpo;
+}
+
 /** O último aviso agendado para um horário do lembrete. */
 async function agendadoAs(hora: number) {
   const doHorario = () => agendador.agendar.mock.calls.filter(([, , id]) => id === idLembrete(hora));
@@ -119,9 +126,16 @@ describe('conteudoLembrete (HU03, RNF01)', () => {
 });
 
 describe('useAgendarLembrete (HU03)', () => {
+  // O ouvinte de entregas que o hook registrou, para simular um lembrete entregue.
+  let entregar: (tipo: string | undefined) => void = () => {};
+
   beforeEach(() => {
     jest.clearAllMocks();
     agora = AGORA;
+    agendador.aoEntregar.mockImplementation((ouvinte) => {
+      entregar = ouvinte;
+      return () => {};
+    });
     agendador.permissao.mockResolvedValue('concedida');
     agendador.agendar.mockImplementation(async (_n, _g, id) => id);
     agendador.cancelar.mockResolvedValue();
@@ -158,6 +172,70 @@ describe('useAgendarLembrete (HU03)', () => {
     expect((await agendadoAs(20)).em).toEqual(new Date(2026, 11, 1, 20, 0));
   });
 
+  it('ao voltar no dia seguinte, um registro de ontem no cache não pula os lembretes de hoje', async () => {
+    consultar.preferencias.mockResolvedValue(preferencias(true, false));
+    const ontem = { ...CHECKIN, id: 'c0', dataLocal: '2026-11-29' };
+    consultar.checkins.mockResolvedValue({ vigente: ontem, registros: [ontem] });
+    await abrirApp();
+    expect((await agendadoAs(12)).em).toEqual(new Date(2026, 10, 30, 12, 0));
+    expect((await agendadoAs(20)).em).toEqual(new Date(2026, 10, 30, 20, 0));
+  });
+
+  describe('lembrete atrasado pelo Android', () => {
+    const MEIO_DIA = new Date(2026, 10, 30, 12, 0);
+    let relogio: ReturnType<typeof jest.spyOn>;
+
+    afterEach(() => relogio.mockRestore());
+
+    beforeEach(async () => {
+      // O lembrete das 12h ainda não saiu às 12h02. O controle (HU29) também
+      // lê o relógio, para saber há quanto tempo o aviso venceu.
+      agora = new Date(2026, 10, 30, 12, 2);
+      relogio = jest.spyOn(Date, 'now').mockReturnValue(agora.getTime());
+      await registroDoAparelho.guardar({
+        id: idLembrete(12),
+        conteudo: conteudoLembrete(null),
+        em: MEIO_DIA.toISOString(),
+      });
+      agendador.pendentes.mockResolvedValue([idLembrete(12)]);
+      consultar.preferencias.mockResolvedValue(preferencias(true, false));
+    });
+
+    it('sem registro no dia, fica de pé até sair', async () => {
+      await abrirApp();
+      await agendadoAs(20);
+      expect(corpoAgendadoAs(12)).toBeUndefined();
+      expect(agendador.cancelar).not.toHaveBeenCalledWith(idLembrete(12));
+    });
+
+    it('com registro no dia, é trocado pelo de amanhã: ninguém é lembrado do que já fez', async () => {
+      consultar.checkins.mockResolvedValue({ vigente: CHECKIN, registros: [CHECKIN] });
+      await abrirApp();
+      expect((await agendadoAs(12)).em).toEqual(new Date(2026, 11, 1, 12, 0));
+      expect(agendador.cancelar).toHaveBeenCalledWith(idLembrete(12));
+    });
+
+    it('quando sai com o app aberto, o horário ganha na hora o próximo disparo', async () => {
+      await abrirApp();
+      await agendadoAs(20);
+      expect(corpoAgendadoAs(12)).toBeUndefined();
+
+      // O sistema entregou o lembrete: ele some dos pendentes.
+      agendador.pendentes.mockResolvedValue([]);
+      await act(async () => entregar('lembrete'));
+
+      expect((await agendadoAs(12)).em).toEqual(new Date(2026, 11, 1, 12, 0));
+    });
+
+    it('a entrega de outro tipo de aviso não mexe no lembrete', async () => {
+      await abrirApp();
+      await agendadoAs(20);
+      const chamadas = agendador.agendar.mock.calls.length;
+      await act(async () => entregar('resumo'));
+      expect(agendador.agendar.mock.calls.length).toBe(chamadas);
+    });
+  });
+
   it('com as informações do ciclo desligadas, o aviso agendado é o neutro (RNF01)', async () => {
     consultar.preferencias.mockResolvedValue(preferencias(true, false));
     await abrirApp();
@@ -169,9 +247,8 @@ describe('useAgendarLembrete (HU03)', () => {
   it('com as informações do ciclo ligadas, mostra a fase do dia do disparo', async () => {
     consultar.preferencias.mockResolvedValue(preferencias(true, true));
     await abrirApp();
-    await waitFor(async () =>
-      expect((await agendadoAs(12)).notificacao.corpo).toBe(t.comFase('folicular')),
-    );
+    // O ciclo pode chegar depois do primeiro agendamento: espera a versão com a fase.
+    await waitFor(() => expect(corpoAgendadoAs(12)).toBe(t.comFase('folicular')));
   });
 
   it('com as notificações desligadas, não agenda nem busca registros e ciclo', async () => {
