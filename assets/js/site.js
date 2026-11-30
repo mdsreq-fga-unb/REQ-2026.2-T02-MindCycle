@@ -74,7 +74,9 @@ const MC = (() => {
     if (!c || c.status === 'Backlog') return '';
     const titulo = c.derivado ? 'Pelas HUs do MVP no quadro Kanban: ' + c.feitas + ' de ' + c.total + ' concluídas'
       : 'Status no quadro Kanban (issue #' + c.numero + ')';
-    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo) + '">' + esc(c.rotulo) + '</span>';
+    // O estado vem do retrato do quadro: a data e a ressalva vão junto, no título.
+    const retrato = ' · retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') + '; não equivale ao DoD';
+    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo + retrato) + '">' + esc(c.rotulo) + '</span>';
   }
 
   // Quem faz a HU: quem está atribuída à issue no quadro; sem ninguém lá, o
@@ -200,7 +202,7 @@ const MC = (() => {
     const cartao = noQuadro(h.id);
     if (cartao && cartao.status !== 'Backlog') {
       tags.push('<a class="ptag qs-tag qs-' + cartao.classe + '" href="' + esc(cartao.url) + '" target="_blank" rel="noopener" ' +
-        'title="Abrir a issue no GitHub">Quadro: ' + esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
+        'title="' + esc('Abrir a issue no GitHub · retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') + '; não equivale ao DoD') + '">Quadro: ' + esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
     }
     if (noBacklog(h)) tags.push(link('DoR atendido', 'dor-e-dod/', 't-bk'));
     if (naIteracaoAtual(h)) tags.push(link('Iteração atual', 'cronograma/', 't-cur'));
