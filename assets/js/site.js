@@ -263,6 +263,33 @@ const MC = (() => {
     return 'P' + h.historia.slice(h.historia.lastIndexOf(', para ') + 3) + '.';
   }
 
+  // Issue #157: cenários concretos para a avaliação externa da HU13 e da HU15.
+  // As tarefas são comuns aos cenários; cada cenário traz a situação, o que o app
+  // mostra, a pergunta e a decisão (pendente até a avaliação).
+  function cenariosValidacao(h) {
+    const c = DADOS.cenariosValidacao;
+    if (!h.cenarios || !h.cenarios.length || !c) return '';
+    return '<h3 style="margin-top: 16px">Cenários para validação</h3>' +
+      '<p class="note" style="margin: 0 0 8px">' + esc(c.apresentacao) + '</p>' +
+      '<div class="tblw"><table>' +
+        '<thead><tr><th>Tarefa</th><th>Prazo</th><th>Prioridade</th><th>Energia</th></tr></thead>' +
+        '<tbody>' + c.tarefas.map((t) => '<tr><td>' + esc(t.titulo) + '</td><td>' + esc(t.prazo) + '</td><td>' +
+          esc(t.prioridade) + '</td><td>' + esc(t.energia) + '</td></tr>').join('') + '</tbody>' +
+      '</table></div>' +
+      h.cenarios.map((s, i) =>
+        '<div class="card" style="padding: 12px 14px; margin-top: 10px">' +
+          '<p style="margin: 0 0 6px"><b>' + (i + 1) + '. ' + esc(s.titulo) + '</b></p>' +
+          '<p style="margin: 0 0 6px">' + esc(s.situacao) + '</p>' +
+          '<p style="margin: 0 0 4px"><b>O que o MindCycle mostra</b></p>' +
+          '<ul class="ol">' + s.resultado.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
+          '<p style="margin: 8px 0 0"><b>Pergunta:</b> ' + esc(s.pergunta) + '</p>' +
+          '<p class="note" style="margin: 6px 0 0"><b>Decisão:</b> ' +
+            esc(s.decisao || 'Pendente de avaliação pela equipe e com a usuária representativa.') + '</p>' +
+        '</div>').join('') +
+      '<p class="note" style="margin: 10px 0 0"><b>Tempo:</b> ' + esc(c.tempo) + '</p>' +
+      '<p class="note" style="margin: 6px 0 0">Versão usada: ' + esc(c.versao) + '. Issue #' + esc(c.issue) + '.</p>';
+  }
+
   function decisoes(h) {
     const lista = [];
     DADOS.reunioes.forEach((m) => m.decisoes.forEach((d) => {
@@ -501,6 +528,7 @@ const MC = (() => {
               ? '<h3 style="margin-top: 16px">Decisões pendentes</h3><ul class="ol">' +
                 h.regras.pendencias.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '')
           : '') +
+        cenariosValidacao(h) +
         (h.relacionadas && h.relacionadas.length
           ? '<h3 style="margin-top: 16px">Histórias relacionadas</h3><div class="rfl">' +
             h.relacionadas.map(chipHistoria).join('') + '</div>' : '') +

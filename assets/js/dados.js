@@ -867,6 +867,26 @@ const DADOS = {
   //   relacionadas IDs de histórias referenciadas, sem repetir suas regras.
   //   regras       situacao e itens, conforme PR #49; origem indica o PR e
   //                pendencias explicita decisões ainda necessárias.
+  // Issue #157: cenários concretos para validar a recomendação (HU13) e o
+  // reajuste (HU15) com a cliente e a usuária. Os resultados foram obtidos
+  // rodando as funções reais da main (recomendar e reajustar, em
+  // apps/api/src/modules/planning/domain) com estas tarefas. Se as regras
+  // mudarem, os cenários precisam ser gerados de novo.
+  cenariosValidacao: {
+    issue: 157,
+    versao: 'main em c257a42 (regras do planejamento sem mudança desde b8fe044), 01/12/2026',
+    apresentacao: 'Um mesmo dia, terça-feira 01/12, com as seis tarefas abaixo. Cada cenário muda só a disposição registrada ou uma ação da usuária e mostra o que o MindCycle faz. Os resultados vêm das funções reais do app. A decisão fica pendente até a avaliação, feita pela equipe e com a usuária representativa, porque a HU13 e a HU15 não são requisito de saúde.',
+    tarefas: [
+      { titulo: 'Marcar consulta no posto', prazo: '30/11 (venceu ontem)', prioridade: 'Média', energia: 'Baixa' },
+      { titulo: 'Entregar o relatório do estágio', prazo: '01/12 (hoje)', prioridade: 'Alta', energia: 'Alta' },
+      { titulo: 'Organizar os slides do seminário', prazo: '02/12 (amanhã)', prioridade: 'Média', energia: 'Média' },
+      { titulo: 'Responder os e-mails da faculdade', prazo: '03/12', prioridade: 'Média', energia: 'Baixa' },
+      { titulo: 'Lavar a roupa', prazo: '04/12', prioridade: 'Baixa', energia: 'Média' },
+      { titulo: 'Estudar para a prova de cálculo', prazo: '05/12', prioridade: 'Alta', energia: 'Alta' }
+    ],
+    tempo: 'O tempo fica fora desta validação. A exibição da recomendação em até 3 s (RNF06, HU13) e do reajuste em até 2 s (RNF07, HU15) continua pendente de medição em Android físico, pelo protocolo dos RNFs, e é registrada à parte, no DoD de cada história.'
+  },
+
   historias: [
     {
       id: 'HU01',
@@ -1241,9 +1261,40 @@ const DADOS = {
         'A recomendação só será considerada correta quando as tarefas do dia aparecerem na ordem definida pelas regras de negócio desta história.',
         'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. O resultado é condição obrigatória de aceite da HU13.'
       ],
+      cenarios: [
+        {
+          titulo: 'Dia sem registro de disposição',
+          situacao: 'A usuária abre o app sem ter registrado a disposição do dia.',
+          resultado: [
+            'O app assume disposição média só para ordenar e avisa que ela foi assumida. Nenhuma tarefa passa para amanhã.',
+            'Ordem: 1. Marcar consulta no posto; 2. Entregar o relatório do estágio, com o aviso de que pode ser adiada; 3. Organizar os slides do seminário; 4. Responder os e-mails da faculdade; 5. Lavar a roupa; 6. Estudar para a prova de cálculo.',
+            'A prova de cálculo fica por último, mesmo com prioridade alta, porque pede energia acima da média assumida.'
+          ],
+          pergunta: 'Sem registro, faz sentido manter todas as tarefas no dia e só reordenar? A tarefa de energia alta no fim da lista ajuda a usuária ou a incomoda?'
+        },
+        {
+          titulo: 'Tarefa urgente acima da disposição',
+          situacao: 'A usuária registra disposição baixa. "Entregar o relatório do estágio" vence hoje e pede energia alta.',
+          resultado: [
+            'A tarefa continua no dia, em 2º lugar, com o aviso sem cobrança de que pode ser adiada (HU18).',
+            'Ela nunca passa para amanhã sozinha, porque o prazo é hoje.',
+            'Com disposição alta, a mesma tarefa aparece sem o aviso.'
+          ],
+          pergunta: 'O aviso com a opção de adiar é suficiente, ou ele vira uma nova forma de cobrança? A posição da tarefa na lista faz sentido?'
+        },
+        {
+          titulo: 'Tarefa atrasada',
+          situacao: '"Marcar consulta no posto" venceu ontem e não foi feita.',
+          resultado: [
+            'Ela aparece em 1º lugar em todos os cenários, antes até da entrega que vence hoje, porque está vencida há mais tempo.',
+            'Ela não ganha nenhuma marca de atraso nem contador.'
+          ],
+          pergunta: 'A tarefa vencida há mais tempo deve vir antes da que vence hoje? Essa regra foi decidida pela equipe em 15/11/2026.'
+        }
+      ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente. Os cenários concretos para essa avaliação estão abaixo (issue #157).',
         itens: [
           'Disposição, energia necessária e prioridade têm três níveis: 1 baixa, 2 média e 3 alta.',
           'Entram na recomendação as tarefas não concluídas com data planejada até hoje. A data planejada nasce no dia do cadastro e só muda pelo adiamento (HU18) ou pelo reajuste (HU15).',
@@ -1306,9 +1357,60 @@ const DADOS = {
         'O ajuste só será considerado feito quando as tarefas que ficam no dia e as que passam para o dia seguinte seguirem as regras de negócio desta história, com o prazo inalterado.',
         'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. O resultado é condição obrigatória de aceite da HU15.'
       ],
+      cenarios: [
+        {
+          titulo: 'Disposição média',
+          situacao: 'A usuária registra disposição média.',
+          resultado: [
+            'Passa para amanhã só "Estudar para a prova de cálculo", que pede energia alta e vence em 05/12. O prazo continua 05/12.',
+            'Ela sai do dia mesmo com prioridade alta: a prioridade só ordena, não segura a tarefa no dia.',
+            'As outras cinco ficam no dia, e a entrega do relatório continua com o aviso.'
+          ],
+          pergunta: 'Uma tarefa de prioridade alta deve passar para amanhã só por pedir mais energia?'
+        },
+        {
+          titulo: 'Disposição baixa ou sinalização de sobrecarga',
+          situacao: 'A usuária registra disposição baixa ou sinaliza sobrecarga (HU02). As duas dão o mesmo resultado.',
+          resultado: [
+            'Ficam no dia: Marcar consulta no posto, Entregar o relatório do estágio, com o aviso, e Responder os e-mails da faculdade.',
+            'Passam para amanhã, na seção "Ficaram para amanhã", com o prazo de cada uma e o botão "Trazer para hoje": Organizar os slides do seminário, Lavar a roupa e Estudar para a prova de cálculo.',
+            'Os slides passam para amanhã, que é o próprio prazo deles.'
+          ],
+          pergunta: 'Três tarefas no dia, uma delas pesada, é o que a usuária espera num dia de disposição baixa? Passar para amanhã uma tarefa que vence amanhã é aceitável?'
+        },
+        {
+          titulo: 'Trazer para hoje',
+          situacao: 'Depois do cenário anterior, a usuária toca em "Trazer para hoje" nos slides do seminário.',
+          resultado: [
+            'Os slides voltam para o fim da lista do dia, porque continuam pedindo mais energia que a disposição.',
+            'Eles não saem de novo naquele dia, nem com outro registro baixo. No dia seguinte, as regras voltam a valer para eles.',
+            'Lavar a roupa e Estudar para a prova continuam em "Ficaram para amanhã".'
+          ],
+          pergunta: 'Fica claro para a usuária que a tarefa trazida de volta não vai sair de novo hoje?'
+        },
+        {
+          titulo: 'A disposição sobe para média no mesmo dia',
+          situacao: 'Depois da disposição baixa, a usuária registra disposição média.',
+          resultado: [
+            'Voltam sozinhas para hoje as movidas que agora cabem: Organizar os slides do seminário e Lavar a roupa.',
+            'Estudar para a prova de cálculo continua em amanhã, porque ainda pede mais energia.'
+          ],
+          pergunta: 'A volta automática, sem avisar, é o comportamento esperado?'
+        },
+        {
+          titulo: 'A disposição sobe para alta, com uma tarefa adiada pela usuária',
+          situacao: 'Depois da disposição baixa, a usuária adia "Lavar a roupa" para 03/12 (HU18) e, mais tarde, registra disposição alta.',
+          resultado: [
+            'Voltam sozinhas para hoje: Organizar os slides do seminário e Estudar para a prova de cálculo.',
+            'Lavar a roupa fica em 03/12, a data que a usuária escolheu: o reajuste não desfaz uma escolha dela.',
+            'A entrega do relatório aparece sem o aviso, porque agora cabe na disposição.'
+          ],
+          pergunta: 'Respeitar a data escolhida pela usuária, mesmo quando a disposição sobe, é o esperado?'
+        }
+      ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente. Os cenários concretos para essa avaliação estão abaixo (issue #157).',
         itens: [
           'O reajuste dispara com um novo registro de disposição (HU04) ou com a sinalização de sobrecarga (HU02), que conta como disposição baixa até o próximo registro.',
           'A lista do dia é recalculada com as regras de ordem da HU13.',
@@ -2146,6 +2248,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Cenários concretos para a avaliação pela equipe e com a usuária representativa: dia sem registro de disposição, tarefa urgente acima da disposição e tarefa atrasada.',
+        motivo: 'Issue #157: as regras são proposta da equipe e ainda não foram avaliadas em situações reais. Os resultados vêm das funções do app na main (c257a42). As decisões ficam pendentes até a avaliação, e o tempo (RNF06 e RNF07) fica fora, à espera da medição em Android físico.'
       }
     ],
     HU15: [
@@ -2168,6 +2275,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Cenários concretos para a avaliação pela equipe e com a usuária representativa: disposição média, disposição baixa ou sobrecarga, Trazer para hoje, e a disposição subindo para média e para alta com uma tarefa adiada pela usuária.',
+        motivo: 'Issue #157: as regras são proposta da equipe e ainda não foram avaliadas em situações reais. Os resultados vêm das funções do app na main (c257a42). As decisões ficam pendentes até a avaliação, e o tempo (RNF06 e RNF07) fica fora, à espera da medição em Android físico.'
       }
     ],
     HU17: [
