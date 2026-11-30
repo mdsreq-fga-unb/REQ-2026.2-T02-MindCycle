@@ -4,6 +4,7 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useSugestoesAcolhimento } from '@/features/acolhimento/consulta';
 import { SecaoFavoritas, useFavoritas } from '@/features/acolhimento/favoritas';
 import { ListaSugestoes } from '@/features/acolhimento/lista-sugestoes';
+import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
 import { Aviso, Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { espaco } from '@/ui/tema';
@@ -12,12 +13,13 @@ import { espaco } from '@/ui/tema';
 // que é contexto fica embaixo delas. HU33: cada prática pode ser guardada como
 // favorita, e as favoritas ficam numa seção própria depois das sugestões.
 export default function Acolhimento() {
+  const corDaFase = useCorDaFaseHoje();
   const sugestoes = useSugestoesAcolhimento();
   const favoritas = useFavoritas();
   const t = textos.acolhimento.sugestoes;
 
   return (
-    <Tela naAba>
+    <Tela naAba fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.acolhimento.titulo}</Titulo>
       <Texto suave>{t.convite}</Texto>
 

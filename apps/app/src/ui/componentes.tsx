@@ -14,25 +14,43 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Nivel } from '@mindcycle/shared';
 
+import { FundoCeu } from './fundos/fundo-ceu';
+import { FundoMare } from './fundos/fundo-mare';
+import { FundoPapel } from './fundos/fundo-papel';
 import { cores, espaco, larguraMaxima, raio } from './tema';
 
 // Numa aba, a barra de abas já ocupa a margem inferior do aparelho.
 // noTopo: o conteúdo começa no alto e ocupa a altura toda, para um bloco poder
 // ir ao rodapé (com um espaçador flex: 1); sem ele, o conteúdo fica centralizado.
+// fundo: decoração atrás do conteúdo, sempre escondida do leitor de tela. "mare"
+// (abas) é uma faixa de ondas fixa acima da barra, na cor `corDaFase`; "ceu"
+// (entrada) é um cabeçalho que rola junto; "papel" (termos) preenche a tela.
 export function Tela({
   children,
   naAba,
   noTopo,
-}: PropsWithChildren<{ naAba?: boolean; noTopo?: boolean }>) {
+  fundo,
+  corDaFase = cores.rose,
+}: PropsWithChildren<{
+  naAba?: boolean;
+  noTopo?: boolean;
+  fundo?: 'mare' | 'ceu' | 'papel';
+  corDaFase?: string;
+}>) {
   return (
     <SafeAreaView
       style={styles.tela}
       edges={naAba ? ['top', 'left', 'right'] : undefined}>
+      {fundo === 'papel' && <FundoPapel />}
       <ScrollView
         contentContainerStyle={[styles.rolagem, noTopo && styles.rolagemNoTopo]}
         keyboardShouldPersistTaps="handled">
-        <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>{children}</View>
+        <View style={[styles.conteudo, noTopo && styles.conteudoNoTopo]}>
+          {fundo === 'ceu' && <FundoCeu />}
+          {children}
+        </View>
       </ScrollView>
+      {fundo === 'mare' && <FundoMare cor={corDaFase} />}
     </SafeAreaView>
   );
 }

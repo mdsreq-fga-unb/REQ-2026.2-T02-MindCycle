@@ -6,6 +6,7 @@ import { useCiclo } from '@/features/ciclo/consulta';
 import { FormularioCiclo } from '@/features/ciclo/formulario-ciclo';
 import { SeuCiclo } from '@/features/ciclo/seu-ciclo';
 import { useSessao } from '@/sessao/sessao';
+import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
 import { Aviso, Botao, Tela, Texto } from '@/ui/componentes';
 import { espaco } from '@/ui/tema';
@@ -13,12 +14,13 @@ import { espaco } from '@/ui/tema';
 // Enquanto o ciclo não foi informado, o formulário (HU06 e HU07); depois,
 // "Seu ciclo" com as fases (HU28). HU05 e HU10 completam "Seu ciclo".
 export default function Ciclo() {
+  const corDaFase = useCorDaFaseHoje();
   const { conta } = useSessao();
   const ciclo = useCiclo();
   const preenchido = ciclo.data !== undefined && cicloPreenchido(ciclo.data);
 
   return (
-    <Tela naAba noTopo={preenchido}>
+    <Tela naAba noTopo={preenchido} fundo="mare" corDaFase={corDaFase}>
       {ciclo.isPending && <Texto suave>{textos.ciclo.carregando}</Texto>}
       {ciclo.isError && (
         <View style={{ gap: espaco.sm }}>

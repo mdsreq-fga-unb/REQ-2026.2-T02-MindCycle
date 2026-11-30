@@ -4,16 +4,18 @@ import { View } from 'react-native';
 import { SecaoPin } from '@/features/conta/secao-pin';
 import { SecaoNotificacoes } from '@/features/notificacoes/secao-notificacoes';
 import { useSessao } from '@/sessao/sessao';
+import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { espaco } from '@/ui/tema';
 
 // Dados da conta, saída, exclusão (HU36), PIN (HU11), notificações (HU29) e dados de saúde (HU30, HU34).
 export default function Conta() {
+  const corDaFase = useCorDaFaseHoje();
   const { conta, sair } = useSessao();
 
   return (
-    <Tela naAba>
+    <Tela naAba fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.conta.titulo}</Titulo>
       {conta && <Texto>{textos.conta.email(conta.email)}</Texto>}
       <SecaoPin />
