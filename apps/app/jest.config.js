@@ -8,5 +8,8 @@ module.exports = {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  // O Reanimated 4 precisa do resolver dele no Jest: ele troca os módulos nativos
+  // (worklets) pelas versões de JS puro, e o hook de movimento reduzido roda nos testes.
+  resolver: 'react-native-reanimated/jest/resolver',
   testMatch: ['**/*.spec.ts', '**/*.spec.tsx'],
 };

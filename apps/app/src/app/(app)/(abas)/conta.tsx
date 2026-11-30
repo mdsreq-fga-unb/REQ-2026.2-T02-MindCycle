@@ -2,15 +2,17 @@ import { router } from 'expo-router';
 
 import { SecaoPin } from '@/features/conta/secao-pin';
 import { useSessao } from '@/sessao/sessao';
+import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 
 // Dados da conta, saída, exclusão (HU36) e PIN (HU11).
 export default function Conta() {
+  const corDaFase = useCorDaFaseHoje();
   const { conta, sair } = useSessao();
 
   return (
-    <Tela naAba>
+    <Tela naAba fundo="mare" corDaFase={corDaFase}>
       <Titulo>{textos.conta.titulo}</Titulo>
       {conta && <Texto>{textos.conta.email(conta.email)}</Texto>}
       <SecaoPin />

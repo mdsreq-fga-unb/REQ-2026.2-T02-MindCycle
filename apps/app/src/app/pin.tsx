@@ -27,7 +27,7 @@ export default function TravaPin() {
   });
 
   return (
-    <Tela>
+    <Tela fundo="ceu">
       <Titulo>{textos.pin.trava.titulo}</Titulo>
       <Texto suave>{textos.pin.trava.subtitulo[tipo]}</Texto>
       <PinEntrada
