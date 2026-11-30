@@ -977,7 +977,7 @@ const DADOS = {
         'Cada intensidade deve ter, além do texto, uma cor própria em tons de rosa, do mais claro para leve ao mais forte para intensa, sem que a intensidade dependa só da cor (RNF11).'
       ],
       regras: {
-        situacao: 'Proposta de detalhamento da equipe para a issue #38, pendente de validação. Em 05/10/2026 a cliente pediu ajustes na lista de sintomas e a distinção entre cansaço e desânimo; escalas, correção e frequência abaixo não foram confirmadas naquela reunião.',
+        situacao: 'Proposta de detalhamento da equipe para a issue #38. Em 05/10/2026 a cliente pediu ajustes na lista de sintomas e a distinção entre cansaço e desânimo. Na validação do MVP, em 25/11/2026, ela confirmou a escala de intensidade leve, moderada e intensa (4:15) e a opção sem sintomas (31:14), decidiu manter o registro no essencial (8:58) e pediu sintomas novos e o estado emocional. A frequência dos registros e a regra de correção não foram pauta.',
         itens: [
           'Cada registro reúne a data local do dia, o instante de criação, a disposição e zero ou mais sintomas distintos. A opção sem sintomas não pode ser combinada com sintomas selecionados.',
           'Cada sintoma selecionado exige uma intensidade: 1 leve, 2 moderada ou 3 intensa. Sintomas não selecionados não recebem intensidade.',
@@ -986,6 +986,10 @@ const DADOS = {
           'A usuária pode corrigir sintomas, intensidades e disposição de um registro próprio. A correção substitui o conteúdo sem duplicar o registro nem mudar seu instante de criação. Corrigir a disposição do registro mais recente de hoje dispara HU15; corrigir um registro anterior não muda a disposição vigente.',
           'A ausência de registro não significa ausência de sintomas. O comportamento da recomendação sem registro está definido em HU13.',
           'A lista fica no essencial, para o registro não virar um questionário: decisão da reunião de 25/11/2026.'
+        ],
+        pendencias: [
+          'Levar à cliente, por ser requisito de saúde, e à usuária representativa, que usa o fluxo, as regras que não foram pauta em 25/11/2026: vários registros no mesmo dia, com o mais recente valendo para a recomendação e o reajuste, e a correção de um registro sem mudar o instante de criação.',
+          'Implementar os pedidos de 25/11/2026 que ainda não estão na main: os sintomas novos, o estado emocional (tristeza e felicidade) e a cor por intensidade.'
         ]
       }
     },
@@ -2106,6 +2110,11 @@ const DADOS = {
         alteracao: 'Critérios incluídos: novos sintomas (dor pélvica, dor na relação, alteração intestinal, dor nas pernas, inchaço generalizado), estado emocional e cor por intensidade. Regra incluída: a lista fica no essencial.',
         motivo: 'Pedidos da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 287 }
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Situação das regras atualizada com a validação de 25/11/2026: escala de intensidade e opção sem sintomas confirmadas, registro no essencial. Pendências incluídas para a frequência e a correção, que não foram pauta.',
+        motivo: 'Issue #142: a situação ainda dizia que as escalas não tinham sido confirmadas, como em 05/10.'
       }
     ],
     HU10: [
