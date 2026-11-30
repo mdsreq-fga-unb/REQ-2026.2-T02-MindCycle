@@ -11,7 +11,9 @@ import PropostaConsultar from '@/app/(app)/proposta-consultar';
 import Proposta from '@/app/proposta';
 import { textos } from '@/textos';
 
-jest.mock('@/api/endpoints', () => ({ api: { marcarPropostaVista: jest.fn() } }));
+jest.mock('@/api/endpoints', () => ({
+  api: { marcarPropostaVista: jest.fn(), atividadesDeHoje: jest.fn() },
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), canGoBack: () => false },
 }));
