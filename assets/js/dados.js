@@ -937,11 +937,11 @@ const DADOS = {
         situacao: 'Implementada fora do MVP pela equipe no PR #170, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu03-lembrete-de-registro.md, e não foram validados com a cliente. A entrega do lembrete foi conferida num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois lembretes por dia, às 12h e às 20h, no fuso do aparelho.',
-          'Com um registro de sintomas e disposição feito no dia (HU04), os lembretes que ainda faltam naquele dia não saem e passam para o dia seguinte.',
+          'Com um registro de sintomas e disposição feito no dia (HU04), os lembretes que ainda faltam naquele dia não saem e passam para o dia seguinte. Conta só o registro com a data de hoje no aparelho.',
           'Texto neutro, com Mostrar informações do ciclo desligado: “Quando quiser, conte como está hoje.” O texto não cita fase, sintomas, disposição nem ciclo.',
           'Com Mostrar informações do ciclo ligado e a fase estimada, o lembrete mostra a fase do dia do disparo, identificada como estimativa. Sem fase estimada, vale o texto neutro.',
           'Tocar no lembrete abre o app. Com o app aberto, o lembrete aparece como banner, sem som.',
-          'O app agenda o próximo lembrete de cada horário ao abrir, ao voltar ao app e quando mudam as preferências, os registros do dia ou o ciclo. Se o app ficar mais de um dia sem ser aberto, só o próximo lembrete de cada horário sai. Um lembrete atrasado pelo Android não é cancelado ao abrir o app.'
+          'O app agenda o próximo lembrete de cada horário ao abrir, ao voltar ao app e quando mudam as preferências, os registros do dia ou o ciclo. Se o app ficar mais de um dia sem ser aberto, só o próximo lembrete de cada horário sai. Um lembrete atrasado pelo Android não é cancelado ao abrir o app, a menos que a usuária já tenha registrado no dia: aí ele é trocado pelo de amanhã. Quando o lembrete atrasado sai com o app aberto, o próximo daquele horário é agendado na hora.'
         ],
         pendencias: [
           'Validar com a cliente os horários das 12h e das 20h e a regra de não lembrar quem já registrou no dia.',
@@ -1285,14 +1285,15 @@ const DADOS = {
         situacao: 'Implementada fora do MVP pela equipe no PR #175, aberto para a main em 30/11/2026, usando as preferências e o sigilo da HU29 e o agendamento diário da HU03. Os horários e as regras abaixo são propostas da equipe, registradas em docs/qualidade/hu14-resumo-do-dia.md, e não foram validados com a cliente. O resumo com e sem as informações do ciclo foi conferido num Android com o Expo Go.',
         itens: [
           'Com Receber notificações ligado (HU29) e a permissão do aparelho concedida, o app agenda dois resumos por dia, às 10h e às 18h, no fuso do aparelho.',
-          'O resumo lista todas as tarefas abertas com data planejada até o dia, inclusive as atrasadas, na ordem do plano do dia (HU13). As concluídas e as planejadas para depois ficam fora, e nenhuma tarefa é marcada como atrasada.',
+          'O resumo lista todas as tarefas abertas com data planejada até o dia, inclusive as atrasadas, o mesmo filtro do plano do dia (HU13). A ordem é prazo mais próximo, prioridade maior, energia menor e cadastro mais antigo. Diferente do plano, o resumo não agrupa pela disposição do dia, então com disposição baixa as duas ordens podem divergir. As concluídas e as planejadas para depois ficam fora, e nenhuma tarefa é marcada como atrasada.',
           'Texto neutro, com Mostrar informações do ciclo desligado: “3 tarefas para hoje: Revisar o relatório, Reunião do projeto e Organizar a mesa.” Sem tarefas: “Nenhuma tarefa prevista para hoje.” O texto não cita fase, sintomas nem disposição.',
           'Com Mostrar informações do ciclo ligado e a fase estimada, o resumo começa pela fase do dia do disparo, identificada como estimativa, por exemplo “Fase lútea (estimativa).”. Sem fase estimada, vale o texto neutro.',
           'O resumo que ainda não saiu é refeito quando as tarefas mudam (cadastrar, editar, concluir, adiar ou o reajuste da HU15), ao abrir e ao voltar ao app. O resumo das 18h já vem sem as tarefas concluídas no dia.',
-          'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
+          'Sem a lista de tarefas, por exemplo sem conexão, o app não agenda um resumo incompleto. Se a consulta das tarefas falhar ao voltar ao app, o resumo também não é reagendado com a lista antiga, que pode ter tarefas já concluídas ou não ter as novas. Se o app ficar mais de um dia sem ser aberto, só o próximo resumo de cada horário sai.'
         ],
         pendencias: [
           'Validar com a cliente os horários das 10h e das 18h e se as tarefas atrasadas devem entrar no resumo.',
+          'Validar com a cliente os títulos das tarefas no texto neutro: com Mostrar informações do ciclo desligado, o RNF01 não cobre os títulos, mas um título como “Consulta ginecológica” aparece na tela bloqueada e revela o assunto.',
           'Validar no APK, em Android físico, a entrega, o resumo expandido com muitas tarefas e a acessibilidade.'
         ]
       }
@@ -2371,7 +2372,7 @@ const DADOS = {
       },
       {
         data: '30/11/2026',
-        alteracao: 'Implementada fora do MVP no PR #175: resumo às 10h e às 18h com todas as tarefas abertas do dia, inclusive as atrasadas, na ordem do plano do dia, e fase estimada só com as informações do ciclo ligadas.',
+        alteracao: 'Implementada fora do MVP no PR #175: resumo às 10h e às 18h com todas as tarefas abertas do dia, inclusive as atrasadas, ordenadas por prazo, prioridade, energia e cadastro, e fase estimada só com as informações do ciclo ligadas.',
         motivo: 'Issue #128. Usa as preferências da HU29 e o agendamento da HU03. A história continua fora do MVP, e os horários e o que entra no resumo aguardam validação com a cliente.'
       }
     ],
