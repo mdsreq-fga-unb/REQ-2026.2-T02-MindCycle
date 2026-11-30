@@ -7,7 +7,7 @@ import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Campo, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, papeis, raio, sombra } from '@/ui/tema';
 
 const t = textos.diagnosticos;
 export const chaveDiagnosticos = ['diagnosticos'] as const;
@@ -193,9 +193,8 @@ const styles = StyleSheet.create({
     gap: espaco.sm,
     padding: espaco.md,
     borderRadius: raio.cartao,
-    borderWidth: 1,
-    borderColor: cores.blush,
-    backgroundColor: cores.white,
+    ...sombra.cartao,
+    backgroundColor: papeis.superficie,
   },
   linhaItem: {
     flexDirection: 'row',

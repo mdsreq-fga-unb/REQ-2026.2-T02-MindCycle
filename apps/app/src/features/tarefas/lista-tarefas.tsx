@@ -7,7 +7,10 @@ import { dataLocal, formatarDataBr, type Tarefa } from '@mindcycle/shared';
 import { textos } from '@/textos';
 import { Botao, Confirmacao, Texto } from '@/ui/componentes';
 import { duracoes } from '@/ui/movimento';
-import { cores, espaco, raio } from '@/ui/tema';
+import { Etiqueta } from '@/ui/etiqueta';
+import { Pressionavel } from '@/ui/pressionavel';
+import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
+import { dataRelativa } from './data-relativa';
 import { FormularioAdiamento } from './formulario-adiamento';
 
 const transicao = LinearTransition.duration(duracoes.layout);
@@ -49,34 +52,39 @@ export function ListaTarefas({
           entering={FadeIn.duration(duracoes.curta)}
           exiting={FadeOut.duration(duracoes.curta)}
           layout={transicao}>
-          <Texto style={styles.destaque}>{tarefa.titulo}</Texto>
-          {tarefa.concluidaEm && (
-            <Texto suave>
-              {textos.tarefas.concluidaEm(
-                formatarDataBr(dataLocal(new Date(tarefa.concluidaEm), fuso)),
-              )}
-            </Texto>
-          )}
-          <Texto suave>
-            {textos.tarefas.item.dataPlanejada(formatarDataBr(tarefa.dataPlanejada))}
-          </Texto>
-          <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
-          <Texto suave>
-            {[
-              textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade]),
-              textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia]),
-            ].join(' · ')}
-          </Texto>
-          {tarefa.duracaoMinutos !== null && (
-            <Texto suave>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Texto>
-          )}
-          {confirmacao?.id === tarefa.id && <Confirmacao>{confirmacao.texto}</Confirmacao>}
-          <Botao
-            titulo={textos.tarefas.detalhe.abrir}
-            rotuloAcessivel={textos.tarefas.detalhe.rotuloAbrir(tarefa.titulo)}
-            variante="link"
+          {/* O cartão inteiro abre o detalhe; o "Adiar" fica fora da área tocável. */}
+          <Pressionavel
+            accessibilityRole="button"
+            accessibilityLabel={textos.tarefas.detalhe.rotuloAbrir(tarefa.titulo)}
+            escalaPressionado={0.98}
             onPress={() => router.push({ pathname: '/tarefa-detalhe', params: { id: tarefa.id } })}
-          />
+            style={styles.tocavel}>
+            <Texto style={tipos.cartao}>{tarefa.titulo}</Texto>
+            {tarefa.concluidaEm ? (
+              <Texto style={tipos.apoio}>
+                {textos.tarefas.concluidaEm(
+                  formatarDataBr(dataLocal(new Date(tarefa.concluidaEm), fuso)),
+                )}
+              </Texto>
+            ) : (
+              <Texto style={tipos.apoio}>
+                {textos.tarefas.item.quando(
+                  dataRelativa(tarefa.dataPlanejada, hoje),
+                  dataRelativa(tarefa.prazo, hoje),
+                )}
+              </Texto>
+            )}
+            <View style={styles.etiquetas}>
+              <Etiqueta>
+                {textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade])}
+              </Etiqueta>
+              <Etiqueta>{textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}</Etiqueta>
+              {tarefa.duracaoMinutos !== null && (
+                <Etiqueta>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Etiqueta>
+              )}
+            </View>
+          </Pressionavel>
+          {confirmacao?.id === tarefa.id && <Confirmacao>{confirmacao.texto}</Confirmacao>}
           {!tarefa.concluidaEm &&
             (adiando === tarefa.id ? (
               <FormularioAdiamento
@@ -94,15 +102,17 @@ export function ListaTarefas({
                 }}
               />
             ) : (
-              <Botao
-                titulo={textos.tarefas.adiamento.abrir}
-                rotuloAcessivel={textos.tarefas.adiamento.rotuloAbrir(tarefa.titulo)}
-                variante="link"
-                onPress={() => {
-                  setConfirmacao(undefined);
-                  setAdiando(tarefa.id);
-                }}
-              />
+              <View style={styles.acoes}>
+                <Botao
+                  titulo={textos.tarefas.adiamento.abrir}
+                  rotuloAcessivel={textos.tarefas.adiamento.rotuloAbrir(tarefa.titulo)}
+                  variante="link"
+                  onPress={() => {
+                    setConfirmacao(undefined);
+                    setAdiando(tarefa.id);
+                  }}
+                />
+              </View>
             ))}
         </Animated.View>
       ))}
@@ -114,17 +124,20 @@ const styles = StyleSheet.create({
   lista: { gap: espaco.sm },
   cartao: {
     padding: espaco.md,
-    gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    gap: espaco.sm,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
-  destaque: { fontWeight: '700' },
+  tocavel: { gap: espaco.xs },
+  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs, marginTop: espaco.xs },
+  // A área de toque do link (44) continua; só a sobra vertical entra no padding do cartão.
+  acoes: { flexDirection: 'row', justifyContent: 'flex-end', marginVertical: -espaco.sm },
+  destaque: tipos.cartao,
   vazio: {
     gap: espaco.sm,
     padding: espaco.md,
-    borderRadius: raio.campo,
-    backgroundColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficieSuave,
   },
 });

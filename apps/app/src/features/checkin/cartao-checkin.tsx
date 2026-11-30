@@ -7,7 +7,7 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
 
 import { useCheckinsDoDia } from './consulta';
 import { FormularioCheckin } from './formulario-checkin';
@@ -92,10 +92,9 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.md,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.cartao,
 });

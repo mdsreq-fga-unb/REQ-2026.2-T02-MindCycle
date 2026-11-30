@@ -13,8 +13,10 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { FormularioAdiamento } from '@/features/tarefas/formulario-adiamento';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
+import { Etiqueta } from '@/ui/etiqueta';
+import { dataRelativa } from '@/features/tarefas/data-relativa';
 import { duracoes } from '@/ui/movimento';
-import { cores, espaco, raio } from '@/ui/tema';
+import { cores, espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
 
 import { useDesfazerReajuste, useRecomendacaoDoDia } from './consulta';
 import {
@@ -205,16 +207,14 @@ function ItemDoDia({
         <Texto style={styles.posicao}>{textos.hoje.plano.posicao(numero)}</Texto>
         <Texto style={[styles.destaque, styles.tituloItem]}>{tarefa.titulo}</Texto>
       </View>
-      <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
-      <Texto suave>
-        {[
-          textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade]),
-          textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia]),
-        ].join(' · ')}
-      </Texto>
-      {tarefa.duracaoMinutos !== null && (
-        <Texto suave>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Texto>
-      )}
+      <Texto style={tipos.apoio}>{textos.tarefas.item.prazo(dataRelativa(tarefa.prazo, hoje))}</Texto>
+      <View style={styles.etiquetas}>
+        <Etiqueta>{textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade])}</Etiqueta>
+        <Etiqueta>{textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}</Etiqueta>
+        {tarefa.duracaoMinutos !== null && (
+          <Etiqueta>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Etiqueta>
+        )}
+      </View>
       {tarefa.avisoAdiamento && (
         <>
           <Texto style={styles.aviso}>{textos.hoje.plano.avisoAdiamento}</Texto>
@@ -241,27 +241,27 @@ function ItemDoDia({
 
 const styles = StyleSheet.create({
   secao: { gap: espaco.sm },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.secao,
   lista: { gap: espaco.sm },
+  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs, marginTop: espaco.xs },
   cabecalhoMovidas: { gap: espaco.sm },
   cartao: {
     padding: espaco.md,
     gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
   cabecalho: { flexDirection: 'row', gap: espaco.sm, alignItems: 'baseline' },
-  posicao: { color: cores.plum, fontWeight: '700' },
+  posicao: { ...tipos.cartao, color: papeis.acentoTexto },
   tituloItem: { flex: 1 },
-  destaque: { fontWeight: '700' },
+  destaque: tipos.cartao,
   // Em plum, como a confirmação: informa sem alarme nem cobrança.
   aviso: { color: cores.plum },
   vazio: {
     gap: espaco.sm,
     padding: espaco.md,
-    borderRadius: raio.campo,
-    backgroundColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficieSuave,
   },
 });

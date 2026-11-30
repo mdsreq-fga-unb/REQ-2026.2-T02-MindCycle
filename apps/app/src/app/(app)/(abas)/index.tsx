@@ -6,9 +6,9 @@ import { CartaoCheckin } from "@/features/checkin/cartao-checkin";
 import { PlanoDoDia } from "@/features/plano-do-dia/plano-do-dia";
 import { CartaoSobrecarga } from "@/features/sobrecarga/cartao-sobrecarga";
 import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
-import { textos } from "@/textos";
+import { CabecalhoDaHoje } from '@/features/hoje/cabecalho-hoje';
 import { useAtualizarTela } from '@/ui/atualizar-tela';
-import { Tela, Titulo } from "@/ui/componentes";
+import { Tela } from "@/ui/componentes";
 import { curvaSuave, duracoes, useMovimentoReduzido } from '@/ui/movimento';
 
 // Os cartões entram em sequência só na primeira vez que a aba monta na sessão, não
@@ -49,7 +49,7 @@ export default function Hoje() {
   return (
     <Tela naAba aoAtualizar={atualizar} fundo="mare" corDaFase={corDaFase}>
       <Entrada indice={0} animar={animar}>
-        <Titulo>{textos.hoje.titulo}</Titulo>
+        <CabecalhoDaHoje />
       </Entrada>
       {/* Sem o invólucro: o cartão some (null) enquanto carrega, e um invólucro vazio
           somaria um espaço a mais. Ele já aparece sozinho quando chega. */}

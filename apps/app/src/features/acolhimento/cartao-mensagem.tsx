@@ -3,7 +3,7 @@ import type { MensagemAcolhimentoId } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
 import { Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, fonteTitulo, papeis, raio, tipos } from '@/ui/tema';
 
 import { useMensagemAcolhimento } from './consulta';
 
@@ -41,17 +41,9 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.blush,
-    borderWidth: 1,
-    borderColor: cores.lilac,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficieSuave,
   },
-  rotulo: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: cores.plum,
-  },
-  texto: {
-    color: cores.ink,
-  },
+  rotulo: { ...tipos.rotulo, color: papeis.acentoTexto },
+  texto: { ...tipos.corpo, fontFamily: fonteTitulo, fontSize: 18, lineHeight: 26 },
 });
