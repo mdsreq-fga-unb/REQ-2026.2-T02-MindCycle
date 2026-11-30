@@ -1381,7 +1381,7 @@ const DADOS = {
       valor: 3,
       validadaCliente: true,
       iteracao: 7,
-      nota: 'Atividade física e respiração defendidas pela cliente; sugestão estática na v1.',
+      nota: '18 práticas com embasamento científico; guias interativos para respiração 4-7-8, respiração lenta, scan corporal, relaxamento progressivo e pausa de autocompaixão.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.',
@@ -2134,6 +2134,11 @@ const DADOS = {
         alteracao: 'Critério incluído: a pausa sem tela vira o compromisso de usar o celular só para o necessário.',
         motivo: 'Pedido da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2668 }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Lista de práticas ampliada de 8 para 18 entradas; guia interativo para a respiração 4-7-8.',
+        motivo: 'Práticas selecionadas com base em revisões sistemáticas e ensaios clínicos relevantes para saúde no ciclo menstrual (Jerath et al. 2015, Kim et al. 2018, Yang & Kim 2016, Kabat-Zinn 1990, Rahnama et al. 2012, Pennebaker 1997, Neff & Germer 2013, Jacobson 1938, Kaplan 1995, Koch et al. 2019). Referências completas em docs/qualidade/hu21-sugestoes-acolhimento.md no repositório.'
       }
     ],
     HU22: [
