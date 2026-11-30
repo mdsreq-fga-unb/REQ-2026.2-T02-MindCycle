@@ -146,10 +146,12 @@ export function Interruptor({
   rotulo,
   valor,
   aoMudar,
+  desabilitado = false,
 }: {
   rotulo: string;
   valor: boolean;
   aoMudar: (valor: boolean) => void;
+  desabilitado?: boolean;
 }) {
   return (
     <View style={styles.interruptor}>
@@ -158,6 +160,7 @@ export function Interruptor({
         accessibilityLabel={rotulo}
         value={valor}
         onValueChange={aoMudar}
+        disabled={desabilitado}
         trackColor={{ false: cores.inkSoft, true: cores.roseDeep }}
         thumbColor={cores.white}
       />
@@ -391,6 +394,50 @@ export function SeletorNivel({
               ]}>
               <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
                 {rotulos[nivel]}
+              </Text>
+            </Pressionavel>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Escolha de uma entre poucas opções com nome, como o uso de uma medicação (HU30). */
+export function SeletorOpcao<T extends string>({
+  rotulo,
+  opcoes,
+  valor,
+  aoMudar,
+  desabilitado = false,
+}: {
+  rotulo: string;
+  opcoes: readonly { valor: T; rotulo: string }[];
+  valor?: T;
+  aoMudar: (valor: T) => void;
+  desabilitado?: boolean;
+}) {
+  return (
+    <View style={styles.campo}>
+      <Text style={styles.rotulo}>{rotulo}</Text>
+      <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={styles.opcoes}>
+        {opcoes.map((opcao) => {
+          const marcado = valor === opcao.valor;
+          return (
+            <Pressionavel
+              key={opcao.valor}
+              accessibilityRole="radio"
+              accessibilityLabel={opcao.rotulo}
+              accessibilityState={{ checked: marcado, disabled: desabilitado }}
+              disabled={desabilitado}
+              onPress={() => aoMudar(opcao.valor)}
+              style={[
+                styles.opcao,
+                marcado && styles.opcaoMarcada,
+                desabilitado && styles.desabilitado,
+              ]}>
+              <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
+                {opcao.rotulo}
               </Text>
             </Pressionavel>
           );

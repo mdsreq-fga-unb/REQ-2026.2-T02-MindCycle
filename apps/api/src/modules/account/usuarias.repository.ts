@@ -62,6 +62,24 @@ export class UsuariasRepository {
     await this.prisma.usuaria.update({ where: { id }, data: { senhaHash } });
   }
 
+  // HU27
+
+  async propostaVista(id: string): Promise<boolean> {
+    const linha = await this.prisma.usuaria.findUnique({
+      where: { id },
+      select: { propostaVistaEm: true },
+    });
+    return !!linha?.propostaVistaEm;
+  }
+
+  /** Guarda só a primeira vez: marcar de novo não muda nada. */
+  async marcarPropostaVista(id: string, em: Date): Promise<void> {
+    await this.prisma.usuaria.updateMany({
+      where: { id, propostaVistaEm: null },
+      data: { propostaVistaEm: em },
+    });
+  }
+
   // HU11. O hash do PIN também não sai desta classe: só `tipoPin` e o estado
   // de bloqueio.
 

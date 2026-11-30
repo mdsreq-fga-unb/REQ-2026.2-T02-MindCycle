@@ -26,14 +26,20 @@ model Usuaria {
   pinTentativas   Int       @default(0) @map("pin_tentativas")
   /// Enquanto no futuro, toda verificação do PIN é recusada.
   pinBloqueadoAte DateTime? @map("pin_bloqueado_ate") @db.Timestamptz
+  /// HU27: quando a usuária passou pela apresentação do sistema; nulo até lá.
+  propostaVistaEm DateTime? @map("proposta_vista_em") @db.Timestamptz
 
-  consentimentos Consentimento[]
-  inicios        InicioMenstruacao[]
-  perfilCiclo    PerfilCiclo?
-  recuperacoes   RecuperacaoAcesso[]
-  tarefas        Tarefa[]
-  checkins       Checkin[]
-  sobrecargas    SinalizacaoSobrecarga[]
+  consentimentos          Consentimento[]
+  inicios                 InicioMenstruacao[]
+  perfilCiclo             PerfilCiclo?
+  recuperacoes            RecuperacaoAcesso[]
+  tarefas                 Tarefa[]
+  checkins                Checkin[]
+  sobrecargas             SinalizacaoSobrecarga[]
+  preferenciasNotificacao PreferenciasNotificacao?
+  favoritas               AtividadeFavorita[]
+  medicacoes              Medicacao[]
+  diagnosticos            Diagnostico[]
 
   @@map("usuarias")
 }
@@ -239,4 +245,72 @@ model MovimentacaoTarefa {
 
   @@index([tarefaId, criadaEm])
   @@map("movimentacoes_tarefa")
+}
+
+enum UsoMedicacao {
+  diario
+  esporadico
+
+  @@map("uso_medicacao")
+}
+
+// HU30. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Alterar troca nome e uso na mesma linha, sem criar outra.
+model Medicacao {
+  id           String       @id @default(uuid()) @db.Uuid
+  usuariaId    String       @map("usuaria_id") @db.Uuid
+  nome         String
+  uso          UsoMedicacao
+  criadaEm     DateTime     @default(now()) @map("criada_em") @db.Timestamptz
+  atualizadaEm DateTime     @updatedAt @map("atualizada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@index([usuariaId])
+  @@map("medicacoes")
+}
+
+// HU34. Só para a usuária consultar; nenhuma regra do app lê estas linhas.
+// Registrar de novo o mesmo diagnóstico (ignorando maiúsculas, acentos e
+// espaços, ver normalizarNomeDiagnostico) não cria outro registro.
+model Diagnostico {
+  id              String   @id @default(uuid()) @db.Uuid
+  usuariaId       String   @map("usuaria_id") @db.Uuid
+  nome            String
+  nomeNormalizado String   @map("nome_normalizado")
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@unique([usuariaId, nomeNormalizado])
+  @@map("diagnosticos")
+}
+
+// HU29. Uma linha por usuária, criada na primeira mudança; sem linha, valem os
+// padrões (tudo desligado). Global por conta: cada aparelho aplica na sincronização.
+model PreferenciasNotificacao {
+  usuariaId       String   @id @map("usuaria_id") @db.Uuid
+  ativas          Boolean  @default(false)
+  /// RNF01: desligada, as notificações não mostram fase, sintomas nem disposição.
+  detalhesDoCiclo Boolean  @default(false) @map("detalhes_do_ciclo")
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@map("preferencias_notificacao")
+}
+
+// HU33. Uma linha por prática de acolhimento que a usuária marcou como de sua
+// preferência; desmarcar apaga a linha. A chave composta impede a mesma prática
+// duas vezes na conta.
+model AtividadeFavorita {
+  usuariaId String   @map("usuaria_id") @db.Uuid
+  /// Id estável da lista PRATICAS_ACOLHIMENTO de @mindcycle/shared.
+  pratica   String
+  marcadaEm DateTime @default(now()) @map("marcada_em") @db.Timestamptz
+
+  usuaria Usuaria @relation(fields: [usuariaId], references: [id], onDelete: Cascade)
+
+  @@id([usuariaId, pratica])
+  @@map("atividades_favoritas")
 }

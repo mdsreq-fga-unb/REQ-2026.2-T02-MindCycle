@@ -75,6 +75,26 @@ const tabelasDaUsuaria: {
       prisma.sinalizacaoSobrecarga.count({ where: { usuariaId } }),
   },
   {
+    tabela: 'medicacoes',
+    contar: (prisma, usuariaId) =>
+      prisma.medicacao.count({ where: { usuariaId } }),
+  },
+  {
+    tabela: 'diagnosticos',
+    contar: (prisma, usuariaId) =>
+      prisma.diagnostico.count({ where: { usuariaId } }),
+  },
+  {
+    tabela: 'preferencias_notificacao',
+    contar: (prisma, usuariaId) =>
+      prisma.preferenciasNotificacao.count({ where: { usuariaId } }),
+  },
+  {
+    tabela: 'atividades_favoritas',
+    contar: (prisma, usuariaId) =>
+      prisma.atividadeFavorita.count({ where: { usuariaId } }),
+  },
+  {
     // Sem FK: a cascata não alcança, a exclusão apaga explicitamente.
     tabela: 'refresh_tokens',
     contar: (prisma, userId) =>
@@ -96,9 +116,14 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await app.close();
   });
 
-  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga e um pedido de recuperação de acesso. */
+  /** Uma conta com aceite dos termos, uma sessão com refresh token, dados de ciclo, tarefa, check-in, sinalização de sobrecarga, preferências de notificação, atividade favorita, medicação, diagnóstico e um pedido de recuperação de acesso. */
   async function criarContaComDados() {
     const tokens = await cadastrar(app);
+    // HU27: fica numa coluna de `usuarias`, que sai com a linha da conta.
+    await request(servidor())
+      .post('/conta/proposta-vista')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .expect(204);
     await request(servidor())
       .post('/termos/aceite')
       .auth(tokens.accessToken, { type: 'bearer' })
@@ -167,6 +192,26 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
       .post(`/tarefas/${tarefa.id}/conclusao`)
       .auth(tokens.accessToken, { type: 'bearer' })
       .send({})
+      .expect(200);
+    // HU29: a linha só nasce na primeira mudança das preferências.
+    await request(servidor())
+      .put('/notificacoes/preferencias')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ ativas: true, detalhesDoCiclo: false })
+      .expect(200);
+    await request(servidor())
+      .post('/medicacoes')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ nome: 'Dipirona', uso: 'esporadico' })
+      .expect(201);
+    await request(servidor())
+      .post('/diagnosticos')
+      .auth(tokens.accessToken, { type: 'bearer' })
+      .send({ nome: 'Enxaqueca' })
+      .expect(201);
+    await request(servidor())
+      .put('/acolhimento/favoritas/respiracao_lenta')
+      .auth(tokens.accessToken, { type: 'bearer' })
       .expect(200);
     await request(servidor())
       .post('/auth/recuperacao')
