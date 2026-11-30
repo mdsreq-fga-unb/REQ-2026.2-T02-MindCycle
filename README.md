@@ -36,12 +36,13 @@ exposição a gestores, sem contadores de falha, sem pontuação.
 
 | ID | Característica | Contribui para |
 |---|---|---|
-| CP1 | Decompor Tarefas | OE1 |
-| CP2 | Registrar e acompanhar o ciclo menstrual | OE3 |
-| CP3 | Adaptar planejamento por fase de ciclo | OE2 |
-| CP4 | Registrar nível de energia | OE3 |
-| CP5 | Adaptar a carga diária visível | OE2 |
-| CP6 | Sugerir atividades de Bem-Estar | OE2 |
+| CP1 | Registro e análise de sintomas e disposição | OE1 |
+| CP2 | Acompanhamento do ciclo menstrual | OE1 |
+| CP3 | Privacidade dos dados da usuária _(habilitadora)_ | OE1 |
+| CP4 | Planejamento adaptativo das tarefas | OE2 |
+| CP5 | Gestão acolhedora da carga diária | OE3 |
+| CP6 | Reconhecimento de ritmo sustentável | OE3 |
+| CP7 | Conta e preferências da usuária _(habilitadora)_ | OE3 |
 
 Detalhamento, rastreabilidade e justificativas na
 [documentação](https://mdsreq-fga-unb.github.io/REQ-2026.2-T02-MindCycle/visao/).
@@ -55,7 +56,7 @@ framework de gerenciamento **Kanban**, com iterações de duas semanas.
 |---|---|---|---|---|
 | 1 | Unidade 1 | 11/08 – 14/09/2026 | Documento de Visão do Produto e Projeto, v1.0 | 08/09/2026 |
 | 2 | Unidade 2 | 15/09 – 19/10/2026 | Requisitos, DoR e DoD, backlog priorizado e MVP delimitado | 13/10/2026 |
-| 3 | Unidade 3 | 20/10 – 23/11/2026 | Incrementos funcionais de CP1, CP2 e CP3 | 17/11/2026 |
+| 3 | Unidade 3 | 20/10 – 23/11/2026 | Incrementos funcionais do MVP (CP1–CP7) | 17/11/2026 |
 | 4 | Unidade 4 | 24/11 – 10/12/2026 | MVP integrado e homologado pelo cliente | 01/12/2026 |
 
 Até o fim da Release 2 o trabalho é de Engenharia de Requisitos; os incrementos funcionais
