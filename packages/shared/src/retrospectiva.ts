@@ -14,6 +14,12 @@ export const retrospectivaParamsSchema = z.object({
 });
 export type RetrospectivaParams = z.infer<typeof retrospectivaParamsSchema>;
 
+/** HU31: dois meses encerrados lado a lado. */
+export interface ComparacaoDTO {
+  a: RetrospectivaDTO;
+  b: RetrospectivaDTO;
+}
+
 export interface DiaCheckinRetrospectiva {
   dataLocal: DataLocal;
   /** Disposição do vigente do dia (registro mais recente). */

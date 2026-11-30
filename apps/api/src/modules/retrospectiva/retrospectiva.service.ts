@@ -3,6 +3,7 @@ import {
   dataLocal,
   montarRetrospectiva,
   somarDias,
+  type ComparacaoDTO,
   type DataLocal,
   type Intensidade,
   type Nivel,
@@ -107,5 +108,20 @@ export class RetrospectivaService {
         pratica: a.pratica as PraticaAcolhimento,
       })),
     });
+  }
+
+  // HU31. Reutiliza gerar() duas vezes em paralelo (CA3 do HU23).
+  async comparar(
+    usuaria: UsuariaAutenticada,
+    ano1: number,
+    mes1: number,
+    ano2: number,
+    mes2: number,
+  ): Promise<ComparacaoDTO> {
+    const [a, b] = await Promise.all([
+      this.gerar(usuaria, ano1, mes1),
+      this.gerar(usuaria, ano2, mes2),
+    ]);
+    return { a, b };
   }
 }
