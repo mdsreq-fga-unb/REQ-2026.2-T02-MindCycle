@@ -406,7 +406,7 @@ const DADOS = {
       versao: 'PR #100, commit 667ad11',
       criterios: {
         '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critérios 1 e 2: checkin.e2e-spec.ts "registra sintomas com intensidade e disposição", "registra sem sintomas com a disposição", "com dois registros no mesmo dia, o mais recente é o vigente" e o bloco "correção". Critério 3 por inspeção (RNF04). Critério 4, de tempo, fora do DoD.' },
-        '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: checkin.e2e-spec.ts "sem o aceite, POST e PUT respondem 403". RNF03: "nega a correção do registro de outra conta". RNF04: na aba Hoje o formulário já abre; disposição, Sem sintomas e Registrar = 3 toques (formulario-checkin.tsx). RNF11: tema.ts.' },
+        '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: checkin.e2e-spec.ts "sem o aceite, POST e PUT respondem 403". RNF03: "nega a correção do registro de outra conta". RNF04: na aba Hoje o formulário já abre; disposição, Sem sintomas e Registrar = 3 toques (formulario-checkin.tsx). RNF11: tema.ts. RNF08 fora: confirmação do registro em até 2 s pendente de medição em Android físico, pelo protocolo do RNF08.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #100 entrou com o CI vermelho; a main voltou ao verde no commit 96febb5 e segue verde com os testes da HU04.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
         '5': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'textos.ts, bloco checkin: "Registre quando quiser", "Obrigada por se escutar"; sem cobrança, culpa nem contador.' },
@@ -901,7 +901,8 @@ const DADOS = {
       nota: 'Conteúdo sobre os sintomas típicos da fase atual; reduz estranheza e autoculpa.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
       criterios: [
-        'A consulta só será considerada atendida quando apresentar os sintomas comuns da fase do ciclo em que a usuária está no dia da consulta.'
+        'A consulta só será considerada atendida quando apresentar os sintomas comuns da fase do ciclo em que a usuária está no dia da consulta.',
+        'Quando não for possível estimar a fase (fase não estimada, conforme HU05), a consulta informa que a fase não foi estimada e orienta a usuária a registrar as entradas necessárias, sem atribuir uma fase por padrão.'
       ]
     },
     {
@@ -1095,6 +1096,7 @@ const DADOS = {
       criterios: [
         'Os dados registrados ou corrigidos são entradas da estimativa de HU05; o comportamento do cálculo e suas limitações são definidos somente naquela história.',
         'O registro só será considerado concluído quando a data de início da menstruação ficar salva no histórico da usuária.',
+        'Uma data futura não deve ser aceita como início de menstruação.',
         'Nenhuma data pode ser salva antes do aceite dos termos (RNF02).'
       ]
     },
@@ -1113,7 +1115,8 @@ const DADOS = {
       relacionadas: ['HU05'],
       criterios: [
         'Os dados registrados ou corrigidos são entradas da estimativa de HU05; o comportamento do cálculo e suas limitações são definidos somente naquela história.',
-        'A informação só será considerada registrada quando aceitar uma duração média ou a indicação de ciclo irregular.'
+        'A informação só será considerada registrada quando aceitar uma duração média ou a indicação de ciclo irregular.',
+        'Duração média só é aceita dentro dos limites do modelo de HU05 (21 a 35 dias); fora dessa faixa, o campo deve recusar a entrada com uma mensagem orientativa, sem atribuir um valor padrão.'
       ]
     },
     {
@@ -1147,8 +1150,17 @@ const DADOS = {
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
       criterios: [
         'Cada conteúdo recomendado só será considerado adequado quando estiver relacionado à fase atual ou a um sintoma registrado pela usuária.',
-        'Como já existe para a cólica, desânimo, tristeza e ansiedade devem ter um conteúdo do que costuma aliviar, como exercício respiratório e caminhada, e cada sintoma registrado deve ter uma explicação do que é.'
-      ]
+        'Como já existe para a cólica, desânimo, tristeza e ansiedade devem ter um conteúdo do que costuma aliviar, como exercício respiratório e caminhada, e cada sintoma registrado deve ter uma explicação do que é.',
+        'Sem fase estimada (conforme HU05), os conteúdos mostrados devem ser relacionados aos sintomas registrados; nenhum conteúdo de fase deve aparecer sem uma fase estimada.'
+      ],
+      regras: {
+        situacao: 'Os conteúdos de fase e de sintoma são proposta da equipe. A revisão clínica do conjunto de conteúdos pela cliente e por profissional de saúde está pendente, em especial para as explicações de sintomas e as sugestões de alívio adicionadas após a reunião de 05/10/2026.',
+        itens: [],
+        pendencias: [
+          'Submeter à cliente e, se possível, a profissional de saúde a lista completa de conteúdos de fase e de sintoma, verificando a adequação das explicações e das sugestões de alívio.',
+          'Registrar quais conteúdos foram validados e quais permanecem como proposta da equipe.'
+        ]
+      }
     },
     {
       id: 'HU28',
@@ -1165,7 +1177,15 @@ const DADOS = {
       criterios: [
         'A consulta só será considerada completa quando apresentar a caracterização de cada uma das quatro fases do ciclo.',
         'A consulta deve começar por como contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima, com a variação normal de até 3 dias antes ou depois.'
-      ]
+      ],
+      regras: {
+        situacao: 'Os conteúdos de caracterização das fases são proposta da equipe. A revisão clínica pela cliente e por profissional de saúde está pendente.',
+        itens: [],
+        pendencias: [
+          'Submeter à cliente e, se possível, a profissional de saúde os textos de caracterização de cada fase, verificando precisão clínica e linguagem adequada.',
+          'Registrar quais conteúdos foram validados e quais permanecem como proposta da equipe.'
+        ]
+      }
     },
     {
       id: 'HU10',
@@ -1180,7 +1200,7 @@ const DADOS = {
       nota: 'Pedida pela cliente em 05/10/2026 (aos 11:54 da gravação); entrou no MVP por decisão do grupo em 15/11/2026.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
-        'O calendário só será considerado correto quando cada dia exibido indicar a fase do ciclo correspondente.',
+        'Os dias com fase estimada devem indicar a fase correspondente, pelo modelo de cálculo de HU05; dias fora do período coberto pelo modelo ficam sem fase e não devem receber nenhuma fase por padrão, conforme as regras desta história.',
         'Com ciclo regular, o calendário deve marcar com um círculo a provável data da próxima menstruação, identificada como provável.'
       ],
       regras: {
@@ -1259,7 +1279,7 @@ const DADOS = {
       relacionadas: ['HU04', 'HU15', 'HU17', 'HU18'],
       criterios: [
         'A recomendação só será considerada correta quando as tarefas do dia aparecerem na ordem definida pelas regras de negócio desta história.',
-        'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. O resultado é condição obrigatória de aceite da HU13.'
+        'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. Esse prazo de resposta é condição obrigatória de aceite da HU13 e está pendente de medição em Android físico; a ordenação das tarefas foi verificada, mas o RNF06 ainda não foi medido com o protocolo definido.'
       ],
       cenarios: [
         {
@@ -1355,7 +1375,7 @@ const DADOS = {
       relacionadas: ['HU02', 'HU04', 'HU13', 'HU18'],
       criterios: [
         'O ajuste só será considerado feito quando as tarefas que ficam no dia e as que passam para o dia seguinte seguirem as regras de negócio desta história, com o prazo inalterado.',
-        'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. O resultado é condição obrigatória de aceite da HU15.'
+        'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. Esse prazo de resposta é condição obrigatória de aceite da HU15 e está pendente de medição em Android físico; o comportamento do reajuste foi verificado, mas o RNF07 ainda não foi medido com o protocolo definido.'
       ],
       cenarios: [
         {
@@ -1435,7 +1455,9 @@ const DADOS = {
       nota: 'Correção de erro de cadastro.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A alteração só será considerada concluída quando as novas informações aparecerem na própria tarefa, sem criar uma tarefa duplicada.'
+        'A alteração só será considerada concluída quando as novas informações aparecerem na própria tarefa, sem criar uma tarefa duplicada.',
+        'Cancelar a edição deve preservar os dados anteriores da tarefa sem nenhuma alteração.',
+        'Editar título, prazo, prioridade ou energia de uma tarefa que já está na recomendação do dia deve atualizar a recomendação com os novos valores (HU13).'
       ]
     },
     {
@@ -1453,7 +1475,8 @@ const DADOS = {
       relacionadas: ['HU13'],
       criterios: [
         'O cadastro só será considerado concluído quando a tarefa tiver título, prazo, prioridade e energia necessária registrados.',
-        'Ao informar a duração estimada, que é opcional, a usuária pode escolher 30 minutos, 45 minutos ou 1 hora, ou informar outro valor.'
+        'Ao informar a duração estimada, que é opcional, a usuária pode escolher 30 minutos, 45 minutos ou 1 hora, ou informar outro valor.',
+        'O prazo registrado é o prazo final da tarefa; a data planejada para fazer a tarefa nasce no dia do cadastro e só muda pelo adiamento (HU18) ou pelo reajuste automático (HU15).'
       ]
     },
     {
@@ -1472,6 +1495,7 @@ const DADOS = {
       criterios: [
         'O adiamento só será considerado correto quando a tarefa aparecer na nova data com título, prioridade e prazo inalterados.',
         'O adiamento não deve gerar contador de falhas nem mensagem de cobrança.',
+        'A nova data planejada não pode ser anterior a hoje nem posterior ao prazo final; datas inválidas devem ser recusadas com orientação, sem apagar o valor anterior.',
         'A mudança de data feita pela usuária deve ser distinguida de uma movimentação automática de HU15; as condições de retorno automático estão definidas em HU15.',
         'Depois do adiamento, a tarefa deve mostrar a nova data planejada e o prazo final com rótulos que não se confundam.'
       ]
@@ -1489,7 +1513,8 @@ const DADOS = {
       nota: 'Fecha o CRUD de tarefas a custo nulo.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A exclusão só será considerada concluída quando a tarefa deixar de aparecer nas tarefas do dia e na recomendação do dia.'
+        'A exclusão só será considerada concluída quando a tarefa deixar de aparecer nas tarefas do dia e na recomendação do dia.',
+        'A exclusão deve pedir confirmação antes de ser executada; cancelar a confirmação deve preservar a tarefa sem nenhuma alteração.'
       ]
     },
     {
@@ -1506,6 +1531,7 @@ const DADOS = {
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
         'A conclusão só será considerada registrada quando a tarefa ficar marcada como concluída com a data de conclusão.',
+        'A tarefa concluída deve sair da recomendação do dia (HU13) e da lista de tarefas abertas.',
         'Ao concluir, o app deve mostrar uma mensagem de incentivo, sem comparação, contagem nem cobrança (HU22).'
       ]
     },
