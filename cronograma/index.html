@@ -98,8 +98,45 @@
           <tr><td>Transição</td><td>Iteração 7, de duas semanas</td><td>Iteração 8, de uma semana</td></tr>
         </tbody>
       </table></div>
+
+      <h2 id="execucao">Execução depois do replanejamento</h2>
+      <p>Situação em 30/11/2026. Para cada história do MVP, a tabela põe lado a lado a iteração planejada, o dia em que o código entrou na <code>main</code> e os três estados da árvore: Quadro (código integrado), DoD (verificação da equipe) e Cliente (validação dos requisitos de saúde). Um estado não vale pelo outro.</p>
+      <div class="tblw" tabindex="0" role="region" aria-label="Execução das histórias do MVP"><table style="min-width: 820px">
+        <thead><tr><th scope="col">História</th><th scope="col">Planejada</th><th scope="col">Integrada na main</th><th scope="col">Quadro</th><th scope="col">DoD</th><th scope="col">Cliente</th></tr></thead>
+        <tbody id="execucao-historias"></tbody>
+      </table></div>
+      <p class="state">Data do merge no horário de Brasília. "Registro até" é a data mais recente entre os critérios do DoD da história. A situação de cada critério está no detalhe da história e na página <a href="../dor-e-dod/#aplicacao-do-dod">DoR e DoD</a>.</p>
+
+      <h3 id="iteracao-7-antecipada">Por que a Iteração 7 tinha histórias concluídas antes de 17/11</h3>
+      <p>As issues das histórias foram criadas em 14/11/2026 com a numeração antiga, em que a Construção eram as Iterações 5 e 6. As de conta diziam "Iteração planejada: 5" (por exemplo, a <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/70" target="_blank" rel="noopener">issue #70</a>), e as de tarefas, plano do dia e acolhimento diziam "6" (por exemplo, a <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/83" target="_blank" rel="noopener">issue #83</a>). A equipe integrou todas entre 13 e 16/11/2026, antes da entrega da Release 3, em 17/11. A antiga Iteração 6 tinha as mesmas datas da atual (03/11 a 16/11), então as histórias marcadas com 6 foram feitas dentro da iteração planejada, e as marcadas com 5 atrasaram uma iteração.</p>
+      <p>A mudança de 16/11/2026 veio depois desses merges e renumerou o plano: as histórias passaram das Iterações 5 e 6 para as Iterações 6 e 7. Por isso o campo "Planejada" diz Iteração 7 para histórias que já estavam integradas: ele guarda o plano, e a data real fica na coluna "Integrada na main". A verificação do DoD foi registrada entre 14 e 16/11/2026, e a conferência do DoR, em 16/11/2026, também depois dos merges. A página <a href="../dor-e-dod/#desvios-do-dor">DoR e DoD</a> registra o que isso significa para o DoR.</p>
+
+      <h3>Resultado da Iteração 7 (17 a 23/11/2026)</h3>
+      <ul id="execucao-iteracao-7"></ul>
+      <p>Na semana, a equipe apresentou a Unidade 3, em 17/11/2026 (<a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/138" target="_blank" rel="noopener">PR #138</a>), e consolidou a documentação do site (<a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137" target="_blank" rel="noopener">PR #137</a> e <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/139" target="_blank" rel="noopener">PR #139</a>). O segundo incremento não foi integrado dentro da iteração.</p>
+
+      <h3>Resultado da Iteração 8 (24 a 30/11/2026)</h3>
+      <ul>
+        <li><b>25/11/2026:</b> validação do MVP com a Dra. Cláudia, com o app demonstrado no emulador (<a href="../reunioes/#sPiu1lH9LpY">gravação na página Reuniões</a>). <span id="execucao-pedidos"></span> Na <code>main</code> de 30/11/2026, os pedidos a implementar ainda não aparecem.</li>
+        <li><b>29 e 30/11/2026:</b> oito histórias de fora do MVP entraram na <code>main</code>: HU35 (PR #159), HU27 (PR #160), HU33 (PR #161), HU29 (PR #162), HU30 (PR #164), HU34 (PR #165), HU03 (PR #170) e HU14 (PR #175), além do visual novo do app (PR #173). Nenhuma delas tem conferência de DoR nem verificação de DoD registrada no site.</li>
+        <li><b>30/11/2026:</b> a equipe decidiu que só os requisitos de saúde são validados com a cliente, fora do DoR e do DoD, por causa da dificuldade de contato. Os demais, a equipe valida.</li>
+      </ul>
+
+      <h3 id="release-4">Como a Release 4 (01/12/2026) trata o que ficou pendente</h3>
+      <p>A Release 4 prevê o MVP integrado e homologado. A coluna "Falta decidir" fica vazia quando já há decisão registrada.</p>
+      <div class="tblw" tabindex="0" role="region" aria-label="Pendências na Release 4"><table style="min-width: 820px">
+        <thead><tr><th scope="col">Pendência</th><th scope="col">Situação em 30/11/2026</th><th scope="col">O que já está decidido</th><th scope="col">Falta decidir</th></tr></thead>
+        <tbody>
+          <tr><td>Validação do MVP consolidado</td><td>Feita com a cliente em 25/11/2026. Os pedidos estão registrados por história, cada um como a implementar, em decisão ou para depois.</td><td>Os pedidos para depois não mudam a história agora.</td><td>Quais pedidos a implementar entram antes de 01/12.</td></tr>
+          <tr><td>Revisão clínica da HU05 e da HU09</td><td>HU05 pendente (modelo das fases) e HU09 em parte (os conteúdos são rascunhos).</td><td>Desde 30/11/2026, a validação com a cliente fica fora do DoR e do DoD. O app mostra a fase como estimativa, e não diagnóstico, e os conteúdos como informação geral, que não substitui uma consulta. O resultado não é tratado como validado clinicamente.</td><td>Quando a Dra. Cláudia faz a revisão.</td></tr>
+          <tr><td>Pendências de DoD</td><td>HU05 reprovada no critério 1; HU10 sem verificação; HU36 conferida em 30/11/2026 com os critérios novos.</td><td></td><td>Se a HU05 e a HU10 entram na entrega como pendentes ou passam por nova verificação antes.</td></tr>
+          <tr><td>Ensaios de RNF</td><td>Os tempos de resposta (RNF06, RNF07 e RNF08) não foram medidos, e o app não foi ensaiado em aparelho Android físico (RNF10).</td><td>Ficam fora do DoD até a equipe escolher uma ferramenta de medição, e aparecem como limite na apresentação do MVP (página <a href="../mvp/">MVP</a>).</td><td>A ferramenta, os aparelhos e a data dos ensaios.</td></tr>
+          <tr><td>Histórias de fora do MVP integradas em 29 e 30/11</td><td>Oito histórias na <code>main</code>, sem DoR nem DoD registrados.</td><td></td><td>Se entram na entrega de 01/12 e como são conferidas.</td></tr>
+        </tbody>
+      </table></div>
+
       <h2>Riscos investigados</h2>
-      <p>As fases não isolam as disciplinas: as investigações abaixo mudaram requisitos ou escopo. Os riscos ainda sem investigação ficam declarados aqui.</p>
+      <p>As fases não isolam as disciplinas: as investigações abaixo mudaram requisitos ou escopo. Nos riscos ainda abertos, a coluna de efeito diz o que falta investigar.</p>
       <div class="tblw"><table style="min-width: 960px">
         <thead><tr><th>Risco</th><th>Quando e como</th><th>Resultado</th><th>Efeito no requisito ou no escopo</th><th>Situação</th><th>Ligados a</th></tr></thead>
         <tbody id="riscos"></tbody>
@@ -125,10 +162,10 @@
     </footer>
   </div>
 
-  <script defer src="../assets/js/dados.js?v=41"></script>
-  <script defer src="../assets/js/kanban.js?v=41"></script>
-  <script defer src="../assets/js/site.js?v=41"></script>
-  <script defer src="../assets/js/cronograma.js?v=41"></script>
-  <script defer src="../assets/js/quadro-kanban.js?v=41"></script>
+  <script defer src="../assets/js/dados.js?v=45"></script>
+  <script defer src="../assets/js/kanban.js?v=45"></script>
+  <script defer src="../assets/js/site.js?v=45"></script>
+  <script defer src="../assets/js/cronograma.js?v=45"></script>
+  <script defer src="../assets/js/quadro-kanban.js?v=45"></script>
 </body>
 </html>

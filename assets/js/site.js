@@ -357,6 +357,12 @@ const MC = (() => {
         '<div class="dlr"><dt>Conferência</dt><dd>' + esc(registro.conferencia || 'Ainda não realizada') + '</dd></div>' +
         (registro.atualizadoEm ? '<div class="dlr"><dt>Atualização dos registros</dt><dd>' + esc(registro.atualizadoEm) + '</dd></div>' : '') +
         '<div class="dlr"><dt>Situação</dt><dd>' + resultadoDor(DADOS.situacaoDor(h.id)) + '</dd></div>' +
+        // Desvio ou reavaliação com data (issue #149). O texto fica só na seção
+        // de desvios da página DoR e DoD; aqui vai o link, para não repetir.
+        ((registro.revisoes || []).length
+          ? '<div class="dlr"><dt>Desvio ou reavaliação</dt><dd><a data-fechar href="' + url('dor-e-dod/#desvios-do-dor') + '">Ver o registro de ' +
+            esc(registro.revisoes.map((r) => r.data).join(' e ')) + ' na página DoR e DoD</a></dd></div>'
+          : '') +
       '</dl>' + itens.join('');
   }
 
@@ -580,7 +586,7 @@ const MC = (() => {
   }
 
   // ---------------------------------------------------------------------
-  // Página DoR e DoD: critérios do DoR e quadro de aplicação por iteração
+  // Página DoR e DoD: critérios do DoR e quadros de aplicação nas histórias do MVP
   // ---------------------------------------------------------------------
   const criteriosDor = document.getElementById('criterios-dor');
   if (criteriosDor) {
@@ -591,16 +597,13 @@ const MC = (() => {
 
   const quadroDor = document.getElementById('quadro-dor');
   if (quadroDor) {
+    // Uma tabela só, com todas as histórias do MVP, como o quadro do DoD. A
+    // data de cada conferência fica no detalhe da história e na seção de
+    // desvios, para não repetir aqui.
     const SIGLA = { 'SIM': 'S', 'NÃO': 'N', 'N/A': 'N/A' };
-    const iteracoes = [...new Set(DADOS.historias.filter(noMvp).map((h) => h.iteracao))].sort((a, b) => a - b);
-    quadroDor.innerHTML = iteracoes.map((n) => {
-      const hs = DADOS.historias.filter((h) => h.iteracao === n);
-      const prontas = hs.filter((h) => DADOS.dorAtendido.includes(h.id)).length;
-      const conferencias = [...new Set(hs.map((h) => {
-        const registro = DADOS.aplicacaoDor[h.id] || {};
-        return registro.conferencia ? registro.conferencia + (registro.atualizadoEm ? ' · registros atualizados em ' + registro.atualizadoEm : '') : '';
-      }).filter(Boolean))];
-      const linhas = hs.map((h) => {
+    const hs = DADOS.historias.filter(noMvp).sort((a, b) => a.id.localeCompare(b.id));
+    const prontas = hs.filter((h) => DADOS.dorAtendido.includes(h.id)).length;
+    const linhas = hs.map((h) => {
         const criterios = (DADOS.aplicacaoDor[h.id] || {}).criterios || {};
         return '<tr><th scope="row">' + chipHistoria(h) + '</th>' +
           DADOS.dorCriterios.map((c) => {
@@ -610,16 +613,28 @@ const MC = (() => {
             return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não conferido')) + '">' + texto + '</span></td>';
           }).join('') +
           '<td>' + resultadoDor(DADOS.situacaoDor(h.id)) + '</td></tr>';
-      }).join('');
-      return '<h4 style="margin: 18px 0 6px">Iteração ' + n + '</h4>' +
-        '<p class="state" style="margin: 0 0 8px">' + prontas + ' de ' + hs.length + ' histórias prontas' +
-        (conferencias.length ? ' · ' + esc(conferencias.join('; ')) : ' · conferência ainda não registrada') + '</p>' +
-        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoR na Iteração ' + n + '"><table class="qdor">' +
-        '<thead><tr><th scope="col">HU</th>' + DADOS.dorCriterios.map((c) =>
-          '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
-        '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
-    }).join('') +
+    }).join('');
+    quadroDor.innerHTML =
+      '<p class="state" style="margin: 0 0 8px">' + prontas + ' de ' + hs.length + ' histórias do MVP prontas</p>' +
+      '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoR nas histórias do MVP"><table class="qdor">' +
+      '<thead><tr><th scope="col">HU</th>' + DADOS.dorCriterios.map((c) =>
+        '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
+      '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<p class="state" style="margin-top: 10px">S sim · N não · E não, com exceção autorizada · N/A não se aplica · ? não conferido. Os números das colunas seguem a ordem dos critérios acima.</p>';
+  }
+
+  // Desvios e reavaliações do DoR, com data (issue #149).
+  const desviosDor = document.getElementById('desvios-dor');
+  if (desviosDor) {
+    const comRevisao = DADOS.historias.filter((h) => ((DADOS.aplicacaoDor[h.id] || {}).revisoes || []).length);
+    desviosDor.innerHTML = comRevisao.length ? comRevisao.map((h) =>
+      DADOS.aplicacaoDor[h.id].revisoes.map((r) =>
+        '<details class="fold"><summary class="foldh"><span><b>' + esc(h.id + ' · ' + h.nome) + '</b>' +
+        '<span class="state">' + esc(r.data) + ' · situação atual no DoR: ' + esc(DADOS.situacaoDor(h.id)) + '</span></span>' +
+        '<span class="chev" aria-hidden="true"></span></summary>' +
+        '<div class="foldb"><p>' + esc(r.texto) + '</p><p><button class="rfb mono on" type="button" data-historia="' + h.id + '" data-dor>' +
+        'Abrir a ' + h.id + '</button></p></div></details>').join('')).join('')
+      : '<p class="ph">Nenhum desvio registrado.</p>';
   }
 
   // Situação de uma história no DoD: Verificada com todos os critérios aprovados
@@ -633,12 +648,14 @@ const MC = (() => {
 
   const quadroDod = document.getElementById('quadro-dod');
   if (quadroDod) {
+    // Uma tabela só, com todas as histórias do MVP. A iteração planejada não
+    // separa o quadro: as histórias foram integradas entre 13 e 16/11/2026,
+    // antes da Iteração 7 a que muitas estavam atribuídas (página Entregas e
+    // cronograma, seção Execução depois do replanejamento).
     const SIGLA = { 'Aprovado': 'S', 'Reprovado': 'N', 'N/A': 'N/A' };
-    const iteracoes = [...new Set(DADOS.historias.filter(noMvp).map((h) => h.iteracao))].sort((a, b) => a - b);
-    quadroDod.innerHTML = iteracoes.map((n) => {
-      const hs = DADOS.historias.filter((h) => h.iteracao === n);
-      const verificadas = hs.filter((h) => situacaoDod(h.id) === 'Verificada').length;
-      const linhas = hs.map((h) => {
+    const hs = DADOS.historias.filter(noMvp).sort((a, b) => a.id.localeCompare(b.id));
+    const verificadas = hs.filter((h) => situacaoDod(h.id) === 'Verificada').length;
+    const linhas = hs.map((h) => {
         const criterios = (DADOS.aplicacaoDod[h.id] || {}).criterios || {};
         return '<tr><th scope="row">' + chipHistoria(h) + '</th>' +
           DADOS.dodCriterios.map((c) => {
@@ -650,14 +667,13 @@ const MC = (() => {
           '<td>' + resultadoDor(situacaoDod(h.id)) +
             (situacaoDod(h.id) === 'Verificada' && semMedicao(h).length
               ? '<span class="state" style="display: block">sem medir ' + semMedicao(h).join(' e ') + '</span>' : '') + '</td></tr>';
-      }).join('');
-      return '<h4 style="margin: 18px 0 6px">Iteração ' + n + '</h4>' +
-        '<p class="state" style="margin: 0 0 8px">' + verificadas + ' de ' + hs.length + ' histórias verificadas</p>' +
-        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD na Iteração ' + n + '"><table class="qdor qdod">' +
-        '<thead><tr><th scope="col">HU</th>' + DADOS.dodCriterios.map((c) =>
-          '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
-        '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
-    }).join('') +
+    }).join('');
+    quadroDod.innerHTML =
+      '<p class="state" style="margin: 0 0 8px">' + verificadas + ' de ' + hs.length + ' histórias do MVP verificadas</p>' +
+      '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD nas histórias do MVP"><table class="qdor qdod">' +
+      '<thead><tr><th scope="col">HU</th>' + DADOS.dodCriterios.map((c) =>
+        '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
+      '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<p class="state" style="margin-top: 10px">S aprovado · N reprovado · N/A não se aplica · ? não verificado. Os números das colunas seguem a ordem dos critérios acima. ' +
     '"Sem medir" marca os RNFs de tempo de resposta ligados à história, que ficam fora do DoD por enquanto: a história está verificada, mas esses RNFs continuam pendentes. ' +
     'Uma história concluída no quadro Kanban tem o código integrado, e a situação aqui é a verificação da equipe. A validação com a cliente vale só para requisitos de saúde, fica fora do DoD e aparece na árvore como "Cliente".</p>';
