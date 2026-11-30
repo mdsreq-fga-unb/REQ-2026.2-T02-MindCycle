@@ -10,6 +10,7 @@ import { CabecalhoDaHoje } from '@/features/hoje/cabecalho-hoje';
 import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { Tela } from "@/ui/componentes";
 import { curvaSuave, duracoes, useMovimentoReduzido } from '@/ui/movimento';
+import { ajusteDeLayout } from '@/ui/transicoes';
 
 // Os cartões entram em sequência só na primeira vez que a aba monta na sessão, não
 // a cada troca de aba. A marca mora no módulo, não em estado, para sobreviver ao
@@ -18,8 +19,11 @@ let jaEntrou = false;
 const ATRASO_ENTRE_CARTOES_MS = 70;
 
 function Entrada({ indice, animar, children }: { indice: number; animar: boolean; children: ReactNode }) {
+  // Depois da entrada, um cartão que muda de altura empurra os de baixo sem pulo.
+  const animarLayout = !useMovimentoReduzido();
   return (
     <Animated.View
+      layout={ajusteDeLayout(!animarLayout)}
       entering={
         animar
           ? FadeInDown.withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] })

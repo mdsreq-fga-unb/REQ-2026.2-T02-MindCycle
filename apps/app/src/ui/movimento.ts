@@ -6,6 +6,8 @@ import { Easing, useReducedMotion, type WithSpringConfig } from 'react-native-re
 /** Durações em ms. */
 export const duracoes = {
   toque: 80,
+  /** Mudança de estado pequena: um aviso, um bloco trocando no lugar. */
+  rapida: 200,
   curta: 300,
   odometro: 380,
   media: 450,
