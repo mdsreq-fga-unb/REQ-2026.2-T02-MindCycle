@@ -13,7 +13,7 @@
 ## Persistência e integração
 
 - `GET /notificacoes/preferencias` lê as preferências da conta autenticada. `PUT /notificacoes/preferencias` grava as duas escolhas. A tabela `preferencias_notificacao` tem uma linha por usuária, criada na primeira alteração e removida junto com a conta.
-- A HU29 fornece composição, agendamento e cancelamento locais. A [HU03 (#123)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/123) vai gerar o lembrete de registro. A [HU14 (#128)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/128) vai gerar o resumo diário.
+- A HU29 fornece composição, agendamento e cancelamento locais. A [HU03 (#123)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/123) gera o lembrete de registro. A [HU14 (#128)](https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/128) gera o resumo do dia ([hu14-resumo-do-dia.md](hu14-resumo-do-dia.md)).
 
 ## Como a HU03 e a HU14 agendam
 
@@ -37,7 +37,7 @@ await controleNotificacoes.agendar(
 - O payload leva só o tipo, nunca dados do ciclo.
 - O cancelamento, a sincronização entre aparelhos, a limpeza ao sair da conta e a reescrita ao mudar a preferência já valem para qualquer tipo.
 
-Cada história define o próprio horário e a regra de repetição. O gatilho é uma data única, e o app reagenda o próximo aviso a cada abertura (`apps/app/src/features/notificacoes/horario.ts`). A HU03 fixou os lembretes às 12h e às 20h, pulando o dia que já tem registro, passou um `id` por horário a `agendar` (por padrão, o id é o tipo) e começou a mostrar os avisos com o app aberto (`mostrarAvisosComAppAberto`). Ver [hu03-lembrete-de-registro.md](hu03-lembrete-de-registro.md). Se um tipo novo for criado, ele entra em `TipoNotificacao` (`packages/shared/src/notificacoes.ts`).
+Cada história define o próprio horário e a regra de repetição. O gatilho é uma data única, e o app reagenda o próximo aviso a cada abertura (`apps/app/src/features/notificacoes/horario.ts`). A HU03 fixou os lembretes às 12h e às 20h, pulando o dia que já tem registro, passou um `id` por horário a `agendar` (por padrão, o id é o tipo) e começou a mostrar os avisos com o app aberto (`mostrarAvisosComAppAberto`). Ver [hu03-lembrete-de-registro.md](hu03-lembrete-de-registro.md). A HU14 fixou o resumo às 10h e às 18h, com um `id` por horário. Ver [hu14-resumo-do-dia.md](hu14-resumo-do-dia.md). Se um tipo novo for criado, ele entra em `TipoNotificacao` (`packages/shared/src/notificacoes.ts`).
 
 ## Verificação automatizada
 
