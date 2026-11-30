@@ -152,6 +152,7 @@ coletiva. Regra documentada não significa regra validada nem história pronta.
 | **Conferência do DoR** | Verificação de 16/11/2026 no DoR revisado: 21 das 22 HUs do MVP estão prontas. Falta a HU36, que não tem critérios de aceitação. |
 | **Avaliação da usuária representativa** | Página Reuniões. O teste com a Daniela Soares cobriu usabilidade, linguagem e experiência de uso. Falta avaliar privacidade com ela, e a ordem das tarefas de HU13 não foi testada. |
 | **Validação dos refinamentos da #38** | Regras nos detalhes de HU04, HU05, HU13, HU15, HU23, HU30 e HU32. A fórmula clínica e os limites das fases em HU05 continuam pendentes de revisão da cliente; a ampliação de HU23 e o formato de exportação são propostas. |
+| **Token do quadro kanban** | Desde 16/11/2026 a publicação não consegue ler o Project (`gh project view 120 --owner mdsreq-fga-unb: unknown owner type`) e o site sai com o retrato antigo. Quem administra o repositório precisa gerar um token novo com leitura de projetos e da organização e salvá-lo no segredo `KANBAN_TOKEN`. |
 | **RNF05** | Não existe no quadro: a numeração salta de RNF04 para RNF06. Confirmar se houve descarte e registrar, ou renumerar. |
 
 ---
