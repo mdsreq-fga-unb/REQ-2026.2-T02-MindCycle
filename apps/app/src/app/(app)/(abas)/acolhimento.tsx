@@ -59,6 +59,15 @@ function IlustracaoAcolhimento() {
   );
 }
 
+// TEMPORÁRIO — forçar as 5 práticas com guia para teste visual. Reverter depois.
+const SUGESTOES_TESTE = [
+  { id: 'respiracao_478',           duracaoMinutos: 4 },
+  { id: 'respiracao_lenta',         duracaoMinutos: 3 },
+  { id: 'scan_corporal',            duracaoMinutos: 5 },
+  { id: 'relaxamento_progressivo',  duracaoMinutos: 8 },
+  { id: 'autocompaixao',            duracaoMinutos: 5 },
+] satisfies import('@mindcycle/shared').SugestaoAcolhimento[];
+
 // HU21: as sugestões do dia. HU33: favoritas. HU24: registrar práticas.
 export default function Acolhimento() {
   const sugestoes = useSugestoesAcolhimento();
@@ -87,7 +96,7 @@ export default function Acolhimento() {
       {sugestoes.data && conta && (
         <>
           <ListaSugestoes
-            sugestoes={sugestoes.data.sugestoes}
+            sugestoes={SUGESTOES_TESTE}
             controle={favoritas.controle}
             hoje={conta.hoje}
           />
