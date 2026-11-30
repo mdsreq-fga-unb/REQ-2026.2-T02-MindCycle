@@ -1387,7 +1387,7 @@ const DADOS = {
       valor: 3,
       validadaCliente: true,
       iteracao: 7,
-      nota: 'Atividade física e respiração defendidas pela cliente; sugestão estática na v1.',
+      nota: '18 práticas com embasamento científico; guia animado da respiração 4-7-8 (Jerath et al., 2015).',
       esforco: { esforco: 2, complexidade: 2, lacuna: 2, consolidado: '2,0' },
       criterios: [
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
@@ -2096,6 +2096,11 @@ const DADOS = {
           id: 'PKoWLngGSRg',
           tempo: 286
         }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Lista de práticas ampliada de 8 para 18 entradas; guia interativo para a respiração 4-7-8.',
+        motivo: 'Práticas selecionadas com base em revisões sistemáticas e ensaios clínicos relevantes para saúde no ciclo menstrual (Jerath et al. 2015, Kim et al. 2018, Yang & Kim 2016, Kabat-Zinn 1990, Rahnama et al. 2012, Pennebaker 1997, Neff & Germer 2013, Jacobson 1938, Kaplan 1995, Koch et al. 2019). Referências completas em docs/qualidade/hu21-sugestoes-acolhimento.md no repositório.'
       }
     ],
     HU22: [
