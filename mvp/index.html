@@ -54,21 +54,40 @@
       <h1>MVP</h1>
       <p class="lead">A menor versão que já cumpre a promessa do produto: organizar o dia pela disposição real, sem cobrança.</p>
       <div class="stats">
-        <div class="stat"><div class="num"><span data-conta="mvp">22</span><small> de <span data-conta="total">36</span></small></div><span>histórias de usuário no MVP</span></div>
-        <div class="stat"><div class="num"><span data-conta="validadas">10</span><small> de <span data-conta="mvp">22</span></small></div><span>com valor confirmado pela cliente</span></div>
-        <div class="stat"><div class="num">2</div><span>iterações de construção alocadas</span></div>
-        <div class="stat warn"><div class="num">Pendente</div><span>validação do MVP consolidado</span></div>
+        <div class="stat"><div class="num"><span data-conta="mvp">23</span><small> de <span data-conta="total">36</span></small></div><span>histórias de usuário no MVP</span></div>
+        <div class="stat"><div class="num"><span data-conta="implementadas">23</span><small> de <span data-conta="mvp">23</span></small></div><span>implementadas, com PR integrado na main</span></div>
+        <div class="stat"><div class="num"><span data-conta="verificadas">20</span><small> de <span data-conta="mvp">23</span></small></div><span>verificadas pela equipe no DoD</span></div>
+      </div>
+      <p class="state" style="margin-top: 10px">Versão de referência: <span id="versao-mvp">main em 16/11/2026</span>. Situação atualizada em <span id="atualizado-mvp">30/11/2026</span>. <span data-conta="validadas">10</span> das <span data-conta="mvp">23</span> histórias têm o valor (MoSCoW) confirmado pela cliente: isso é a prioridade, não a avaliação da entrega.</p>
+
+      <h2>A jornada de ponta a ponta</h2>
+      <p>Cada etapa mostra as histórias que a compõem e quantas já passaram no DoD. Clique em uma história para ver o detalhe.</p>
+      <noscript><p class="sem-js">A jornada é montada por JavaScript.</p></noscript>
+      <ol class="jour" id="jornada"></ol>
+      <p class="band" id="percurso">Em todo o percurso: linguagem acolhedora, sem cobrança.</p>
+
+      <h3 style="margin-top: 24px">Como as etapas se ligam</h3>
+      <p>A parte central da jornada (registrar a disposição, receber as tarefas, sinalizar sobrecarga e ver a lista se reorganizar) está <b>integrada na versão de referência e verificada pela equipe</b> nos testes de integração da API. O app foi demonstrado à cliente em 25/11/2026, mas a ordem da recomendação e o reajuste não foram mostrados em detalhe. <b>Ainda não foi demonstrada à usuária.</b></p>
+      <div class="tblw" tabindex="0" role="region" aria-label="Ligações entre as etapas da jornada">
+        <table class="lig">
+          <thead><tr><th scope="col" style="width: 120px">Ligação</th><th scope="col">O que acontece</th><th scope="col">Onde está verificado</th></tr></thead>
+          <tbody id="ligacoes"></tbody>
+        </table>
       </div>
 
-      <h2>O fluxo que precisa funcionar de ponta a ponta</h2>
-      <ol class="jour">
-        <li><span class="dot">1</span><b>Cria uma conta protegida</b></li>
-        <li><span class="dot">2</span><b>Entende seu ciclo</b></li>
-        <li><span class="dot">3</span><b>Registra como se sente hoje</b></li>
-        <li><span class="dot">4</span><b>Recebe tarefas coerentes com a disposição</b></li>
-        <li><span class="dot">5</span><b>Vê a lista se reorganizar ao sinalizar sobrecarga</b></li>
-      </ol>
-      <p class="band">Em todo o percurso: linguagem acolhedora, sem cobrança.</p>
+      <h2>Situação de cada história</h2>
+      <p>Cada história tem três estados separados, um não vale pelo outro, e os três aparecem em cada história da árvore:</p>
+      <ul class="ol" style="margin-bottom: 14px">
+        <li><b>Quadro</b>: o código está integrado na main por um PR, e a issue está concluída no quadro Kanban.</li>
+        <li><b>DoD</b>: a equipe verificou a história nos critérios do DoD. Os tempos de resposta (RNF06, RNF07 e RNF08) e o ensaio em aparelho físico (RNF10) estão fora do DoD por enquanto, e isso aparece como ressalva.</li>
+        <li><b>Cliente</b>: só para os requisitos de saúde, como sintomas, ciclo e conteúdos. A Dra. Cláudia valida o requisito no refinamento ou numa reunião, sem travar o DoR nem o DoD. As demais histórias a equipe valida.</li>
+      </ul>
+      <p>Para ver o que falta, use os filtros da árvore:</p>
+      <div class="tools">
+        <a class="go" href="../?filtro=dod">DoD pendente</a>
+        <a class="go" href="../?filtro=cliente">Validação pendente com a cliente</a>
+        <a class="go" href="../?filtro=ajustes">Ajustes da cliente a implementar</a>
+      </div>
 
       <h2>O que entrou, por característica</h2>
       <p>Cada quadrado é uma história de usuário. Clique em uma linha para abri-la na árvore.</p>
@@ -83,17 +102,25 @@
             <div class="wfr"><div><b>Reunião com a cliente</b><span>05/10/2026</span><a class="time mono" style="margin-top: 4px" href="https://www.youtube.com/watch?v=PKoWLngGSRg" target="_blank" rel="noopener" aria-label="Abrir a gravação da reunião de 5 de outubro">▶ Ver reunião</a></div><div class="track"><div class="bar" style="left: 0%; width: 50%"></div></div><b class="mono">18</b></div>
             <div class="wfr"><div><b>Revisão técnica da equipe</b><span>Decisão interna, sem gravação</span></div><div class="track"><div class="bar" style="left: 50%; width: 8.33%"></div></div><b class="mono">+3</b></div>
             <div class="wfr"><div><b>Reavaliação</b><span>12/10/2026, sem gravação</span></div><div class="track"><div class="bar" style="left: 58.33%; width: 2.78%"></div></div><b class="mono">+1</b></div>
-            <div class="wfr tot"><div><b>MVP proposto</b><span>A barra inteira são os 36</span></div><div class="track"><div class="bar" style="left: 0%; width: 61.11%"></div></div><b class="mono">22</b></div>
+            <div class="wfr"><div><b>Entrada da HU10</b><span>16/11/2026, pedido da cliente em 05/10 e decisão do grupo em 15/11 (issue #121)</span></div><div class="track"><div class="bar" style="left: 61.11%; width: 2.78%"></div></div><b class="mono">+1</b></div>
+            <div class="wfr tot"><div><b>MVP atual</b><span>A barra inteira são os 36. Até 15/11/2026 eram 22.</span></div><div class="track"><div class="bar" style="left: 0%; width: 63.89%"></div></div><b class="mono">23</b></div>
           </div>
         </section>
       </div>
 
       <h2>Por que algo ficou de fora</h2>
       <div class="chips big"><span class="chip">Conveniência de visualização</span><span class="chip">Refinamento e médio prazo</span><span class="chip">Funcionalidade nova fora do núcleo</span><span class="chip">Dado sensível sem uso no MVP</span><span class="chip">Preferência sem objeto no MVP</span></div>
-      <p style="margin-top: 12px">Nenhum requisito do MVP depende de um requisito excluído. A única redução de escopo foi adiar a senha de pétalas para depois da primeira versão.</p>
+      <p style="margin-top: 12px">Nenhum requisito do MVP depende de um requisito excluído. A única redução de escopo planejada foi adiar a senha de pétalas, mas ela acabou entrando na primeira versão, como padrão, junto com o PIN numérico (PR #96).</p>
 
       <div class="call">
-        <div><h3>Próximo passo: validar o conjunto com a cliente</h3><p style="margin: 0">A reunião de 05/10/2026 tratou requisitos individuais. O MVP consolidado ainda não foi apresentado à Dra. Cláudia.</p></div>
+        <div>
+          <h3>Próximo passo: fechar a validação dos requisitos de saúde</h3>
+          <p>Desde 30/11/2026, só os requisitos de saúde são validados com a cliente. Em 25/11/2026 a equipe <a class="lnk" href="../reunioes/#sPiu1lH9LpY">mostrou o app à Dra. Cláudia</a>, e a validação de cada história de saúde aparece na árvore, no filtro "Validação pendente com a cliente". Faltam o modelo de cálculo das fases (HU05) e os conteúdos de cada fase e sintoma (HU01, HU09 e HU28). A usuária representativa ainda não viu o MVP. Ao apresentar, deixar claros os limites da primeira versão:</p>
+          <ul class="ol" id="limites"></ul>
+          <p style="margin-bottom: 6px">E o que ficou para depois, as <span data-conta="fora">13</span> histórias fora do MVP:</p>
+          <div class="rfl" id="fora" style="margin-bottom: 14px"></div>
+          <p style="margin: 0">Para cada validação, registrar a reunião, o momento do vídeo, o que foi validado e os ajustes pedidos. Aprovar a ideia geral de um requisito de saúde não valida automaticamente um conteúdo ou modelo detalhado depois.</p>
+        </div>
         <a class="go" href="../?filtro=mvp">Ver o MVP na árvore</a>
       </div>
     </main>
@@ -105,9 +132,9 @@
     </footer>
   </div>
 
-  <script defer src="../assets/js/dados.js"></script>
-  <script defer src="../assets/js/kanban.js"></script>
-  <script defer src="../assets/js/site.js"></script>
-  <script defer src="../assets/js/mvp.js"></script>
+  <script defer src="../assets/js/dados.js?v=41"></script>
+  <script defer src="../assets/js/kanban.js?v=41"></script>
+  <script defer src="../assets/js/site.js?v=41"></script>
+  <script defer src="../assets/js/mvp.js?v=41"></script>
 </body>
 </html>

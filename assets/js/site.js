@@ -77,6 +77,87 @@ const MC = (() => {
     return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo) + '">' + esc(c.rotulo) + '</span>';
   }
 
+  // ---------------------------------------------------------------------
+  // Três estados separados de cada história (issues #143, #150 e #153):
+  //   Quadro: a issue no Kanban. Concluída quer dizer código integrado.
+  //   DoD:    a verificação técnica da equipe (aplicacaoDod).
+  //   Cliente: a validação com a cliente, só para requisitos de saúde
+  //            (validacaoCliente, decisão de 30/11/2026); as outras não dependem dela.
+  // Um estado não vale pelo outro, por isso a árvore mostra os três.
+  // ---------------------------------------------------------------------
+  // Fora do DoD por enquanto: tempos de resposta, sem ferramenta de medição, e
+  // o ensaio em aparelho Android físico do RNF10.
+  const RNF_TEMPO = ['RNF06', 'RNF07', 'RNF08'];
+  const semMedicao = (h) => h.rnfs.filter((r) => RNF_TEMPO.includes(r));
+  // Validação com a cliente: só os requisitos de saúde passam por ela.
+  const NAO_DEPENDE = 'Não depende da cliente';
+  const registroCliente = (id) => ((DADOS.validacaoCliente || {}).historias || {})[id] || null;
+  const ehSaude = (id) => !!registroCliente(id);
+  const validacaoCliente = (id) => (registroCliente(id) ? registroCliente(id).situacao : NAO_DEPENDE);
+  const SIMBOLO = { ok: '✓', and: '…', no: '✗', pen: '—', na: 'n/a' };
+
+  function estadosHistoria(h) {
+    const c = cartoes[h.id];
+    const quadro = !c || c.status === 'Backlog' ? 'pen' : c.status === 'Done' ? 'ok' : 'and';
+    const dod = !noMvp(h) ? 'pen'
+      : { 'Verificada': 'ok', 'Reprovada': 'no' }[situacaoDod(h.id)] || 'and';
+    const v = validacaoCliente(h.id);
+    const av = { 'Validado': 'ok', 'Em parte': 'and', 'Pendente': 'pen' }[v] || 'na';
+    const tempo = dod === 'ok' ? semMedicao(h) : [];
+    return {
+      quadro: { e: quadro, texto: c ? 'Quadro Kanban: ' + c.rotulo + ' (issue #' + c.numero + ')' : 'Sem issue no quadro Kanban' },
+      dod: { e: dod, ressalva: tempo.length > 0,
+        texto: noMvp(h) ? 'DoD: ' + situacaoDod(h.id) + (tempo.length ? ', sem medir ' + tempo.join(' e ') : '') : 'DoD: fora do MVP, não se aplica ainda' },
+      aval: { e: av, texto: av === 'na' ? 'Cliente: não é requisito de saúde, não depende da validação dela'
+        : 'Validação com a cliente (requisito de saúde): ' + v }
+    };
+  }
+  const linhaEstado = (rotulo, s, extra) => '<span class="esl e-' + s.e + '" title="' + esc(s.texto) + '">' +
+    '<span class="sr">' + esc(s.texto) + '</span><span aria-hidden="true">' + rotulo + ' ' + (extra || SIMBOLO[s.e]) + '</span></span>';
+
+  // Rodapé da folha da árvore. A HU fora do MVP e ainda no Backlog fica sem rodapé.
+  function estadosFolha(h) {
+    const c = cartoes[h.id];
+    if (!noMvp(h) && (!c || c.status === 'Backlog')) return '';
+    const s = estadosHistoria(h);
+    return '<span class="est">' + linhaEstado('Quadro', s.quadro) +
+      linhaEstado('DoD', s.dod, SIMBOLO[s.dod.e] + (s.dod.ressalva ? '*' : '')) + linhaEstado('Cliente', s.aval) + '</span>';
+  }
+
+  // Na característica, a contagem é sobre as HUs dela que estão no MVP.
+  function estadosCp(id) {
+    const hs = DADOS.historias.filter((h) => h.caracteristica === id && noMvp(h));
+    if (!hs.length) {
+      return '<span class="est"><span class="esl e-pen" title="Nenhuma história desta característica está no MVP: a contribuição dela fica fora do recorte inicial.">Fora do MVP</span></span>';
+    }
+    const conta = (lista, k, nome, frase) => {
+      if (!lista.length) {
+        return linhaEstado(nome, { e: 'na', texto: 'Nenhuma história de saúde no MVP desta característica: não depende da cliente' });
+      }
+      const es = lista.map(estadosHistoria);
+      const ok = es.filter((s) => s[k].e === 'ok').length;
+      const e = es.some((s) => s[k].e === 'no') ? 'no' : ok === lista.length ? 'ok' : ok > 0 ? 'and' : 'pen';
+      return linhaEstado(nome, { e, texto: frase + ': ' + ok + ' de ' + lista.length }, ok + '/' + lista.length);
+    };
+    const saude = hs.filter((h) => ehSaude(h.id));
+    return '<span class="est">' + conta(hs, 'quadro', 'Quadro', 'Concluídas no quadro Kanban, entre as histórias do MVP') +
+      conta(hs, 'dod', 'DoD', 'Verificadas no DoD, entre as histórias do MVP') +
+      conta(saude, 'aval', 'Cliente', 'Validadas pela cliente, entre as histórias de saúde do MVP') + '</span>';
+  }
+
+  // Situação de um vínculo HU–RNF. O vínculo diz que o RNF se aplica; o
+  // atendimento depende do resultado do critério 2 do DoD da história, cuja
+  // evidência cita cada RNF verificado.
+  function situacaoVinculo(h, idRnf) {
+    if (!noMvp(h)) return 'Fora do MVP';
+    if (RNF_TEMPO.includes(idRnf)) return 'Não medido';
+    if (idRnf === 'RNF10') return 'Sem ensaio físico';
+    const c = ((DADOS.aplicacaoDod[h.id] || {}).criterios || {})['2'];
+    if (!c || !c.resultado) return 'Não verificado';
+    if (c.resultado === 'Reprovado') return 'Reprovado';
+    return (c.evidencia || '').includes(idRnf) ? 'Verificado' : 'Sem evidência';
+  }
+
   // Quem faz a HU: quem está atribuída à issue no quadro; sem ninguém lá, o
   // planejamento de dados.js; sem nenhum dos dois, "Não atribuído".
   const nomePessoa = (login) => (DADOS.pessoas || {})[login] || '@' + login;
@@ -200,7 +281,17 @@ const MC = (() => {
     const cartao = noQuadro(h.id);
     if (cartao && cartao.status !== 'Backlog') {
       tags.push('<a class="ptag qs-tag qs-' + cartao.classe + '" href="' + esc(cartao.url) + '" target="_blank" rel="noopener" ' +
-        'title="Abrir a issue no GitHub">Quadro: ' + esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
+        'title="Estado da issue no quadro Kanban. Concluída quer dizer código integrado, não aceite.">Quadro: ' +
+        esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
+    }
+    // A verificação técnica e a validação com a cliente ficam ao lado do quadro,
+    // para "Concluída" não ser lida como aceite.
+    if (noMvp(h)) {
+      const s = situacaoDod(h.id);
+      const tempo = s === 'Verificada' ? semMedicao(h) : [];
+      tags.push(link('DoD: ' + s + (tempo.length ? ', sem medir ' + tempo.join(' e ') : ''), 'dor-e-dod/#aplicacao-do-dod',
+        'dod-' + ({ 'Verificada': 'ok', 'Reprovada': 'no' }[s] || 'and')));
+      tags.push('<span class="ptag plain">Cliente: ' + esc(ehSaude(h.id) ? validacaoCliente(h.id) : 'não depende (não é saúde)') + '</span>');
     }
     if (noBacklog(h)) tags.push(link('DoR atendido', 'dor-e-dod/', 't-bk'));
     if (naIteracaoAtual(h)) tags.push(link('Iteração atual', 'cronograma/', 't-cur'));
@@ -216,7 +307,8 @@ const MC = (() => {
     tags.push(h.validadaCliente ? link('Prioridade confirmada pela cliente', 'reunioes/#PKoWLngGSRg', 't-val')
       : '<span class="ptag plain">Hipótese da equipe</span>');
     if (h.rnfs.length) {
-      h.rnfs.forEach((r) => tags.push('<button class="ptag t-rnf" type="button" data-rnf="' + r + '">' + r + '</button>'));
+      h.rnfs.forEach((r) => tags.push('<button class="ptag t-rnf" type="button" data-rnf="' + r + '" title="' +
+        esc(r + ' nesta história: ' + situacaoVinculo(h, r)) + '">' + r + '</button>'));
     } else {
       tags.push('<button class="ptag t-rnf" type="button" data-rnf="RNF10">RNFs transversais</button>');
     }
@@ -225,7 +317,9 @@ const MC = (() => {
 
   // Resultado de um critério do DoR como etiqueta colorida.
   const CLASSE_DOR = { 'SIM': 'r-sim', 'NÃO': 'r-nao', 'N/A': 'r-na', 'Pronta': 'r-sim',
-    'Pronta com exceção': 'r-exc', 'Não pronta': 'r-nao', 'Verificada': 'r-sim', 'Reprovada': 'r-nao' };
+    'Pronta com exceção': 'r-exc', 'Não pronta': 'r-nao', 'Verificada': 'r-sim', 'Reprovada': 'r-nao',
+    'Verificado': 'r-sim', 'Reprovado': 'r-nao', 'Aprovada': 'r-sim', 'Fora do MVP': 'r-na',
+    'Validado': 'r-sim', 'Em parte': 'r-exc', 'Não depende da cliente': 'r-na' };
   function resultadoDor(texto) {
     return '<span class="rdor ' + (CLASSE_DOR[texto] || 'r-nc') + '">' + esc(texto) + '</span>';
   }
@@ -282,9 +376,15 @@ const MC = (() => {
       const criterio = (aplicacao.criterios || {})[numero] || {};
       const titulo = definicao.titulo;
       const protocolo = definicao.protocolo.replace('{rnfs}', rnfs.join(', '));
+      // No critério 2, os RNFs de tempo ligados à história continuam pendentes
+      // mesmo com o critério aprovado: o resultado diz quais.
+      const tempo = numero === '2' ? semMedicao(h) : [];
+      const resultado = (criterio.resultado || 'Não verificado') +
+        (tempo.length ? (criterio.resultado ? ' para ' + rnfs.join(', ') : '') +
+          ' · pendente: ' + tempo.join(' e ') + ' (tempo de resposta, fora do DoD)' : '');
       return '<details class="fold">' +
         '<summary class="foldh"><span><b>' + esc(titulo) + '</b><span class="state">' +
-        esc(criterio.resultado || 'Não verificado') + '</span></span>' +
+        esc(resultado) + '</span></span>' +
         '<span class="chev" aria-hidden="true"></span></summary>' +
         '<div class="foldb">' +
         '<p class="ph">DOD-' + esc(h.id) + '-' + numero + '</p>' +
@@ -298,8 +398,70 @@ const MC = (() => {
     return '<h3 style="margin: 24px 0 12px">Aplicação do DoD</h3>' +
       '<dl class="dl">' +
         '<div class="dlr"><dt>Versão ou commit</dt><dd>' + esc(aplicacao.versao || 'Não informado') + '</dd></div>' +
-        '<div class="dlr"><dt>Avaliação externa</dt><dd>' + esc(aplicacao.avaliacaoExterna || 'Pendente') + '</dd></div>' +
-      '</dl>' + itens.join('');
+        '<div class="dlr"><dt>Situação no DoD</dt><dd>' + resultadoDor(situacaoDod(h.id)) + '</dd></div>' +
+        (((DADOS.mvp || {}).pendencias || {})[h.id]
+          ? '<div class="dlr"><dt>O que falta</dt><dd>' + esc(DADOS.mvp.pendencias[h.id]) + '</dd></div>' : '') +
+      '</dl>' + itens.join('') + blocoValidacaoCliente(h);
+  }
+
+  // Validação com a cliente, fora do DoD: só para requisitos de saúde.
+  function blocoValidacaoCliente(h) {
+    const r = registroCliente(h.id);
+    if (!r) {
+      return '<h3 style="margin: 24px 0 8px">Validação com a cliente</h3><p class="ph" style="margin: 0">Não é requisito de saúde: a equipe valida, sem depender da cliente (decisão de ' +
+        esc(DADOS.validacaoCliente.decididoEm) + ').</p>';
+    }
+    const nomeReuniao = (id) => (DADOS.reunioes.find((m) => m.id === id) || {}).nome || 'Reunião';
+    return '<h3 style="margin: 24px 0 8px">Validação com a cliente</h3>' +
+      '<p class="state" style="margin: 0 0 8px">Requisito de saúde: é validado com a Dra. Cláudia, sem travar o DoR nem o DoD.</p>' +
+      '<dl class="dl"><div class="dlr"><dt>Situação</dt><dd>' + resultadoDor(r.situacao) + '</dd></div>' +
+      (r.nota ? '<div class="dlr"><dt>Observação</dt><dd>' + esc(r.nota) + '</dd></div>' : '') +
+      '<div class="dlr"><dt>Evidência</dt><dd>' + (r.evidencias.length
+        ? r.evidencias.map((ev) => '<a class="time mono" href="' + esc(video(ev.reuniao, ev.tempo)) + '" target="_blank" rel="noopener">▶ ' +
+            esc(nomeReuniao(ev.reuniao)) + ', ' + tempo(ev.tempo) + '</a>').join(' ')
+        : '<span class="ph">Ainda sem registro</span>') + '</dd></div></dl>';
+  }
+
+  // Ligações da jornada do MVP em que a história entra (DADOS.mvp.ligacoes,
+  // issue #151), com o teste de integração que mostra cada uma.
+  function ligacoesNaJornada(h) {
+    const ls = ((DADOS.mvp || {}).ligacoes || []).filter((l) => l.de === h.id || l.para === h.id);
+    if (!ls.length) return '';
+    return '<h3 style="margin-top: 16px">Ligações na jornada do MVP</h3>' +
+      '<ul class="evs lig-h">' + ls.map((l) => '<li><span class="ligc">' + chipHistoria(l.de) +
+        '<span aria-label="para">→</span>' + chipHistoria(l.para) + '</span>' +
+        '<span>' + esc(l.comportamento) + '<span class="state" style="display: block; margin-top: 2px">Verificado em ' +
+        esc(l.evidencia) + '</span></span></li>').join('') + '</ul>' +
+      '<p class="state" style="margin-top: 6px"><a class="lnk" href="' + esc(url('mvp/')) + '">Ver a jornada inteira na página do MVP</a></p>';
+  }
+
+  // Pedidos da cliente sobre a história (DADOS.pedidosCliente), com a situação
+  // de cada um e o momento do vídeo.
+  const CLASSE_PEDIDO = { 'A implementar': 'tcor', 'Para depois': 'ghost', 'Em decisão': 'tbk' };
+  function pedidosDaCliente(h) {
+    const P = DADOS.pedidosCliente;
+    const itens = P ? P.itens.filter((p) => p.historias.includes(h.id)) : [];
+    if (!itens.length) return '';
+    return '<h3 style="margin-top: 16px">Pedidos da cliente em ' + esc(P.data) + '</h3>' +
+      '<ul class="evs ped">' + itens.map((p) => '<li><span class="tag ' + (CLASSE_PEDIDO[p.situacao] || '') + '" style="margin: 0">' +
+        esc(p.situacao) + '</span><span>' + esc(p.texto) + '</span>' +
+        '<a class="time mono" href="' + esc(video(P.reuniao, p.tempo)) + '" target="_blank" rel="noopener" aria-label="Abrir o vídeo da reunião em ' +
+        tempo(p.tempo) + '">▶ ' + tempo(p.tempo) + '</a></li>').join('') + '</ul>' +
+      '<p class="state" style="margin-top: 6px">A implementar: o critério já foi atualizado e falta o app. Para depois e em decisão: a história ainda não mudou.</p>';
+  }
+
+  // RNFs da história com a situação de cada vínculo: o vínculo mostra que o RNF
+  // se aplica; o atendimento depende do resultado e da evidência do DoD.
+  function vinculosRnf(h) {
+    const transversais = DADOS.rnfs.filter((r) => r.todasAsHistorias).map((r) => r.id);
+    const todos = [...new Set([...h.rnfs, ...transversais])];
+    return '<h3 style="margin-top: 16px">Requisitos não funcionais</h3>' +
+      '<div class="tblw"><table class="vrnf"><thead><tr><th scope="col">RNF</th><th scope="col">Situação neste vínculo</th></tr></thead><tbody>' +
+      todos.map((r) => '<tr><td><button class="rnfc mono" type="button" data-rnf="' + r + '">' + r + '</button> ' +
+        esc(rnf(r).nome) + (transversais.includes(r) ? ' <span class="state">(vale para todas)</span>' : '') + '</td>' +
+        '<td>' + resultadoDor(situacaoVinculo(h, r)) + '</td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<p class="state" style="margin-top: 6px">Verificado: a evidência do critério 2 do DoD cita o RNF. Não medido e sem ensaio físico: fora do DoD por enquanto (tempos de resposta e aparelho Android físico).</p>';
   }
 
   function abrirHistoria(id, aba) {
@@ -318,6 +480,7 @@ const MC = (() => {
       '<div class="pane" data-painel="res"' + (aba === 'res' ? '' : ' hidden') + '>' +
         '<p class="story">Como usuária, quero ' + esc(h.historia) + '.</p>' +
         '<dl class="dl">' +
+          '<div class="dlr"><dt>Requisito funcional</dt><dd>' + esc(h.descricao) + '</dd></div>' +
           '<div class="dlr"><dt>Benefício</dt><dd><b>' + esc(beneficio(h)) + '</b></dd></div>' +
           '<div class="dlr"><dt>Ator</dt><dd>Usuária</dd></div>' +
           '<div class="dlr"><dt>Responsável</dt><dd' +
@@ -341,6 +504,9 @@ const MC = (() => {
         (h.relacionadas && h.relacionadas.length
           ? '<h3 style="margin-top: 16px">Histórias relacionadas</h3><div class="rfl">' +
             h.relacionadas.map(chipHistoria).join('') + '</div>' : '') +
+        ligacoesNaJornada(h) +
+        pedidosDaCliente(h) +
+        vinculosRnf(h) +
       '</div>' +
       '<div class="pane" data-painel="pro"' + (aba === 'pro' ? '' : ' hidden') + '>' +
         aplicacaoDor(h) +
@@ -396,8 +562,13 @@ const MC = (() => {
           esc(f.titulo) + '</a></li>').join('') + '</ul>' : '') +
       (r.verificacao ? '<p><a class="lnk" href="' + url('dor-e-dod/#metodos-de-verificacao') + '">Consultar o registro de evidências do DoD</a></p>' : '') +
       '<h3 style="margin-top: 16px">Histórias ligadas</h3>' +
-      (r.todasAsHistorias ? '<p style="margin: 0">Todas as histórias.</p>' : '') +
-      '<div class="rfl">' + ligadas.map(chipHistoria).join('') + '</div>';
+      (r.todasAsHistorias ? '<p style="margin: 0 0 8px">Vale para todas as histórias. Abaixo, a situação nas do MVP.</p>' : '') +
+      // O vínculo mostra que o RNF se aplica; a coluna diz se o atendimento foi verificado.
+      '<div class="tblw"><table class="vrnf"><thead><tr><th scope="col">História</th><th scope="col">Situação neste vínculo</th></tr></thead><tbody>' +
+      (r.todasAsHistorias ? DADOS.historias.filter(noMvp) : ligadas).map((h) =>
+        '<tr><td>' + chipHistoria(h) + ' ' + esc(h.nome) + '</td><td>' + resultadoDor(situacaoVinculo(h, r.id)) + '</td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<p class="state" style="margin-top: 6px">Verificado: a evidência do critério 2 do DoD da história cita este RNF. Não medido e sem ensaio físico: fora do DoD por enquanto.</p>';
     abrirDialogo({ rotulo: r.nome, conteudo, hash: r.id, fecharRotulo: 'Fechar requisito' });
   }
 
@@ -476,16 +647,20 @@ const MC = (() => {
             const classe = { S: 'r-sim', N: 'r-nao', 'N/A': 'r-na' }[texto] || 'r-nc';
             return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não verificado')) + '">' + texto + '</span></td>';
           }).join('') +
-          '<td>' + resultadoDor(situacaoDod(h.id)) + '</td></tr>';
+          '<td>' + resultadoDor(situacaoDod(h.id)) +
+            (situacaoDod(h.id) === 'Verificada' && semMedicao(h).length
+              ? '<span class="state" style="display: block">sem medir ' + semMedicao(h).join(' e ') + '</span>' : '') + '</td></tr>';
       }).join('');
       return '<h4 style="margin: 18px 0 6px">Iteração ' + n + '</h4>' +
         '<p class="state" style="margin: 0 0 8px">' + verificadas + ' de ' + hs.length + ' histórias verificadas</p>' +
-        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD na Iteração ' + n + '"><table class="qdor">' +
+        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD na Iteração ' + n + '"><table class="qdor qdod">' +
         '<thead><tr><th scope="col">HU</th>' + DADOS.dodCriterios.map((c) =>
           '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
         '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
     }).join('') +
-    '<p class="state" style="margin-top: 10px">S aprovado · N reprovado · N/A não se aplica · ? não verificado. Os números das colunas seguem a ordem dos critérios acima.</p>';
+    '<p class="state" style="margin-top: 10px">S aprovado · N reprovado · N/A não se aplica · ? não verificado. Os números das colunas seguem a ordem dos critérios acima. ' +
+    '"Sem medir" marca os RNFs de tempo de resposta ligados à história, que ficam fora do DoD por enquanto: a história está verificada, mas esses RNFs continuam pendentes. ' +
+    'Uma história concluída no quadro Kanban tem o código integrado, e a situação aqui é a verificação da equipe. A validação com a cliente vale só para requisitos de saúde, fica fora do DoD e aparece na árvore como "Cliente".</p>';
   }
 
   // ---------------------------------------------------------------------
@@ -513,6 +688,7 @@ const MC = (() => {
   return {
     RAIZ, pagina, esc, url, tempo, video, historia, rnf, caracteristica, noMvp, noBacklog, naIteracaoAtual,
     responsavel, noQuadro, statusCp, chipStatus,
-    MOSCOW, abrirDialogo, fecharDialogo, abrirHistoria, abrirRnf, chipHistoria, botaoFechar
+    MOSCOW, abrirDialogo, fecharDialogo, abrirHistoria, abrirRnf, chipHistoria, botaoFechar,
+    situacaoDod, resultadoDor, estadosHistoria, estadosFolha, estadosCp, situacaoVinculo, semMedicao, validacaoCliente, ehSaude
   };
 })();

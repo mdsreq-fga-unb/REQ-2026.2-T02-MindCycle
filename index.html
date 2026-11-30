@@ -84,21 +84,30 @@
             <div class="g7" id="caracteristicas"></div>
             <div id="folhas"></div>
             <div class="rail"><span class="stem2" aria-hidden="true"></span><b>Valem para todas as histórias</b><button class="rnfc mono" type="button" data-rnf="RNF10">RNF10</button><button class="rnfc mono" type="button" data-rnf="RNF11">RNF11</button></div>
-            <p id="sem-folhas" hidden style="text-align: center; padding: 28px 0 8px; color: var(--mut)">Nenhuma história desta característica nesta visão.</p>
+            <p id="sem-folhas" hidden style="text-align: center; padding: 28px 0 8px; color: var(--mut)">Nenhuma história desta característica está no MVP: a contribuição dela fica fora do recorte inicial. Em "Todas", aparecem as histórias planejadas para depois.</p>
           </div>
+        </div>
+        <div class="legend est-legenda">
+          <span><b>Quadro</b>: a issue no Kanban; ✓ quer dizer código integrado, não aceite</span>
+          <span><b>DoD</b>: verificação técnica da equipe</span>
+          <span><b>Cliente</b>: validação do requisito com a cliente, só para requisitos de saúde; n/a quando não depende dela</span>
+          <span>✓ concluído ou aprovado · … em andamento ou em verificação · ✗ reprovado · — pendente</span>
+          <span>* verificada sem medir o tempo de resposta (RNF06 a RNF08, fora do DoD por enquanto)</span>
+          <span>Na característica, a contagem é sobre as histórias dela no MVP.</span>
         </div>
         <div class="legend"><span>Borda tracejada: fora do MVP</span><span><i class="rnfc mono" style="font-style: normal">RNF</i> Requisito não funcional ligado à história</span><span>hab.: característica habilitadora, que sustenta as demais</span></div>
       </div>
 
       <section aria-labelledby="glossario">
         <h2 id="glossario">Glossário</h2>
-        <p>Os termos do produto, na grafia usada nas histórias. Digite para filtrar pelo termo ou pela definição; os códigos abrem a história ou o RNF em que o termo aparece.</p>
+        <p>Os termos do produto, na grafia usada nas histórias, agrupados pela característica das histórias em que aparecem. Digite para filtrar pelo termo ou pela definição; os códigos abrem a história ou o RNF em que o termo aparece.</p>
         <div class="tools gl-busca">
           <input class="inp" id="busca-termo" type="search" aria-label="Buscar termo do glossário" aria-controls="glossario-lista" placeholder="Buscar termo (ex.: disposição, PIN)" autocomplete="off">
           <span class="state" id="glossario-total" role="status"></span>
         </div>
         <noscript><p class="sem-js">A busca de termos é montada por JavaScript.</p></noscript>
-        <dl class="gl" id="glossario-lista"></dl>
+        <nav class="gl-grupos" id="glossario-grupos" aria-label="Grupos do glossário"></nav>
+        <div class="gl" id="glossario-lista"></div>
         <p class="ph" id="glossario-vazio" hidden></p>
       </section>
     </main>
@@ -110,10 +119,10 @@
     </footer>
   </div>
 
-  <script defer src="assets/js/dados.js?v=30"></script>
-  <script defer src="assets/js/kanban.js"></script>
-  <script defer src="assets/js/site.js?v=30"></script>
-  <script defer src="assets/js/requisitos.js?v=30"></script>
-  <script defer src="assets/js/glossario.js?v=30"></script>
+  <script defer src="assets/js/dados.js?v=41"></script>
+  <script defer src="assets/js/kanban.js?v=41"></script>
+  <script defer src="assets/js/site.js?v=41"></script>
+  <script defer src="assets/js/requisitos.js?v=41"></script>
+  <script defer src="assets/js/glossario.js?v=41"></script>
 </body>
 </html>
