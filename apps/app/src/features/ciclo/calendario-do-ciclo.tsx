@@ -9,9 +9,12 @@ import {
 } from '@mindcycle/shared';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { textos } from '@/textos';
 import { Texto } from '@/ui/componentes';
+import { useMovimentoReduzido } from '@/ui/movimento';
+import { entradaNaDirecao } from '@/ui/transicoes';
 import { cores, coresFase, coresFaseSuave, espaco, fonteTitulo, raio } from '@/ui/tema';
 
 import { FasesDoCiclo } from './fases-do-ciclo';
@@ -36,16 +39,22 @@ export function CalendarioDoCiclo({
   const t = textos.ciclo.calendario;
   const [ano, mesHoje] = hoje.split('-').map(Number);
   const [mes, setMes] = useState({ ano, mes: mesHoje });
+  // Direção do último toque nas setas: o mês novo entra desse lado. Zero ao abrir,
+  // para a grade não animar na primeira vez.
+  const [direcao, setDirecao] = useState<1 | -1 | 0>(0);
+  const reduzido = useMovimentoReduzido();
   const datasDeInicio = new Set(inicios.map((i) => i.data));
   const comCores = podeEstimar(perfil);
   // Os inícios são ordenados uma vez; cada célula só consulta.
   const faseDe = fasesDoCalendario({ inicios, perfil });
 
-  const mudarMes = (passo: number) =>
+  const mudarMes = (passo: 1 | -1) => {
+    setDirecao(passo);
     setMes(({ ano: a, mes: m }) => {
       const indice = a * 12 + (m - 1) + passo;
       return { ano: Math.floor(indice / 12), mes: (indice % 12) + 1 };
     });
+  };
 
   return (
     <View style={styles.cartao}>
@@ -67,6 +76,9 @@ export function CalendarioDoCiclo({
         ))}
       </View>
 
+      <Animated.View
+        key={`${mes.ano}-${mes.mes}`}
+        entering={direcao === 0 ? undefined : entradaNaDirecao(reduzido, direcao)}>
       {gradeDoMes(mes.ano, mes.mes).map((semana, s) => (
         <View key={s} style={styles.semana}>
           {semana.map((data, d) => {
@@ -112,6 +124,7 @@ export function CalendarioDoCiclo({
           })}
         </View>
       ))}
+      </Animated.View>
 
       <View style={styles.legendaInicio} importantForAccessibility="no-hide-descendants">
         <View style={styles.pontoInicio} />
