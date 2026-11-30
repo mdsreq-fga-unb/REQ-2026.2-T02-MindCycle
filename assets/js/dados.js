@@ -1224,7 +1224,7 @@ const DADOS = {
       ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras: validar a ordem na próxima reunião.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares pediu prioridade e duração no cadastro da tarefa, mas a ordem da recomendação não foi testada com ela. Em 05/10 a Dra. Cláudia aprovou o fluxo com prioridade, prazo e energia, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
         itens: [
           'Disposição, energia necessária e prioridade têm três níveis: 1 baixa, 2 média e 3 alta.',
           'Entram na recomendação as tarefas não concluídas com data planejada até hoje. A data planejada nasce no dia do cadastro e só muda pelo adiamento (HU18) ou pelo reajuste (HU15).',
@@ -1272,7 +1272,7 @@ const DADOS = {
       ],
       regras: {
         origem: 49,
-        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras: validar na próxima reunião.',
+        situacao: 'Proposta da equipe em 08/11/2026. No teste com usuária, Daniela Soares entendeu e aprovou o dia reajustado só com o essencial, mas as regras de quais tarefas saem do dia não foram detalhadas com ela. Em 05/10 a Dra. Cláudia endossou o reajuste automático, mas não estas regras. Desde 30/11/2026, por não serem requisito de saúde, as regras são validadas pela equipe e com a usuária representativa, e não mais com a cliente.',
         itens: [
           'O reajuste dispara com um novo registro de disposição (HU04) ou com a sinalização de sobrecarga (HU02), que conta como disposição baixa até o próximo registro.',
           'A lista do dia é recalculada com as regras de ordem da HU13.',
@@ -3083,13 +3083,13 @@ const DADOS = {
     // O que ainda falta em cada história. A validação com a cliente, só nos requisitos de saúde, fica em validacaoCliente.
     pendencias: {
       HU36: 'Não tem critérios de aceitação registrados e está reprovada no critério 1 do DoD. A exclusão tem teste (exclusao-conta.e2e-spec.ts), mas falta definir confirmação, o que acontece com a conta e os dados, falha e encerramento da sessão (issue #154).',
-      HU05: 'Reprovada no critério 1 do DoD: o modelo de cálculo das fases é proposta da equipe e aguarda a revisão da cliente (método, limites de cada fase e durações aceitas).',
+      HU05: 'O DoD está reprovado no critério 1 com base num texto antigo do critério, que exigia o modelo validado pela cliente. O critério atual pede o modelo proposto pela equipe, e desde 30/11/2026 a validação com a cliente fica fora do DoD: falta reconferir o critério 1. A revisão do modelo (método, limites de cada fase e durações aceitas) pela cliente continua pendente, por ser requisito de saúde.',
       HU10: 'Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
       HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120).',
       HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
       HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela.',
-      HU13: 'As regras de ordenação são da equipe: não é requisito de saúde, então não dependem da cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
-      HU15: 'As regras do reajuste são da equipe: não é requisito de saúde, então não dependem da cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
+      HU13: 'As regras de ordenação são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
+      HU15: 'As regras do reajuste são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
     },
     // Itens que a apresentação do MVP à cliente e à usuária precisa mostrar.
     limites: [
