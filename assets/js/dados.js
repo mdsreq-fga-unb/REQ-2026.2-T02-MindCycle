@@ -1429,7 +1429,7 @@ const DADOS = {
         'Cada sugestão só será considerada válida quando apresentar uma prática breve de autocuidado.'
       ],
       regras: {
-        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 18 práticas e os guias vieram no PR #168 e o registro da prática feita no PR #163 (HU24), ainda aberto para a main. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. A lista de práticas, a quantidade por dia e o teto de 10 minutos aguardam a cliente (issue #78), e o momento em que as sugestões aparecem não foi avaliado com a cliente nem com a usuária.',
+        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 18 práticas e os guias vieram no PR #168 e o registro da prática feita no PR #163 (HU24), ainda aberto para a main. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. Na validação do MVP, em 25/11/2026, ela confirmou as práticas que se renovam a cada dia, citando respiração lenta e alongamento (43:14), e pediu trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia (44:28). A quantidade por dia e o teto de 10 minutos não foram discutidos, e o momento em que as sugestões aparecem não foi avaliado com a usuária.',
         itens: [
           'Onde: na aba Acolhimento, quando a usuária abre a aba (PR #107). As sugestões não aparecem na tela Hoje nem chegam por notificação.',
           'Quando: 3 práticas por dia, as mesmas durante todo o dia no fuso da usuária. A seleção anda a cada dia, então dias seguidos não repetem prática e, com o tempo, todas aparecem (PR #107).',
@@ -1440,9 +1440,10 @@ const DADOS = {
           'As sugestões não dependem da disposição, dos sintomas nem da fase do ciclo: a mesma data traz as mesmas 3 práticas.'
         ],
         pendencias: [
-          'Revisão clínica das práticas pela Dra. Cláudia, sobretudo Chá de ervas, Automassagem abdominal e Pernas na parede (issues #78 e #147).',
+          'Implementar o pedido de 25/11/2026: trocar a Pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia.',
+          'Em 25/11/2026 a cliente confirmou as práticas de forma geral. As 10 práticas novas do PR #168 não foram avaliadas uma a uma, sobretudo Chá de ervas, Automassagem abdominal e Pernas na parede (issues #78 e #147).',
           'Confirmar com a cliente a quantidade de 3 sugestões por dia e o teto de 10 minutos por prática (issue #78).',
-          'Decidir se as sugestões também devem aparecer em outro ponto da jornada, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga (HU02).',
+          'Decidir se as sugestões também devem aparecer em outro ponto da jornada, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga (HU02). Em 25/11/2026 surgiu um caso concreto: um botão para crise de ansiedade, com práticas de respiração e atenção, que pergunta se a usuária está melhorando (26:54). É um requisito novo, ainda fora da árvore.',
           'Avaliar com a usuária representativa o entendimento dos guias e da linguagem das práticas.'
         ]
       }
@@ -1461,7 +1462,7 @@ const DADOS = {
       esforco: { esforco: 2, complexidade: 1, lacuna: 2, consolidado: '1,7' },
       criterios: ['Nenhuma mensagem de acolhimento pode conter linguagem de cobrança ou de culpa.'],
       regras: {
-        situacao: 'Como foi implementado no PR #116 (na main), registrado para a issue #158. Em 05/10/2026 a cliente disse que mensagens interativas de acolhimento completam o produto, e a HU22 subiu para Must, mas a forma dessa interatividade não foi detalhada com ela. O PR deixou a lista de mensagens e o momento de exibição como provisórios, à espera da cliente (issue #77), e nada foi avaliado com a usuária.',
+        situacao: 'Como foi implementado no PR #116 (na main), registrado para a issue #158. Em 05/10/2026 a cliente disse que mensagens interativas de acolhimento completam o produto, e a HU22 subiu para Must, mas a forma dessa interatividade não foi detalhada com ela. O PR deixou a lista de mensagens e o momento de exibição como provisórios, à espera da cliente (issue #77), e nada foi avaliado com a usuária. Na validação do MVP, em 25/11/2026, a cliente pediu um estímulo ao concluir uma tarefa, como um sorriso ou um parabéns (41:08).',
         itens: [
           'Onde: num cartão com o rótulo “Para hoje”, no topo da tela Hoje, a primeira tela depois de entrar. Ele fica acima da sinalização de sobrecarga, do registro de disposição e do plano do dia. A mensagem não chega por notificação.',
           'Quando: uma mensagem por dia, a mesma durante todo o dia no fuso da usuária, e outra no dia seguinte, sem repetir em dias consecutivos. A troca acontece ao abrir ou voltar ao app depois da meia-noite.',
@@ -1470,7 +1471,7 @@ const DADOS = {
           'A mensagem não depende da disposição, dos sintomas, da sobrecarga nem da fase do ciclo. Enquanto carrega ou se a busca falhar, o cartão não aparece e não há mensagem de erro.'
         ],
         pendencias: [
-          'Interatividade: no MVP, a mensagem é só de leitura, e a interação com o acolhimento está nos guias e no “Eu fiz!” das sugestões (HU21 e HU24). Confirmar com a cliente se isso atende às “mensagens interativas” de 05/10 ou se a mensagem deve reagir à usuária, por exemplo depois de um registro de disposição baixa ou da sinalização de sobrecarga.',
+          'Interatividade: no MVP, a mensagem é só de leitura, e a interação com o acolhimento está nos guias e no “Eu fiz!” das sugestões (HU21 e HU24). Em 25/11/2026 a cliente indicou uma mensagem que reage à usuária: o estímulo ao concluir uma tarefa (HU20). Falta implementar esse estímulo e confirmar se, com ele, as “mensagens interativas” de 05/10 ficam atendidas, ou se a mensagem também deve reagir a um registro de disposição baixa ou à sinalização de sobrecarga.',
           'Revisão das 8 mensagens e do momento de exibição pela cliente (issue #77).',
           'Avaliar com a usuária representativa a linguagem, o entendimento e o lugar do cartão na tela Hoje.'
         ]
@@ -2191,7 +2192,7 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Registradas as regras de negócio e as decisões pendentes: onde e quando as sugestões aparecem e como a usuária interage com elas (guias, registro da prática feita e favoritas).',
-        motivo: 'Issue #158: descrever a jornada como foi implementada nos PRs #107, #161, #168 e #163, para a validação com a cliente e a usuária. A quantidade de 3 sugestões por dia e o teto de 10 minutos seguem pendentes com a cliente (issue #78).'
+        motivo: 'Issue #158: descrever a jornada como foi implementada nos PRs #107, #161, #168 e #163, para a validação com a cliente e a usuária. A quantidade de 3 sugestões por dia e o teto de 10 minutos seguem pendentes com a cliente (issue #78). As decisões pendentes incluem o que a cliente pediu na validação do MVP de 25/11/2026: a troca da pausa sem tela e o botão para crise de ansiedade.'
       }
     ],
     HU22: [
@@ -2207,7 +2208,7 @@ const DADOS = {
       {
         data: '30/11/2026',
         alteracao: 'Registradas as regras de negócio e as decisões pendentes: o cartão “Para hoje” no topo da tela Hoje, uma mensagem por dia, as 8 mensagens da primeira versão e o cartão só de leitura.',
-        motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a interatividade pedida pela cliente em 05/10 ainda precisa ser confirmada com ela.'
+        motivo: 'Issue #158: descrever a jornada como foi implementada no PR #116 e deixar explícito que a interatividade pedida pela cliente em 05/10 ainda precisa ser confirmada com ela. Inclui o estímulo ao concluir uma tarefa, pedido na validação do MVP de 25/11/2026.'
       }
     ],
     HU26: [
