@@ -31,6 +31,16 @@ export const PRATICAS_ACOLHIMENTO = [
   { id: 'musica_calma', duracaoMinutos: 5 },
   { id: 'anotar_tres_coisas', duracaoMinutos: 5 },
   { id: 'compressa_morna', duracaoMinutos: 10 },
+  { id: 'respiracao_478', duracaoMinutos: 4 },
+  { id: 'automassagem_abdominal', duracaoMinutos: 5 },
+  { id: 'postura_legs_up', duracaoMinutos: 5 },
+  { id: 'scan_corporal', duracaoMinutos: 5 },
+  { id: 'cha_de_ervas', duracaoMinutos: 5 },
+  { id: 'escrita_expressiva', duracaoMinutos: 10 },
+  { id: 'autocompaixao', duracaoMinutos: 5 },
+  { id: 'relaxamento_progressivo', duracaoMinutos: 8 },
+  { id: 'olhar_pela_janela', duracaoMinutos: 5 },
+  { id: 'movimento_livre', duracaoMinutos: 5 },
 ] as const;
 
 export type PraticaAcolhimento = (typeof PRATICAS_ACOLHIMENTO)[number]['id'];
