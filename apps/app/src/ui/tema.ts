@@ -35,7 +35,8 @@ export const coresFase = {
 } as const satisfies Record<Fase, string>;
 
 // Fundo claro de cada fase, para os dias do calendário e as etiquetas: ink sobre
-// eles passa folgado no AA. A cor cheia (coresFase) marca o dia de hoje e os pontos.
+// eles passa folgado no AA, e inkSoft passa de 4,53 a 5,02. A cor cheia (coresFase)
+// marca o dia de hoje e os pontos: sobre ela só ink passa, inkSoft não (até 3,49).
 export const coresFaseSuave = {
   menstrual: '#FBDDE8',
   folicular: '#FFE6DD',

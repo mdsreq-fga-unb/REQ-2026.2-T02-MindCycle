@@ -114,7 +114,9 @@ export function CalendarioDoCiclo({
                     {Number(data.slice(8))}
                   </Text>
                   {fase && (
-                    <Text maxFontSizeMultiplier={1.4} style={styles.inicial}>
+                    <Text
+                      maxFontSizeMultiplier={1.4}
+                      style={[styles.inicial, ehHoje && styles.inicialHoje]}>
                       {t.inicial[fase]}
                     </Text>
                   )}
@@ -210,6 +212,9 @@ const styles = StyleSheet.create({
   pontoInicio: { width: 6, height: 6, borderRadius: 3, backgroundColor: cores.ink },
   pontoNoCanto: { position: 'absolute', top: 5, right: 5 },
   inicial: { fontSize: 10, lineHeight: 12, fontWeight: '700', color: cores.inkSoft },
+  // Hoje o fundo é a cor cheia da fase, e inkSoft sobre ela fica abaixo de 4,5:1
+  // (de 1,99 a 3,49). Em ink, a inicial passa no AA como o número do dia (RNF11).
+  inicialHoje: { color: cores.ink },
   legendaInicio: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   textoPequeno: { fontSize: 13, lineHeight: 18 },
 });
