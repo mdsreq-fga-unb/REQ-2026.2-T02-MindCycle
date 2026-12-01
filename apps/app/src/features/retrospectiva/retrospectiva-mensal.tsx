@@ -297,7 +297,7 @@ function SecaoTarefas({ historico }: { historico: (RetrospectivaDTO | undefined)
             ? tarefas.lista.map(({ titulo, concluidaEm }, i) => (
                 <View key={i} style={styles.linha}>
                   <Text style={[tipos.corpo, styles.flex]}>{titulo}</Text>
-                  <Text style={tipos.legenda}>{t.tarefas.concluidaEm(formatarDataBr(concluidaEm))}</Text>
+                  <Text style={tipos.legenda}>{formatarDataBr(concluidaEm)}</Text>
                 </View>
               ))
             : null}

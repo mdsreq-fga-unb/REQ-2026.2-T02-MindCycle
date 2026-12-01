@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { dataLocal } from '@mindcycle/shared';
 
 import { useCiclo } from '@/features/ciclo/consulta';
+import { useRetrospectivaMensal } from '@/features/retrospectiva/consulta';
+import { exportarRetrospectiva } from '@/features/retrospectiva/exportar-retrospectiva';
 import { somarMeses, type MesAno } from '@/features/retrospectiva/historico';
 import { RetrospectivaMensal } from '@/features/retrospectiva/retrospectiva-mensal';
 import { useSessao } from '@/sessao/sessao';
@@ -46,8 +48,8 @@ function ChipDeMes({
   );
 }
 
-// HU23. Abre por cima das abas, a partir da aba Conta. Uma tela só, rolando:
-// primeiro o mês em números, depois cada seção.
+// HU23 e HU32. Abre por cima das abas, a partir da aba Conta. Uma tela só,
+// rolando: primeiro o mês em números, depois cada seção, a comparação e a exportação.
 export default function RetrospectivaMensalTela() {
   const { conta } = useSessao();
   const hoje = mesDeHoje(conta?.fuso ?? 'UTC');
@@ -60,6 +62,22 @@ export default function RetrospectivaMensalTela() {
   const anterior = somarMeses(mes, -1);
   const proximo = somarMeses(mes, 1);
   const ehMesAtual = mes.ano === hoje.ano && mes.mes === hoje.mes;
+
+  // HU32: exporta o mesmo conteúdo da tela (vem do cache da retrospectiva).
+  const query = useRetrospectivaMensal(mes.ano, mes.mes);
+  const [exportando, setExportando] = useState(false);
+
+  async function aoExportar() {
+    if (!query.data) return;
+    setExportando(true);
+    try {
+      await exportarRetrospectiva(mes.ano, mes.mes, query.data);
+    } catch {
+      Alert.alert(t.exportar.erro);
+    } finally {
+      setExportando(false);
+    }
+  }
 
   function irPara(alvo: MesAno, sentido: 1 | -1) {
     setDirecao(sentido);
@@ -100,6 +118,14 @@ export default function RetrospectivaMensalTela() {
           })
         }
       />
+      {query.isSuccess && query.data ? (
+        <Botao
+          titulo={t.exportar.botao}
+          variante="secundario"
+          carregando={exportando}
+          onPress={() => void aoExportar()}
+        />
+      ) : null}
       <Botao titulo={t.voltar} variante="link" onPress={voltar} />
     </Tela>
   );

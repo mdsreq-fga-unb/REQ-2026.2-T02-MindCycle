@@ -974,6 +974,9 @@ export const textos = {
       dias: (n: number) => (n === 1 ? '1 dia' : `${n} dias`),
       tambem: (mes: string) => `também em ${mes.toLowerCase()}`,
       novo: 'novo neste mês',
+      // Usados pela exportação (HU32).
+      semSintomas: 'Sem sintomas',
+      disposicao: (nivel: string) => `Disposição: ${nivel.toLowerCase()}`,
     },
     tarefas: {
       titulo: 'Tarefas concluídas',
@@ -982,7 +985,10 @@ export const textos = {
       item: (n: number | null, mes: string) => (n === null ? `${mes} sem registro` : `${n} em ${mes}`),
       ver: (n: number) => (n === 1 ? 'Ver a tarefa' : `Ver as ${n} tarefas`),
       esconder: 'Esconder a lista',
-      concluidaEm: (data: string) => data,
+      // Usados pela exportação (HU32).
+      resumo: (n: number) =>
+        n === 1 ? '1 tarefa concluída neste mês.' : `${n} tarefas concluídas neste mês.`,
+      concluidaEm: (data: string) => `em ${data}`,
     },
     atividades: {
       titulo: 'Acolhimento',
@@ -990,8 +996,15 @@ export const textos = {
       resumo: (n: number) =>
         n === 1 ? '1 momento para você neste mês.' : `${n} momentos para você neste mês.`,
       pratica: (nome: string, vezes: number) => `${nome} · ${vezes}`,
+      vezes: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
     },
     comparar: 'Comparar com outros meses ›',
+    exportar: {
+      botao: 'Exportar relatório',
+      titulo: (ano: number, mes: number) => `Retrospectiva ${MESES[mes - 1]} ${ano}`,
+      rodape: (data: string) => `Gerado pelo MindCycle em ${data}`,
+      erro: 'Não foi possível exportar. Tente de novo.',
+    },
     voltar: 'Voltar',
   },
   // HU34

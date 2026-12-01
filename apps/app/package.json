@@ -15,6 +15,8 @@
     "expo-image": "~58.0.18",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.10",
+    "expo-print": "~58.0.9",
+    "expo-sharing": "~58.0.24",
     "expo-router": "~58.0.31",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.14",
