@@ -56,10 +56,15 @@
     // Histórias feitas: as HUs dos PRs de história da iteração (tipo "PR #…") e as planejadas para ela.
     const ids = new Set(DADOS.historias.filter((h) => h.iteracao === it.numero).map((h) => h.id));
     it.evidencias.filter((e) => /^PR #/.test(e.tipo)).forEach((e) => (e.titulo.match(/HU\d{2}/g) || []).forEach((id) => ids.add(id)));
+    // Histórias de iterações anteriores que passaram para esta (historiasPara) contam como desta.
+    DADOS.fases.flatMap((f) => f.iteracoes).filter((o) => o.historiasPara === it.numero)
+      .forEach((o) => DADOS.historias.filter((h) => h.iteracao === o.numero).forEach((h) => ids.add(h.id)));
     const feitas = DADOS.historias.filter((h) => ids.has(h.id)).sort((a, b) => a.id.localeCompare(b.id));
+    // A iteração que passou as histórias adiante só as planejou.
+    const planejadas = it.estado === 'Prevista' || it.historiasPara;
     const corpo =
       linha('Compromisso', r.compromisso && esc(r.compromisso)) +
-      linha(it.estado === 'Prevista' ? 'Histórias planejadas' : 'Histórias feitas', feitas.length && '<div class="rfl">' + feitas.map(chipHistoria).join('') + '</div>') +
+      linha(planejadas ? 'Histórias planejadas' : 'Histórias feitas', feitas.length && '<div class="rfl">' + feitas.map(chipHistoria).join('') + '</div>') +
       linha('Responsáveis', r.responsaveis && esc(r.responsaveis)) +
       linha('Resultado', r.resultado && esc(r.resultado)) +
       linha('Pendências', r.pendencias && r.pendencias.length && r.pendencias.map(esc).join('<br>')) +

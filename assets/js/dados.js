@@ -3119,7 +3119,7 @@ const DADOS = {
           nome: 'Iteração 6',
           numero: 6,
           periodo: '03/11 a 16/11/2026',
-          estado: 'Iteração atual',
+          estado: 'Executada',
           objetivo: 'Entregar o primeiro incremento.',
           nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
@@ -3151,9 +3151,15 @@ const DADOS = {
           nome: 'Iteração 7',
           numero: 7,
           periodo: '17/11 a 23/11/2026',
-          estado: 'Prevista',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o segundo incremento.',
           nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
+          // As histórias planejadas aqui não foram concluídas no prazo e
+          // passaram para a Iteração 8, que as mostra como vindas desta.
+          historiasPara: 8,
+          registro: {
+            resultado: 'As histórias planejadas não foram concluídas até 23/11/2026, o fim da iteração, e passaram para a Iteração 8.'
+          },
           evidencias: []
         }
       ]
@@ -3161,20 +3167,20 @@ const DADOS = {
     {
       nome: 'Transição',
       rotulo: 'Iteração 8',
-      foco: 'Publicar o MVP (deploy), homologá-lo com a cliente e as usuárias representativas, ajustar e entregar a versão final.',
+      foco: 'Concluir as histórias que vieram da Iteração 7, publicar o MVP (deploy), homologá-lo com a cliente e as usuárias representativas, ajustar e entregar a versão final.',
       praticas: [
         { atividade: 1, pratica: 'Negociação dos ajustes finais', tecnicas: ['Negociação'], resultado: 'Ajustes finais acordados com a cliente.' },
         {
           atividade: 4,
-          pratica: 'Verificação dos ajustes e homologação do MVP',
+          pratica: 'Conclusão das histórias vindas da Iteração 7, verificação dos ajustes e homologação do MVP',
           tecnicas: ['Checklist do DoD', 'Critérios de aceitação e validação com a cliente'],
-          resultado: 'MVP validado com a cliente pelos critérios de aceitação das histórias.'
+          resultado: 'Histórias da Iteração 7 concluídas pelo DoD e MVP validado com a cliente pelos critérios de aceitação das histórias.'
         },
         {
           atividade: 5,
-          pratica: 'Consolidação do conjunto de requisitos',
-          tecnicas: ['Matriz de Rastreabilidade'],
-          resultado: 'Matriz consolidada e backlog remanescente registrado para evolução futura.'
+          pratica: 'Replanejamento do backlog e consolidação do conjunto de requisitos',
+          tecnicas: ['Backlog hierárquico', 'Matriz de Rastreabilidade'],
+          resultado: 'Histórias da Iteração 7 replanejadas para a Iteração 8, matriz consolidada e backlog remanescente registrado para evolução futura.'
         }
       ],
       iteracoes: [
@@ -3182,10 +3188,24 @@ const DADOS = {
           nome: 'Iteração 8',
           numero: 8,
           periodo: '24/11 a 30/11/2026',
-          estado: 'Prevista',
-          objetivo: 'Publicar o MVP, homologá-lo e fechar a entrega.',
-          nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026.',
-          evidencias: []
+          estado: 'Em andamento',
+          objetivo: 'Concluir as histórias que vieram da Iteração 7, publicar o MVP, homologá-lo e fechar a entrega.',
+          nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026. Ela recebeu as histórias da Iteração 7, que não foram concluídas no prazo.',
+          registro: {
+            resultado: 'As histórias que vieram da Iteração 7 foram concluídas nesta iteração.'
+          },
+          evidencias: [
+            { tipo: 'PR #98', titulo: 'HU17: cadastrar tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/98' },
+            { tipo: 'PR #102', titulo: 'HU18: adiar tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/102' },
+            { tipo: 'PR #106', titulo: 'HU28: consultar funcionamento do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/106' },
+            { tipo: 'PR #107', titulo: 'HU21: sugerir atividades de acolhimento', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/107' },
+            { tipo: 'PR #110', titulo: 'HU13: recomendar tarefas do dia', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/110' },
+            { tipo: 'PR #114', titulo: 'HU15: reajustar recomendação do dia', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/114' },
+            { tipo: 'PR #115', titulo: 'HU20: concluir tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/115' },
+            { tipo: 'PR #116', titulo: 'HU22: receber mensagens de acolhimento', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/116' },
+            { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
+            { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
+          ]
         }
       ]
     }
