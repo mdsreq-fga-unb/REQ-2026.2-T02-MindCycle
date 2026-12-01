@@ -74,7 +74,9 @@ const MC = (() => {
     if (!c || c.status === 'Backlog') return '';
     const titulo = c.derivado ? 'Pelas HUs do MVP no quadro Kanban: ' + c.feitas + ' de ' + c.total + ' concluídas'
       : 'Status no quadro Kanban (issue #' + c.numero + ')';
-    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo) + '">' + esc(c.rotulo) + '</span>';
+    // O estado vem do retrato do quadro: a data e a ressalva vão junto, no título.
+    const retrato = ' · retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') + '; não equivale ao DoD';
+    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo + retrato) + '">' + esc(c.rotulo) + '</span>';
   }
 
   // ---------------------------------------------------------------------
@@ -308,7 +310,8 @@ const MC = (() => {
     const cartao = noQuadro(h.id);
     if (cartao && cartao.status !== 'Backlog') {
       tags.push('<a class="ptag qs-tag qs-' + cartao.classe + '" href="' + esc(cartao.url) + '" target="_blank" rel="noopener" ' +
-        'title="Estado da issue no quadro Kanban. Concluída quer dizer código integrado, não aceite.">Quadro: ' +
+        'title="' + esc('Estado da issue no quadro Kanban, retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') +
+        '. Concluída quer dizer código integrado, não aceite.') + '">Quadro: ' +
         esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
     }
     // A verificação técnica e a validação com a cliente ficam ao lado do quadro,

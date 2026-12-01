@@ -32,7 +32,11 @@
 
   const [data, hora] = KANBAN.atualizadoEm.split('T');
   document.getElementById('kanban-fonte').innerHTML = 'Retrato do <a href="' + esc(KANBAN.quadro.url) +
-    '" target="_blank" rel="noopener">quadro do GitHub</a> em ' + data.split('-').reverse().join('/') + ', ' + hora + '.';
+    '" target="_blank" rel="noopener">quadro do GitHub</a> em ' + data.split('-').reverse().join('/') + ', ' + hora + '.' +
+    // Se a atualização automática falhar, o retrato antigo é publicado: o aviso deixa isso visível.
+    ((Date.now() - new Date(KANBAN.atualizadoEm + ':00-03:00')) / 864e5 > 2
+      ? ' Este retrato está desatualizado; o estado atual fica no quadro do GitHub.'
+      : '');
 
   function cartao(item) {
     const p = partes(item);

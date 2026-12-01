@@ -11,7 +11,7 @@
 const DADOS = {
   // Iteração em andamento. Muda a cada duas semanas, junto com o cronograma
   // (cronograma, abaixo) e o estado das iterações (fases[].iteracoes).
-  iteracaoAtual: 6,
+  iteracaoAtual: 8,
 
   // Histórias que já atenderam ao DoR. Não edite: a lista é calculada no fim
   // deste arquivo a partir de aplicacaoDor. Essa prontidao e independente
@@ -977,7 +977,7 @@ const DADOS = {
         'Cada intensidade deve ter, além do texto, uma cor própria em tons de rosa, do mais claro para leve ao mais forte para intensa, sem que a intensidade dependa só da cor (RNF11).'
       ],
       regras: {
-        situacao: 'Proposta de detalhamento da equipe para a issue #38, pendente de validação. Em 05/10/2026 a cliente pediu ajustes na lista de sintomas e a distinção entre cansaço e desânimo; escalas, correção e frequência abaixo não foram confirmadas naquela reunião.',
+        situacao: 'Proposta de detalhamento da equipe para a issue #38. Em 05/10/2026 a cliente pediu ajustes na lista de sintomas e a distinção entre cansaço e desânimo. Na validação do MVP, em 25/11/2026, ela confirmou a escala de intensidade leve, moderada e intensa (4:15) e a opção sem sintomas (31:14), decidiu manter o registro no essencial (8:58) e pediu sintomas novos e o estado emocional. A frequência dos registros e a regra de correção não foram pauta.',
         itens: [
           'Cada registro reúne a data local do dia, o instante de criação, a disposição e zero ou mais sintomas distintos. A opção sem sintomas não pode ser combinada com sintomas selecionados.',
           'Cada sintoma selecionado exige uma intensidade: 1 leve, 2 moderada ou 3 intensa. Sintomas não selecionados não recebem intensidade.',
@@ -986,6 +986,10 @@ const DADOS = {
           'A usuária pode corrigir sintomas, intensidades e disposição de um registro próprio. A correção substitui o conteúdo sem duplicar o registro nem mudar seu instante de criação. Corrigir a disposição do registro mais recente de hoje dispara HU15; corrigir um registro anterior não muda a disposição vigente.',
           'A ausência de registro não significa ausência de sintomas. O comportamento da recomendação sem registro está definido em HU13.',
           'A lista fica no essencial, para o registro não virar um questionário: decisão da reunião de 25/11/2026.'
+        ],
+        pendencias: [
+          'Levar à cliente, por ser requisito de saúde, e à usuária representativa, que usa o fluxo, as regras que não foram pauta em 25/11/2026: vários registros no mesmo dia, com o mais recente valendo para a recomendação e o reajuste, e a correção de um registro sem mudar o instante de criação.',
+          'Implementar os pedidos de 25/11/2026 que ainda não estão na main: os sintomas novos, o estado emocional (tristeza e felicidade) e a cor por intensidade.'
         ]
       }
     },
@@ -2144,6 +2148,11 @@ const DADOS = {
         alteracao: 'Critérios incluídos: novos sintomas (dor pélvica, dor na relação, alteração intestinal, dor nas pernas, inchaço generalizado), estado emocional e cor por intensidade. Regra incluída: a lista fica no essencial.',
         motivo: 'Pedidos da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 287 }
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Situação das regras atualizada com a validação de 25/11/2026: escala de intensidade e opção sem sintomas confirmadas, registro no essencial. Pendências incluídas para a frequência e a correção, que não foram pauta.',
+        motivo: 'Issue #142: a situação ainda dizia que as escalas não tinham sido confirmadas, como em 05/10.'
       }
     ],
     HU10: [
@@ -2167,6 +2176,11 @@ const DADOS = {
         alteracao: 'Regra 3 e critério ajustados: com ciclo regular, o calendário marca a provável data da próxima menstruação. A pendência sobre prever o próximo ciclo foi resolvida.',
         motivo: 'Decisão da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2123 }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'As páginas MVP e Priorização passam a contar a HU10: o MVP vigente tem 23 das 36 histórias.',
+        motivo: 'Issue #148: a inclusão de 16/11/2026 não tinha chegado às explicações derivadas, que ainda diziam 22. O número de outubro segue no registro da Iteração 4, como histórico.'
       }
     ],
     HU05: [
@@ -2269,6 +2283,11 @@ const DADOS = {
         correcao: true,
         alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
         motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'A senha de pétalas volta ao MVP, ao lado do PIN numérico, e a usuária escolhe o tipo ao definir o PIN, sem tipo padrão. O critério 1 passa a pedir essa escolha, e o bloqueio do backlog fica conciliado.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): a redução de escopo para o PIN numérico não chegou a valer, porque o PR #96 entregou os dois tipos.'
       }
     ],
     HU13: [
@@ -2544,6 +2563,11 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Classificação no MVP: evolutivo.',
         motivo: 'A primeira versão usa PIN numérico; as pétalas ficam para depois.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Classificação no MVP: atendido na primeira versão. A senha de pétalas é um dos dois tipos de PIN, à escolha da usuária.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): o PR #96 entregou as pétalas e o PIN numérico, e a cliente aprovou a senha de pétalas em 25/11/2026.'
       }
     ],
     HU33: [
@@ -2935,8 +2959,8 @@ const DADOS = {
   // das evidências são relativos à raiz do site; vídeos, endereços completos.
   // iteracoes[].numero liga a iteração às histórias (historias[].iteracao) e a
   // iteracaoAtual; o nome é só o que aparece na página.
-  // iteracoes[].registro: compromisso, responsaveis, resultado, pendencias e
-  // decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
+  // iteracoes[].registro: compromisso, responsaveis, resultado, dificuldades,
+  // pendencias e decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
   fases: [
     {
       nome: 'Concepção',
@@ -3172,9 +3196,26 @@ const DADOS = {
           nome: 'Iteração 6',
           numero: 6,
           periodo: '03/11 a 16/11/2026',
-          estado: 'Iteração atual',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o primeiro incremento.',
-          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
+          registro: {
+            compromisso: 'Implementar as histórias do MVP, cada uma num PR revisado, com testes e CI verde, e publicar a API e o APK de teste.',
+            responsaveis: 'Esqueleto, hospedagem e conta: Tiago (HU25, HU36, HU26, HU11, HU06, HU07, HU17, HU04). Tarefas e termos: Arthur (HU18, HU12, HU16, HU19, HU20). Planejamento do dia e sobrecarga: Ana Luisa (HU13, HU15, HU02). Acolhimento: Luana (HU21) e Gustavo (HU22). Ciclo: Pedro Ian (HU28, HU05, HU10, HU01, HU09).',
+            resultado: 'As 23 histórias do MVP foram integradas na main entre 13 e 16/11/2026, com a API publicada no Render e o APK gerado pelo CI. Pelo DoD, 20 de 23 estão verificadas: a HU05 e a HU36 têm o critério 1 reprovado e a HU10 não tem registro. Nenhuma foi validada com a cliente.',
+            dificuldades: [
+              'O e2e do contrato do refresh token falhava de forma intermitente (PR #99).',
+              'O CI ficou vermelho no PR #100 (HU04) por tempo limite dos testes e2e, corrigido no PR #101.',
+              'O setup do e2e não rodava no Windows (PR #105).',
+              'O modelo das fases da HU05 foi implementado antes da validação da cliente, por decisão do grupo (PR #122).'
+            ],
+            pendencias: [
+              'A avaliação externa de todas as histórias ficou pendente: a situação de cada uma está na página DoR e DoD.',
+              'O modelo das fases (HU05), os sintomas comuns (HU01) e os conteúdos (HU09) aguardam a revisão da Dra. Cláudia. O PR #120 mostra a diferença: revisão, correções e checks concluídos, conteúdo ainda não validado.',
+              '12 PRs de história foram aprovados pelo WhatsApp, sem aprovação registrada no GitHub; o DoD registra que essa comprovação ainda vai ser feita.'
+            ],
+            decisaoProxima: 'Na mudança de 16/11/2026, a primeira semana da antiga Iteração 7 passou para a Construção, para manter o segundo incremento.'
+          },
+          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 13 e 16/11, inclusive a HU10, que entrou no MVP em 16/11 (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
             { tipo: 'PR #57', titulo: 'HU25: criar conta', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/57' },
             { tipo: 'PR #94', titulo: 'HU06 e HU07: registrar início da menstruação e informar características do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/94' },
@@ -3197,17 +3238,28 @@ const DADOS = {
             { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
             { tipo: 'PR #119', titulo: 'HU01: consultar sintomas comuns da fase', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/119' },
             { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
-          ],
-          atual: true
+          ]
         },
         {
           nome: 'Iteração 7',
           numero: 7,
           periodo: '17/11 a 23/11/2026',
-          estado: 'Prevista',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o segundo incremento.',
+          registro: {
+            compromisso: 'Integrar o segundo incremento e apresentar a Unidade 3.',
+            responsaveis: 'Apresentação da Unidade 3: Tiago (PR #138). Lições aprendidas: Allan (PR #137). Cronograma e glossário: Ana Luisa (PR #139).',
+            resultado: 'A equipe apresentou a Unidade 3 em 17/11/2026 e atualizou a documentação do site. As 12 histórias planejadas para esta iteração já tinham sido integradas na Iteração 6, adiantadas; nenhuma história nova entrou na semana.',
+            pendencias: [
+              'O segundo incremento, com histórias de fora do MVP, ficou para a Iteração 8.'
+            ]
+          },
           nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
-          evidencias: []
+          evidencias: [
+            { tipo: 'PR #137', titulo: 'Lições aprendidas da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137' },
+            { tipo: 'PR #138', titulo: 'Vídeo da apresentação da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/138' },
+            { tipo: 'PR #139', titulo: 'Mudança das fases no cronograma e glossário', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/139' }
+          ]
         }
       ]
     },
@@ -3235,10 +3287,27 @@ const DADOS = {
           nome: 'Iteração 8',
           numero: 8,
           periodo: '24/11 a 30/11/2026',
-          estado: 'Prevista',
+          estado: 'Iteração atual',
           objetivo: 'Publicar o MVP, homologá-lo e fechar a entrega.',
+          registro: {
+            compromisso: 'Integrar o segundo incremento, homologar o MVP com a cliente e fechar a entrega.',
+            responsaveis: 'Relatório de sintomas, proposta do sistema e favoritas: Tiago (HU35, HU27, HU33). Notificações: Gustavo (HU29). Medicações e diagnósticos: Pedro Ian (HU30, HU34).',
+            resultado: 'O segundo incremento, com seis histórias de fora do MVP, foi integrado entre 29 e 30/11/2026, com os PRs aprovados e o CI verde, mas nenhuma das seis tem registro no DoD. O MVP segue publicado no Render desde 14/11/2026.',
+            pendencias: [
+              'A homologação do MVP com a cliente e com as usuárias representativas não foi registrada.',
+              'Os termos de uso ganharam as seções de medicações e diagnósticos, que aguardam a revisão da cliente.'
+            ]
+          },
           nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026.',
-          evidencias: []
+          evidencias: [
+            { tipo: 'PR #159', titulo: 'HU35: exportar relatório de sintomas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/159' },
+            { tipo: 'PR #160', titulo: 'HU27: conhecer a proposta do sistema', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/160' },
+            { tipo: 'PR #161', titulo: 'HU33: atividades de acolhimento favoritas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/161' },
+            { tipo: 'PR #162', titulo: 'HU29: gerenciar notificações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/162' },
+            { tipo: 'PR #164', titulo: 'HU30: gerenciar medicações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/164' },
+            { tipo: 'PR #165', titulo: 'HU34: registrar diagnósticos prévios', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/165' }
+          ],
+          atual: true
         }
       ]
     }
@@ -3257,7 +3326,7 @@ const DADOS = {
     {
       risco: 'Senha de pétalas cara demais para o MVP',
       quando: 'Elaboração: estimativa técnica da equipe na priorização',
-      resultado: 'O gesto de pétalas encarecia a primeira versão',
+      resultado: 'O gesto de pétalas encarecia a primeira versão, mas o PR #96 entregou os dois tipos de PIN na Iteração 6',
       efeitoEm: 'HU11',
       aberto: false,
       historias: ['HU11'],
