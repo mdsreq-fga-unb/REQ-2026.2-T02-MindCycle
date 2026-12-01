@@ -1548,12 +1548,18 @@ const DADOS = {
         'A nova data planejada não pode ser anterior a hoje nem igual ou anterior à data planejada atual da tarefa; datas inválidas devem ser recusadas com orientação, sem apagar o valor anterior.'
       ],
       regras: {
-        situacao: 'O app aceita qualquer nova data planejada a partir de hoje e posterior à data planejada atual, sem compará-la ao prazo final; é possível adiar para depois do prazo. O "Adiar" também é oferecido para tarefas já vencidas, inclusive na recomendação do dia (HU13, urgente e acima da disposição).',
+        situacao: 'O app aceita qualquer nova data planejada a partir de hoje e posterior à data planejada atual, sem compará-la ao prazo final; é possível adiar para depois do prazo. O "Adiar" também é oferecido para tarefas já vencidas, inclusive na recomendação do dia (HU13, urgente e acima da disposição). Em 25/11/2026 a cliente pediu perguntar o motivo antes de confirmar o adiamento. O pedido segue em decisão com ela, porque precisa ser conciliado com o critério 2, que proíbe cobrança. Enquanto isso, a equipe decidiu em 01/12/2026, no PR #204, oferecer a pergunta como opcional.',
         itens: [
-          'Hoje não há limite superior de data no adiamento: a nova data só precisa ser a partir de hoje e posterior à data planejada atual. Para uma tarefa atrasada, adiar para hoje é aceito.'
+          'Hoje não há limite superior de data no adiamento: a nova data só precisa ser a partir de hoje e posterior à data planejada atual. Para uma tarefa atrasada, adiar para hoje é aceito.',
+          'Perguntar o motivo é opcional: a usuária pode adiar sem escolher nada, e tocar de novo na opção a desmarca. A tela pergunta "Quer contar o que mudou? (opcional)".',
+          'As opções são Preciso de uma pausa, Surgiu um imprevisto, Minhas prioridades mudaram, Preciso de mais tempo e Outro motivo. Só Outro motivo pede um texto, de até 300 caracteres.',
+          'O motivo fica guardado junto com a nova data, na movimentação da tarefa. Ele não aparece em nenhuma tela e não entra em nenhum cálculo: o adiamento funciona igual com ou sem motivo.',
+          'Os termos de uso citam o motivo entre os dados da tarefa, na versão de 01/12/2026, que pede um novo aceite (HU12). A exclusão da conta apaga o motivo junto com as tarefas (HU36).'
         ],
         pendencias: [
-          'A equipe deve decidir se o adiamento deve ficar limitado ao prazo final. Se sim, isso exige mudança no app (hoje o adiamento para depois do prazo é aceito, inclusive para tarefas vencidas); se não, incluir um critério que diga que adiar para depois do prazo final é permitido.'
+          'A equipe deve decidir se o adiamento deve ficar limitado ao prazo final. Se sim, isso exige mudança no app (hoje o adiamento para depois do prazo é aceito, inclusive para tarefas vencidas); se não, incluir um critério que diga que adiar para depois do prazo final é permitido.',
+          'Confirmar com a cliente se a pergunta do motivo fica, já que o pedido está em decisão desde 25/11/2026.',
+          'Definir a finalidade do motivo guardado, por exemplo mostrá-lo no histórico da tarefa ou no relatório, ou deixar de guardá-lo. Hoje ele não é usado, e os termos precisam dizer para que serve cada dado (HU12, RNF02).'
         ]
       }
     },
@@ -2137,6 +2143,11 @@ const DADOS = {
         alteracao: 'Critério incluído: nova data planejada e prazo final com rótulos que não se confundam.',
         motivo: 'Pedido da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2375 }
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Registrada a decisão da equipe sobre o motivo do adiamento: a pergunta é opcional (PR #204), e o pedido de 25/11/2026 segue em decisão com a cliente.',
+        motivo: 'O PR #204 passou a perguntar o motivo. A regra e as pendências deixam claro que a pergunta não pode virar cobrança e que ainda falta definir para que serve o dado guardado.'
       }
     ],
     HU08: [
