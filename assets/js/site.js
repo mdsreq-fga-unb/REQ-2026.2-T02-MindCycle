@@ -624,7 +624,7 @@ const MC = (() => {
   }
 
   // ---------------------------------------------------------------------
-  // Página DoR e DoD: critérios do DoR e quadro de aplicação por iteração
+  // Página DoR e DoD: critérios do DoR e os quadros de aplicação no MVP
   // ---------------------------------------------------------------------
   const criteriosDor = document.getElementById('criterios-dor');
   if (criteriosDor) {
@@ -633,37 +633,40 @@ const MC = (() => {
       ' <span class="state">' + (c.admiteExcecao ? 'Admite exceção autorizada.' : 'Sem exceção.') + '</span></li>').join('');
   }
 
+  // Uma tabela só, com todas as histórias do MVP na situação atual. A iteração
+  // fica como coluna, na ordem das iterações e, dentro delas, na de DADOS.historias.
+  const historiasDoMvp = () => DADOS.historias.filter(noMvp)
+    .map((h, ordem) => ({ h, ordem }))
+    .sort((a, b) => a.h.iteracao - b.h.iteracao || a.ordem - b.ordem)
+    .map(({ h }) => h);
+
   const quadroDor = document.getElementById('quadro-dor');
   if (quadroDor) {
     const SIGLA = { 'SIM': 'S', 'NÃO': 'N', 'N/A': 'N/A' };
-    const iteracoes = [...new Set(DADOS.historias.filter(noMvp).map((h) => h.iteracao))].sort((a, b) => a - b);
-    quadroDor.innerHTML = iteracoes.map((n) => {
-      const hs = DADOS.historias.filter((h) => h.iteracao === n);
-      const prontas = hs.filter((h) => DADOS.dorAtendido.includes(h.id)).length;
-      const conferencias = [...new Set(hs.map((h) => {
-        const registro = DADOS.aplicacaoDor[h.id] || {};
-        return registro.conferencia ? registro.conferencia + (registro.atualizadoEm ? ' · registros atualizados em ' + registro.atualizadoEm : '') : '';
-      }).filter(Boolean))];
-      const linhas = hs.map((h) => {
-        const criterios = (DADOS.aplicacaoDor[h.id] || {}).criterios || {};
-        return '<tr><th scope="row">' + chipHistoria(h) + '</th>' +
-          DADOS.dorCriterios.map((c) => {
-            const r = criterios[c.id] || {};
-            const texto = r.excecao && r.resultado === 'NÃO' ? 'E' : (SIGLA[r.resultado] || '?');
-            const classe = { S: 'r-sim', N: 'r-nao', E: 'r-exc', 'N/A': 'r-na' }[texto] || 'r-nc';
-            return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não conferido')) + '">' + texto + '</span></td>';
-          }).join('') +
-          '<td>' + resultadoDor(DADOS.situacaoDor(h.id)) + '</td></tr>';
-      }).join('');
-      return '<h4 style="margin: 18px 0 6px">Iteração ' + n + '</h4>' +
-        '<p class="state" style="margin: 0 0 8px">' + prontas + ' de ' + hs.length + ' histórias prontas' +
-        (conferencias.length ? ' · ' + esc(conferencias.join('; ')) : ' · conferência ainda não registrada') + '</p>' +
-        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoR na Iteração ' + n + '"><table class="qdor">' +
-        '<thead><tr><th scope="col">HU</th>' + DADOS.dorCriterios.map((c) =>
-          '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
-        '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
-    }).join('') +
-    '<p class="state" style="margin-top: 10px">S sim · N não · E não, com exceção autorizada · N/A não se aplica · ? não conferido. Os números das colunas seguem a ordem dos critérios acima.</p>';
+    const hs = historiasDoMvp();
+    const prontas = hs.filter((h) => DADOS.dorAtendido.includes(h.id)).length;
+    const conferencias = [...new Set(hs.map((h) => (DADOS.aplicacaoDor[h.id] || {}).conferencia).filter(Boolean))];
+    const atualizacoes = [...new Set(hs.map((h) => (DADOS.aplicacaoDor[h.id] || {}).atualizadoEm).filter(Boolean))];
+    const linhas = hs.map((h) => {
+      const criterios = (DADOS.aplicacaoDor[h.id] || {}).criterios || {};
+      return '<tr><th scope="row">' + chipHistoria(h) + '</th><td>' + h.iteracao + '</td>' +
+        DADOS.dorCriterios.map((c) => {
+          const r = criterios[c.id] || {};
+          const texto = r.excecao && r.resultado === 'NÃO' ? 'E' : (SIGLA[r.resultado] || '?');
+          const classe = { S: 'r-sim', N: 'r-nao', E: 'r-exc', 'N/A': 'r-na' }[texto] || 'r-nc';
+          return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não conferido')) + '">' + texto + '</span></td>';
+        }).join('') +
+        '<td>' + resultadoDor(DADOS.situacaoDor(h.id)) + '</td></tr>';
+    }).join('');
+    quadroDor.innerHTML =
+      '<p class="state" style="margin: 0 0 8px">' + prontas + ' de ' + hs.length + ' histórias do MVP prontas</p>' +
+      '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoR nas histórias do MVP"><table class="qdor">' +
+      '<thead><tr><th scope="col">HU</th><th scope="col" title="Iteração planejada">Iteração</th>' + DADOS.dorCriterios.map((c) =>
+        '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
+      '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<p class="state" style="margin-top: 10px">S sim · N não · E não, com exceção autorizada · N/A não se aplica · ? não conferido. Os números das colunas seguem a ordem dos critérios acima.' +
+        (conferencias.length ? ' Conferências: ' + esc(conferencias.join('; ')) + '.' : ' Conferência ainda não registrada.') +
+        (atualizacoes.length ? ' Registros atualizados em ' + esc(atualizacoes.join('; ')) + '.' : '') + '</p>';
   }
 
   // Situação de uma história no DoD: Verificada com todos os critérios aprovados
@@ -678,30 +681,27 @@ const MC = (() => {
   const quadroDod = document.getElementById('quadro-dod');
   if (quadroDod) {
     const SIGLA = { 'Aprovado': 'S', 'Reprovado': 'N', 'N/A': 'N/A' };
-    const iteracoes = [...new Set(DADOS.historias.filter(noMvp).map((h) => h.iteracao))].sort((a, b) => a - b);
-    quadroDod.innerHTML = iteracoes.map((n) => {
-      const hs = DADOS.historias.filter((h) => h.iteracao === n);
-      const verificadas = hs.filter((h) => situacaoDod(h.id) === 'Verificada').length;
-      const linhas = hs.map((h) => {
-        const criterios = (DADOS.aplicacaoDod[h.id] || {}).criterios || {};
-        return '<tr><th scope="row">' + chipHistoria(h) + '</th>' +
-          DADOS.dodCriterios.map((c) => {
-            const r = criterios[c.id] || {};
-            const texto = SIGLA[r.resultado] || '?';
-            const classe = { S: 'r-sim', N: 'r-nao', 'N/A': 'r-na' }[texto] || 'r-nc';
-            return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não verificado')) + '">' + texto + '</span></td>';
-          }).join('') +
-          '<td>' + resultadoDor(situacaoDod(h.id)) +
-            (situacaoDod(h.id) === 'Verificada' && semMedicao(h).length
-              ? '<span class="state" style="display: block">sem medir ' + semMedicao(h).join(' e ') + '</span>' : '') + '</td></tr>';
-      }).join('');
-      return '<h4 style="margin: 18px 0 6px">Iteração ' + n + '</h4>' +
-        '<p class="state" style="margin: 0 0 8px">' + verificadas + ' de ' + hs.length + ' histórias verificadas</p>' +
-        '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD na Iteração ' + n + '"><table class="qdor qdod">' +
-        '<thead><tr><th scope="col">HU</th>' + DADOS.dodCriterios.map((c) =>
-          '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
-        '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
-    }).join('') +
+    const hs = historiasDoMvp();
+    const verificadas = hs.filter((h) => situacaoDod(h.id) === 'Verificada').length;
+    const linhas = hs.map((h) => {
+      const criterios = (DADOS.aplicacaoDod[h.id] || {}).criterios || {};
+      return '<tr><th scope="row">' + chipHistoria(h) + '</th><td>' + h.iteracao + '</td>' +
+        DADOS.dodCriterios.map((c) => {
+          const r = criterios[c.id] || {};
+          const texto = SIGLA[r.resultado] || '?';
+          const classe = { S: 'r-sim', N: 'r-nao', 'N/A': 'r-na' }[texto] || 'r-nc';
+          return '<td><span class="rdor ' + classe + '" title="' + esc(c.titulo + ': ' + (r.resultado || 'Não verificado')) + '">' + texto + '</span></td>';
+        }).join('') +
+        '<td>' + resultadoDor(situacaoDod(h.id)) +
+          (situacaoDod(h.id) === 'Verificada' && semMedicao(h).length
+            ? '<span class="state" style="display: block">sem medir ' + semMedicao(h).join(' e ') + '</span>' : '') + '</td></tr>';
+    }).join('');
+    quadroDod.innerHTML =
+      '<p class="state" style="margin: 0 0 8px">' + verificadas + ' de ' + hs.length + ' histórias do MVP verificadas</p>' +
+      '<div class="tblw" tabindex="0" role="region" aria-label="Aplicação do DoD nas histórias do MVP"><table class="qdor qdod">' +
+      '<thead><tr><th scope="col">HU</th><th scope="col" title="Iteração planejada">Iteração</th>' + DADOS.dodCriterios.map((c) =>
+        '<th scope="col" title="' + esc(c.titulo) + '">' + c.id + '</th>').join('') +
+      '<th scope="col">Situação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
     '<p class="state" style="margin-top: 10px">S aprovado · N reprovado · N/A não se aplica · ? não verificado. Os números das colunas seguem a ordem dos critérios acima. ' +
     '"Sem medir" marca os RNFs de tempo de resposta ligados à história, que ficam fora do DoD por enquanto: a história está verificada, mas esses RNFs continuam pendentes. ' +
     'Uma história concluída no quadro Kanban tem o código integrado, e a situação aqui é a verificação da equipe. A validação com a cliente vale só para requisitos de saúde, fica fora do DoD e aparece na árvore como "Cliente".</p>';
