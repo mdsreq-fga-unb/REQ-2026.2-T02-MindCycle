@@ -3266,20 +3266,20 @@ const DADOS = {
     {
       nome: 'Transição',
       rotulo: 'Iteração 8',
-      foco: 'Concluir as histórias que vieram da Iteração 7, publicar o MVP (deploy), homologá-lo com a cliente e as usuárias representativas, ajustar e entregar a versão final.',
+      foco: 'Publicar o MVP (deploy), homologá-lo com a cliente e as usuárias representativas, ajustar e entregar a versão final.',
       praticas: [
         { atividade: 1, pratica: 'Negociação dos ajustes finais', tecnicas: ['Negociação'], resultado: 'Ajustes finais acordados com a cliente.' },
         {
           atividade: 4,
-          pratica: 'Conclusão das histórias vindas da Iteração 7, verificação dos ajustes e homologação do MVP',
+          pratica: 'Verificação dos ajustes e homologação do MVP',
           tecnicas: ['Checklist do DoD', 'Critérios de aceitação e validação com a cliente'],
-          resultado: 'Histórias da Iteração 7 concluídas pelo DoD e MVP validado com a cliente pelos critérios de aceitação das histórias.'
+          resultado: 'MVP validado com a cliente pelos critérios de aceitação das histórias.'
         },
         {
           atividade: 5,
-          pratica: 'Replanejamento do backlog e consolidação do conjunto de requisitos',
-          tecnicas: ['Backlog hierárquico', 'Matriz de Rastreabilidade'],
-          resultado: 'Histórias da Iteração 7 replanejadas para a Iteração 8, matriz consolidada e backlog remanescente registrado para evolução futura.'
+          pratica: 'Consolidação do conjunto de requisitos',
+          tecnicas: ['Matriz de Rastreabilidade'],
+          resultado: 'Matriz consolidada e backlog remanescente registrado para evolução futura.'
         }
       ],
       iteracoes: [
