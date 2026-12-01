@@ -10,8 +10,11 @@ const email = z
   .toLowerCase()
   .pipe(z.email());
 
+/** Tamanho mínimo da senha nova: o app mostra o mesmo número enquanto ela é digitada. */
+export const SENHA_MINIMO = 8;
+
 // A mesma regra vale no cadastro e na redefinição da senha (HU26).
-const senhaNova = z.string().min(8).max(128);
+const senhaNova = z.string().min(SENHA_MINIMO).max(128);
 
 // HU25: o fuso vem do aparelho e define o "hoje" da usuária (HU04, HU05, HU13).
 export const cadastroSchema = z.object({
