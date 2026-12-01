@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uso de IA | MindCycle</title>
+  <meta name="description" content="Onde a equipe do MindCycle usou inteligência artificial, como orientou o trabalho dela e como conferiu o que ela entregou.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <script>
+    // Antes da primeira pintura: o tema escolhido antes ou, sem escolha, o do sistema.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('tema'); } catch (e) {}
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/fraunces-semibold-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body data-pagina="uso-de-ia">
+  <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+  <aside class="side">
+    <a class="brand" href="../" aria-label="Ir para a página principal">
+      <svg width="36" height="36" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mcLua" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F08CB0"></stop><stop offset="1" stop-color="#A98BD1"></stop></linearGradient></defs><rect x="4" y="4" width="112" height="112" rx="30" fill="url(#mcLua)"></rect><path fill-rule="evenodd" fill="#FFF4EC" d="M58 30 a30 30 0 1 0 0 60 30 30 0 1 0 0 -60 z M74 22 a28 28 0 1 1 0 56 28 28 0 1 1 0 -56 z"></path><circle cx="82" cy="40" r="4.6" fill="#FF9E86"></circle><circle cx="70" cy="26" r="2.4" fill="#FFF4EC"></circle></svg>
+      <span><b style="font-family: var(--disp); font-size: 20px; font-weight: 650; display: block; line-height: 1.2"><span style="color: var(--head)">Mind</span><span style="color: var(--acc)">Cycle</span></b><span class="mono" style="font-size: 11px; color: var(--mut)">// REQ 2026.2 · T02</span></span>
+    </a>
+    <nav class="menu" aria-label="Páginas do site">
+      <a class="navb" href="../">◈ Requisitos</a>
+      <div class="navh">◇ Como trabalhamos</div>
+      <a class="navb" href="../visao/">Visão de produto</a>
+      <a class="navb" href="../arquitetura/">Arquitetura</a>
+      <a class="navb" href="../engenharia-de-requisitos/">Engenharia de requisitos</a>
+      <a class="navb" href="../mvp/">MVP</a>
+      <a class="navb" href="../historico/">Histórico</a>
+      <a class="navb" href="../reunioes/">Reuniões</a>
+      <a class="navb" href="../cronograma/">Entregas e cronograma</a>
+      <a class="navb" href="../dor-e-dod/">DoR e DoD</a>
+      <a class="navb" href="../priorizacao/">Priorização de requisitos</a>
+      <a class="navb" href="../licoes-aprendidas/">Lições aprendidas</a>
+      <a class="navb on" href="../uso-de-ia/" aria-current="page">Uso de IA</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumb">MindCycle / Uso de IA</div>
+      <div class="tools">
+        <button class="btn" id="tema" type="button">☾ Tema escuro</button>
+      </div>
+    </header>
+
+    <main class="content narrow" id="conteudo">
+      <h1>Uso de IA</h1>
+      <p class="lead">Onde a equipe usou inteligência artificial no projeto, como orientou o trabalho dela e como conferiu o que ela entregou.</p>
+      <p>A IA foi usada como ferramenta de execução, na documentação e no aplicativo. O que a equipe estudou em aula na disciplina de Requisitos de Software deu a ela as duas capacidades de que esse uso depende: orientar a IA sobre como fazer corretamente, e validar e corrigir o que ela entrega. Os objetivos foram dois: manter o aplicativo coerente com a documentação e manter a documentação fiel ao que aconteceu no projeto.</p>
+
+      <h2 id="papel-da-equipe">O papel da equipe</h2>
+      <div class="cards">
+        <div class="card"><span class="state">Antes</span><h3>Orientar</h3><p style="margin: 0">A equipe diz o que fazer e com que base: o Documento de Visão escrito por ela, o formato das histórias de usuário e dos critérios de aceitação, o DoR e o DoD, a priorização e as issues abertas pelo professor.</p></div>
+        <div class="card"><span class="state">Depois</span><h3>Validar e corrigir</h3><p style="margin: 0">Nada entra sem conferência. A equipe compara o resultado com a fonte (documento, gravação da reunião, issue ou código), recusa o que não se sustenta e corrige.</p></div>
+        <div class="card"><span class="state">Sempre</span><h3>Decidir</h3><p style="margin: 0">A UI/UX do projeto e a organização deste site no GitHub Pages foram decisão integral da equipe, tomada em reunião. A IA executou o que a equipe definiu, e o que ela propôs só ficou quando a equipe aprovou.</p></div>
+      </div>
+      <p>Três coisas ficaram só com as pessoas:</p>
+      <ul>
+        <li><b>O contato com a cliente e com a usuária.</b> A elicitação e a validação aconteceram em <a class="lnk" href="../reunioes/">reuniões gravadas</a>, conduzidas pela equipe.</li>
+        <li><b>As decisões de requisitos.</b> O escopo do <a class="lnk" href="../mvp/">MVP</a>, a <a class="lnk" href="../priorizacao/">priorização</a> e os critérios do <a class="lnk" href="../dor-e-dod/">DoR e do DoD</a> foram definidos pela equipe.</li>
+        <li><b>A aprovação.</b> Aprovar e integrar um PR é sempre ato de integrante, depois de ver a mudança funcionando.</li>
+      </ul>
+
+      <h2 id="onde-foi-usada">Onde a IA foi usada</h2>
+      <div class="tblw" tabindex="0" role="region" aria-label="Frentes do projeto em que a IA foi usada">
+      <table>
+        <thead>
+          <tr><th scope="col">Frente</th><th scope="col">O que a IA fez</th><th scope="col">Como a equipe orientou e validou</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Site de documentação</b></td>
+            <td>Montou as páginas a partir do Documento de Visão e dos requisitos escritos pela equipe. Migrou o site de Hugo para HTML, CSS e JavaScript puros (03/11/2026) e o reescreveu na estrutura atual (07/11/2026).</td>
+            <td>A equipe definiu a estrutura do site, as seções e o que cada página mostra. Cada mudança foi vista no site local antes de ser versionada.</td>
+          </tr>
+          <tr>
+            <td><b>Texto da documentação</b></td>
+            <td>Redigiu e ajustou trechos a partir de decisões já tomadas, propagou cada decisão para as páginas que a citam, aplicou as correções pedidas pelo professor nas issues e redigiu o README.</td>
+            <td>O conteúdo vem da equipe: documento, reuniões e decisões registradas. A equipe conferiu alteração por alteração e cortou o que não tinha origem ou não era verificável.</td>
+          </tr>
+          <tr>
+            <td><b>Aplicativo</b></td>
+            <td>Implementou histórias de usuário a partir das issues (por exemplo, HU13, HU15 e HU02), com testes automatizados, e corrigiu falhas apontadas pelo CI.</td>
+            <td>A issue traz os critérios de aceitação, os RNFs e as regras escritos pela equipe. O resultado passa pelos testes, pelo CI, pela revisão de outro integrante no PR e pelo <a class="lnk" href="../dor-e-dod/#definition-of-done">DoD</a>.</td>
+          </tr>
+          <tr>
+            <td><b>Revisão de PRs</b></td>
+            <td>Leu o diff, rodou o projeto e comparou o que o PR faz com a issue, com os critérios de aceitação e com o código do app.</td>
+            <td>A pessoa revisora lê o parecer e decide o que vale e o que publicar.</td>
+          </tr>
+          <tr>
+            <td><b>Quadro Kanban no site</b></td>
+            <td>Escreveu o script e o workflow que copiam o estado do quadro do GitHub Projects para o <a class="lnk" href="../cronograma/">cronograma</a>.</td>
+            <td>A equipe decidiu que o quadro é a fonte do status das histórias e quando o retrato é atualizado.</td>
+          </tr>
+          <tr>
+            <td><b>Reuniões</b></td>
+            <td>Transcreveu a gravação da validação de 25/11/2026 e listou os pedidos de alteração feitos pela cliente.</td>
+            <td>A equipe separou o que era requisito existente do que era novo e decidiu o que entra. A gravação continua publicada como evidência.</td>
+          </tr>
+          <tr>
+            <td><b>Organização do trabalho</b></td>
+            <td>Propôs a divisão das histórias pendentes e das issues do professor entre os integrantes, respeitando as dependências, e redigiu o roteiro da apresentação da Unidade 1.</td>
+            <td>A equipe ajustou a proposta e escolheu quem faz o quê.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2 id="como-valida">Como a equipe valida</h2>
+      <ol class="ol">
+        <li><b>Ver antes de versionar:</b> toda mudança é aberta no site local, ou executada no app, e conferida por quem pediu.</li>
+        <li><b>Conferir com a fonte:</b> o texto é comparado com o Documento de Visão, a gravação da reunião, a issue ou o código, conforme o caso.</li>
+        <li><b>Revisão por outro integrante:</b> o PR é lido e aprovado por alguém que não o abriu.</li>
+        <li><b>Testes e DoD:</b> no app, a história só é concluída com o CI verde e os critérios do DoD atendidos.</li>
+      </ol>
+
+      <h2 id="casos">Casos de validação e correção</h2>
+      <p>Seis momentos em que a conferência da equipe mudou o que a IA tinha feito ou encontrou uma divergência.</p>
+      <div class="cards">
+        <div class="card"><span class="state">07/09/2026</span><h3>Site igual ao documento</h3><p style="margin: 0">Na primeira versão do site, a IA acrescentou avisos e texto que não estavam no Documento de Visão. A equipe mandou retirar: o site reproduz o documento, nem mais nem menos.</p></div>
+        <div class="card"><span class="state">12/10/2026</span><h3>Metas verificáveis</h3><p style="margin: 0">Metas e prazos preenchidos pela IA foram recusados por não serem realistas nem verificáveis. Ficou a versão simples, possível de cumprir e de conferir.</p></div>
+        <div class="card"><span class="state">11/11/2026</span><h3>Fluxogramas descartados</h3><p style="margin: 0">Os fluxos de uso em BPMN gerados pela IA foram recusados pela equipe, por serem difíceis de ler e de manter, e não entraram no site.</p></div>
+        <div class="card"><span class="state">16/11/2026</span><h3>Conferência na gravação</h3><p style="margin: 0">Na separação entre hipóteses da equipe e pontos confirmados com a cliente, a equipe reconheceu temas que tinham sido tratados em reunião e mandou conferir na gravação antes de fechar o registro.</p></div>
+        <div class="card"><span class="state">30/11/2026</span><h3>Validação com a cliente</h3><p style="margin: 0">A IA tinha tratado a aprovação da cliente como etapa final de toda história. A equipe corrigiu: requisito validado em reunião já está validado, e só os requisitos de saúde dependem dela.</p></div>
+        <div class="card"><span class="state">01/12/2026</span><h3>Critério diferente do app</h3><p style="margin: 0">Num PR de documentação, o critério da HU07 mandava recusar ciclos fora de 21 a 35 dias, mas o app aceita a duração e só deixa de estimar a fase. A revisão comparou o texto com o código e a divergência voltou para a autora antes da aprovação.</p></div>
+      </div>
+
+      <h2 id="ferramentas">Ferramentas e período</h2>
+      <div class="tblw"><table><tbody>
+        <tr><td><b>Claude Code</b></td><td>Da Anthropic, com modelos das famílias Claude Opus 5 e Claude Fable 5. Usado em todas as frentes da tabela acima.</td></tr>
+        <tr><td><b>Codex</b></td><td>Da OpenAI. Usado no aplicativo e na documentação.</td></tr>
+        <tr><td><b>Período</b></td><td>De 07/09/2026 a 01/12/2026, da primeira publicação do site à Entrega 3.</td></tr>
+        <tr><td><b>Acessos</b></td><td>O repositório no GitHub, o quadro da equipe no FigJam e o Notion da equipe.</td></tr>
+        <tr><td><b>Transcrição</b></td><td>Whisper, executado na máquina de uma integrante, sobre o áudio da gravação.</td></tr>
+      </tbody></table></div>
+
+      <h2 id="rastros">Rastros no repositório</h2>
+      <p>A maior parte do uso não aparece no histórico do Git, porque quem versiona são os integrantes. O que ficou marcado:</p>
+      <ul>
+        <li>Quatro commits feitos pela IA, a pedido, com a linha <code>Co-Authored-By: Claude</code>: <a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/commit/c4c1fb6" target="_blank" rel="noopener">c4c1fb6</a> e <a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/commit/e469428" target="_blank" rel="noopener">e469428</a>, de 07/09/2026, na primeira publicação do site, e <a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/commit/99929b6" target="_blank" rel="noopener">99929b6</a> e <a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/commit/0c0f4b1" target="_blank" rel="noopener">0c0f4b1</a>, de 15/11/2026, no quadro Kanban.</li>
+        <li>O <a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/25" target="_blank" rel="noopener">PR #25</a>, com a marca "Generated with Claude Code" na descrição.</li>
+        <li>Os arquivos <code>apps/app/AGENTS.md</code> e <code>apps/api/AGENTS.md</code>, na <code>main</code>: instruções sobre o Expo e o NestJS, no formato que assistentes de código como o Codex leem antes de trabalhar.</li>
+        <li>O arquivo <code>.claude/launch.json</code>, que sobe o site e o app na máquina de quem confere.</li>
+      </ul>
+      <p class="note">Esta página também foi redigida com IA, a partir do histórico do repositório e do registro das sessões de uso, e revisada pela equipe antes de ser publicada.</p>
+    </main>
+
+    <footer class="foot">
+      <span>MindCycle · Requisitos de Software · 2026.2 · Turma 02</span>
+      <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle">GitHub</a>
+      <span>Theme Spectra by JoeYang1412</span>
+    </footer>
+  </div>
+
+  <script defer src="../assets/js/dados.js?v=42"></script>
+  <script defer src="../assets/js/kanban.js?v=42"></script>
+  <script defer src="../assets/js/site.js?v=42"></script>
+</body>
+</html>
