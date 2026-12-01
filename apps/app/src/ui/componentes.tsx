@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type PropsWithChildren, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -98,16 +98,40 @@ export function Texto({
   return <Text style={[styles.texto, suave && styles.textoSuave, style]} {...rest} />;
 }
 
-export function Campo({ rotulo, ...rest }: TextInputProps & { rotulo: string }) {
+/**
+ * Campo de texto com rótulo. `ajuda` fica embaixo dele (um requisito, uma dica);
+ * `erro` troca a ajuda por uma mensagem colada no campo, com borda em `perigo`,
+ * e o leitor de tela ouve o erro junto com o nome do campo.
+ */
+export function Campo({
+  rotulo,
+  ajuda,
+  erro,
+  ref,
+  style,
+  ...rest
+}: TextInputProps & { rotulo: string; ajuda?: ReactNode; erro?: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
   return (
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
       <TextInput
+        ref={ref}
         accessibilityLabel={rotulo}
+        accessibilityHint={erro}
         placeholderTextColor={cores.inkSoft}
-        style={styles.entrada}
+        style={[styles.entrada, erro ? styles.entradaComErro : null, style]}
         {...rest}
       />
+      {erro ? (
+        <View style={styles.erroCampo}>
+          <Text style={styles.erroIcone} aria-hidden>
+            !
+          </Text>
+          <Text style={styles.erroTexto}>{erro}</Text>
+        </View>
+      ) : (
+        ajuda
+      )}
     </View>
   );
 }
@@ -574,6 +598,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: cores.ink,
   },
+  entradaComErro: { borderWidth: 2, borderColor: papeis.perigo, backgroundColor: '#FFF7F9' },
+  erroCampo: { flexDirection: 'row', gap: espaco.sm, alignItems: 'flex-start' },
+  erroIcone: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: papeis.perigo,
+    color: cores.white,
+    fontSize: 13,
+    lineHeight: 20,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  erroTexto: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '600', color: papeis.perigo },
   botao: {
     minHeight: 48,
     paddingHorizontal: espaco.lg,

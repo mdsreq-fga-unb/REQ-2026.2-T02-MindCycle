@@ -7,6 +7,7 @@ import {
   type MotivoSemFase,
   type PraticaAcolhimento,
   type Sintoma,
+  SENHA_MINIMO,
 } from '@mindcycle/shared';
 
 function duracaoPorExtenso(minutos: number): string {
@@ -99,7 +100,19 @@ export const textos = {
     titulo: 'Criar sua conta',
     subtitulo: 'Seu histórico fica só com você.',
     email: 'E-mail',
-    senha: 'Senha (mínimo de 8 caracteres)',
+    senha: 'Senha',
+    // O requisito fica embaixo do campo e muda enquanto a pessoa digita.
+    requisito: {
+      faltam: (n: number) =>
+        `Pelo menos ${SENHA_MINIMO} caracteres · ${n === 1 ? 'falta 1' : `faltam ${n}`}`,
+      cumprido: `Pelo menos ${SENHA_MINIMO} caracteres`,
+      lidoCumprido: `Requisito cumprido: pelo menos ${SENHA_MINIMO} caracteres`,
+    },
+    erros: {
+      senhaCurta: (n: number) =>
+        `A senha precisa de pelo menos ${SENHA_MINIMO} caracteres. ${n === 1 ? 'Falta 1' : `Faltam ${n}`}.`,
+      emailInvalido: 'Confira o e-mail. Ele precisa ser como nome@exemplo.com.',
+    },
     botao: 'Criar conta',
     irParaEntrar: 'Já tem conta? Entrar',
   },
