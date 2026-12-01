@@ -48,6 +48,10 @@ export class TarefasService {
     if (dados.prazo < hoje) {
       throw erro(HttpStatus.BAD_REQUEST, CodigoErro.PrazoNoPassado);
     }
+    const dataPlanejada = dados.dataPlanejada ?? hoje;
+    if (dataPlanejada < hoje) {
+      throw erro(HttpStatus.BAD_REQUEST, CodigoErro.DataPlanejamentoInvalida);
+    }
     const tarefa = await this.prisma.tarefa.create({
       data: {
         usuariaId: usuaria.id,
@@ -56,7 +60,7 @@ export class TarefasService {
         prioridade: dados.prioridade,
         energia: dados.energia,
         duracaoMinutos: dados.duracaoMinutos ?? null,
-        dataPlanejada: paraData(hoje),
+        dataPlanejada: paraData(dataPlanejada),
       },
     });
     return paraResposta(tarefa);
@@ -219,6 +223,8 @@ export class TarefasService {
           dataAnterior: atual.dataPlanejada,
           dataNova: paraData(dados.dataPlanejada),
           origem: 'usuaria',
+          motivo: dados.motivo,
+          descricaoMotivo: dados.descricaoMotivo ?? null,
           criadaEm: this.relogio.agora(),
         },
       });

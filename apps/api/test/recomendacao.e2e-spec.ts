@@ -188,7 +188,7 @@ describe('Recomendação das tarefas do dia pela API (HU13, RNF03)', () => {
     const adiada = await conta.cadastrar({ titulo: 'Adiada' });
     await conta
       .auth(request(servidor()).patch(`/tarefas/${adiada.id}/adiamento`))
-      .send({ dataPlanejada: '2026-11-16' })
+      .send({ motivo: 'pausa', dataPlanejada: '2026-11-16' })
       .expect(200);
 
     const recomendacao = await conta.recomendacao();

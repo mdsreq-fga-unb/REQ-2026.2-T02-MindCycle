@@ -16,12 +16,12 @@ import {
 import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
-import { Aviso, Botao, Campo, SeletorNivel } from '@/ui/componentes';
+import { Aviso, Botao, Campo, SeletorNivel, Texto } from '@/ui/componentes';
 
 import { chaveTarefas } from './consulta';
 import { aplicarTarefa } from './cache';
 
-/** HU17. O prazo começa em hoje; prioridade e energia a usuária escolhe. */
+/** HU17. As datas começam em hoje, mas a usuária pode planejar para outro dia. */
 export function FormularioTarefa({
   hoje,
   tarefa,
@@ -36,14 +36,20 @@ export function FormularioTarefa({
   const queryClient = useQueryClient();
   const [titulo, setTitulo] = useState(tarefa?.titulo ?? '');
   const [prazo, setPrazo] = useState(formatarDataBr(tarefa?.prazo ?? hoje));
+  const [planejada, setPlanejada] = useState(formatarDataBr(tarefa?.dataPlanejada ?? hoje));
   const [prioridade, setPrioridade] = useState<Nivel | undefined>(tarefa?.prioridade);
   const [energia, setEnergia] = useState<Nivel | undefined>(tarefa?.energia);
   const [duracao, setDuracao] = useState(tarefa?.duracaoMinutos?.toString() ?? '');
   const [erroLocal, setErroLocal] = useState<string>();
+  const diaPlanejado = lerDataBr(planejada);
+  const diaLimite = lerDataBr(prazo);
   const cadastro = useMutation({
     mutationFn: (dados: CadastroTarefaDto) =>
       tarefa
-        ? api.editarTarefa(tarefa.id, { ...dados, duracaoMinutos: dados.duracaoMinutos ?? null })
+        ? api.editarTarefa(tarefa.id, {
+            ...dados,
+            duracaoMinutos: dados.duracaoMinutos ?? null,
+          })
         : api.cadastrarTarefa(dados),
     onSuccess: async (salva) => {
       await aplicarTarefa(queryClient, salva);
@@ -84,6 +90,10 @@ export function FormularioTarefa({
     if (!tarefa && prazoLido < hoje) {
       return textos.erros[CodigoErro.PrazoNoPassado];
     }
+    const planejadaLida = lerDataBr(planejada);
+    if (!tarefa && !planejadaLida) return textos.tarefas.nova.planejadaInvalida;
+    if (!tarefa && planejadaLida! < hoje)
+      return textos.erros[CodigoErro.DataPlanejamentoInvalida];
     if (prioridade === undefined) {
       return textos.tarefas.nova.prioridadeVazia;
     }
@@ -99,9 +109,19 @@ export function FormularioTarefa({
         duracaoMinutos <= DURACAO_MAXIMA_MINUTOS
       )
     ) {
-      return textos.tarefas.nova.duracaoInvalida(DURACAO_MINIMA_MINUTOS, DURACAO_MAXIMA_MINUTOS);
+      return textos.tarefas.nova.duracaoInvalida(
+        DURACAO_MINIMA_MINUTOS,
+        DURACAO_MAXIMA_MINUTOS,
+      );
     }
-    return { titulo: titulo.trim(), prazo: prazoLido, prioridade, energia, duracaoMinutos };
+    return {
+      titulo: titulo.trim(),
+      prazo: prazoLido,
+      prioridade,
+      energia,
+      duracaoMinutos,
+      ...(!tarefa ? { dataPlanejada: planejadaLida! } : {}),
+    };
   }
 
   // Corrigir qualquer campo apaga o aviso anterior.
@@ -124,6 +144,21 @@ export function FormularioTarefa({
         editable={!cadastro.isPending}
         autoCapitalize="sentences"
       />
+      {tarefa ? (
+        <Texto suave>
+          {textos.tarefas.item.dataPlanejada(formatarDataBr(tarefa.dataPlanejada))}
+        </Texto>
+      ) : (
+        <Campo
+          rotulo={textos.tarefas.nova.campoPlanejada}
+          value={planejada}
+          onChangeText={editando((nova: string) => setPlanejada(mascararDataBr(nova)))}
+          keyboardType="number-pad"
+          maxLength={10}
+          editable={!cadastro.isPending}
+          placeholder={textos.tarefas.nova.formatoPrazo}
+        />
+      )}
       <Campo
         rotulo={textos.tarefas.nova.campoPrazo}
         value={prazo}
@@ -133,6 +168,9 @@ export function FormularioTarefa({
         editable={!cadastro.isPending}
         placeholder={textos.tarefas.nova.formatoPrazo}
       />
+      {!tarefa && diaPlanejado && diaLimite && diaPlanejado > diaLimite && (
+        <Texto suave>{textos.tarefas.item.depoisDoLimite}</Texto>
+      )}
       <SeletorNivel
         rotulo={textos.tarefas.nova.campoPrioridade}
         rotulos={textos.tarefas.niveis}

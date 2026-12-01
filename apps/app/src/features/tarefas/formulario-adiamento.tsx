@@ -1,11 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   CodigoErro,
   formatarDataBr,
   lerDataBr,
   mascararDataBr,
   somarDias,
+  motivosAdiamento,
+  LIMITE_MOTIVO_ADIAMENTO,
+  type MotivoAdiamento,
   type AdiamentoTarefaDto,
   type Tarefa,
 } from '@mindcycle/shared';
@@ -13,7 +17,9 @@ import {
 import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
-import { Aviso, Botao, Campo } from '@/ui/componentes';
+import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
+import { Pressionavel } from '@/ui/pressionavel';
+import { espaco, papeis, tipos } from '@/ui/tema';
 
 import { chaveTarefas } from './consulta';
 import { aplicarTarefa } from './cache';
@@ -34,11 +40,14 @@ export function FormularioAdiamento({
     formatarDataBr(somarDias(tarefa.dataPlanejada > hoje ? tarefa.dataPlanejada : hoje, 1)),
   );
   const [erroLocal, setErroLocal] = useState<string>();
+  const [motivo, setMotivo] = useState<MotivoAdiamento>();
+  const [descricaoMotivo, setDescricaoMotivo] = useState('');
+  const novaData = lerDataBr(data);
   const adiamento = useMutation({
     mutationFn: (dados: AdiamentoTarefaDto) => api.adiarTarefa(tarefa.id, dados),
     onSuccess: async (atualizada) => {
       await aplicarTarefa(queryClient, atualizada);
-      await queryClient.invalidateQueries({ queryKey: chaveTarefas });
+      void queryClient.invalidateQueries({ queryKey: chaveTarefas });
       aoConcluir(atualizada);
     },
     onError: () => {
@@ -57,12 +66,24 @@ export function FormularioAdiamento({
       setErroLocal(textos.erros[CodigoErro.DataAdiamentoInvalida]);
       return;
     }
+    if (!motivo) {
+      setErroLocal(textos.tarefas.adiamento.motivoObrigatorio);
+      return;
+    }
+    if (motivo === 'outro' && !descricaoMotivo.trim()) {
+      setErroLocal(textos.tarefas.adiamento.textoObrigatorio);
+      return;
+    }
     setErroLocal(undefined);
-    adiamento.mutate({ dataPlanejada: novaData });
+    adiamento.mutate({
+      dataPlanejada: novaData,
+      motivo,
+      ...(motivo === 'outro' ? { descricaoMotivo: descricaoMotivo.trim() } : {}),
+    });
   }
 
   return (
-    <>
+    <View style={styles.formulario}>
       <Campo
         rotulo={textos.tarefas.adiamento.campoData}
         placeholder={textos.tarefas.adiamento.formatoData}
@@ -76,6 +97,57 @@ export function FormularioAdiamento({
           adiamento.reset();
         }}
       />
+      <Texto style={tipos.legenda}>
+        {textos.tarefas.adiamento.limiteMantido(formatarDataBr(tarefa.prazo))}
+      </Texto>
+      {novaData && novaData > tarefa.prazo && (
+        <Texto style={tipos.apoio}>{textos.tarefas.adiamento.depoisDoLimite}</Texto>
+      )}
+      <View
+        style={styles.motivos}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={textos.tarefas.adiamento.perguntaMotivo}
+      >
+        <Texto style={tipos.rotulo}>{textos.tarefas.adiamento.perguntaMotivo}</Texto>
+        {motivosAdiamento.map((opcao) => (
+          <Pressionavel
+            key={opcao}
+            accessibilityRole="radio"
+            accessibilityLabel={textos.tarefas.adiamento.motivos[opcao]}
+            accessibilityState={{
+              checked: motivo === opcao,
+              disabled: adiamento.isPending,
+            }}
+            disabled={adiamento.isPending}
+            onPress={() => {
+              setMotivo(opcao);
+              setErroLocal(undefined);
+              adiamento.reset();
+            }}
+            style={[styles.opcao, motivo === opcao && styles.selecionada]}
+          >
+            <View style={styles.radio} aria-hidden>
+              {motivo === opcao && <View style={styles.radioMarcado} />}
+            </View>
+            <Texto style={styles.textoOpcao}>{textos.tarefas.adiamento.motivos[opcao]}</Texto>
+          </Pressionavel>
+        ))}
+      </View>
+      {motivo === 'outro' && (
+        <Campo
+          rotulo={textos.tarefas.adiamento.campoMotivo}
+          value={descricaoMotivo}
+          multiline
+          maxLength={LIMITE_MOTIVO_ADIAMENTO}
+          editable={!adiamento.isPending}
+          style={styles.campoMotivo}
+          onChangeText={(valor) => {
+            setDescricaoMotivo(valor);
+            setErroLocal(undefined);
+            adiamento.reset();
+          }}
+        />
+      )}
       <Aviso>{erroLocal ?? (adiamento.isError && mensagemDeErro(adiamento.error))}</Aviso>
       <Botao
         titulo={textos.tarefas.adiamento.salvar}
@@ -90,6 +162,42 @@ export function FormularioAdiamento({
           if (!adiamento.isPending) aoCancelar();
         }}
       />
-    </>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  formulario: {
+    gap: espaco.md,
+    borderTopWidth: 1,
+    borderTopColor: papeis.superficieSuave,
+    paddingTop: espaco.md,
+  },
+  campoMotivo: { minHeight: 88, textAlignVertical: 'top' },
+  motivos: { gap: espaco.sm },
+  opcao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    minHeight: 48,
+    padding: espaco.sm,
+    borderRadius: 8,
+  },
+  selecionada: { backgroundColor: papeis.superficieSuave },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: papeis.acentoTexto,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioMarcado: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: papeis.acentoTexto,
+  },
+  textoOpcao: { ...tipos.apoio, color: papeis.texto, flex: 1 },
+});

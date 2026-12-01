@@ -9,11 +9,11 @@ export type Nivel = z.infer<typeof nivelSchema>;
 export const DURACAO_MINIMA_MINUTOS = 5;
 export const DURACAO_MAXIMA_MINUTOS = 720;
 
-// HU17. A duração é opcional (decisão da cliente); a data planejada não vem do
-// app: nasce no "hoje" da usuária, no momento do cadastro.
+// Sem data planejada explícita, mantém o cadastro no hoje local da usuária.
 export const cadastroTarefaSchema = z.object({
   titulo: z.string().trim().min(1).max(120),
   prazo: dataLocalSchema,
+  dataPlanejada: dataLocalSchema.optional(),
   prioridade: nivelSchema,
   energia: nivelSchema,
   duracaoMinutos: z
@@ -27,16 +27,40 @@ export type CadastroTarefaDto = z.infer<typeof cadastroTarefaSchema>;
 
 /** HU16: altera os dados da tarefa, sem mover seu planejamento ou sua conclusão. */
 export const atualizacaoTarefaSchema = cadastroTarefaSchema
+  .omit({ dataPlanejada: true })
   .extend({ duracaoMinutos: cadastroTarefaSchema.shape.duracaoMinutos.nullable() })
   .strict();
 export type AtualizacaoTarefaDto = z.infer<typeof atualizacaoTarefaSchema>;
+
+export const motivosAdiamento = [
+  'pausa',
+  'imprevisto',
+  'prioridades',
+  'mais_tempo',
+  'outro',
+  'nao_detalhar',
+] as const;
+export const motivoAdiamentoSchema = z.enum(motivosAdiamento);
+export type MotivoAdiamento = z.infer<typeof motivoAdiamentoSchema>;
+export const LIMITE_MOTIVO_ADIAMENTO = 300;
 
 /** HU18: o adiamento manual altera somente o dia de execução, nunca o prazo. */
 export const adiamentoTarefaSchema = z
   .object({
     dataPlanejada: dataLocalSchema,
+    motivo: motivoAdiamentoSchema,
+    descricaoMotivo: z.string().trim().min(1).max(LIMITE_MOTIVO_ADIAMENTO).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((dados, ctx) => {
+    if ((dados.motivo === 'outro') !== (dados.descricaoMotivo !== undefined)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['descricaoMotivo'],
+        message: 'Informe o texto apenas para outro motivo.',
+      });
+    }
+  });
 export type AdiamentoTarefaDto = z.infer<typeof adiamentoTarefaSchema>;
 
 export interface Tarefa {

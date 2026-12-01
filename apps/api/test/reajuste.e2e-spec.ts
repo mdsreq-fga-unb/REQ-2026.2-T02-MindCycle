@@ -301,7 +301,7 @@ describe('Reajuste da recomendação do dia pela API (HU15, RNF03, RNF07)', () =
       const adiada = await conta.cadastrar({ energia: 3 });
       await conta
         .auth(request(servidor()).patch(`/tarefas/${adiada.id}/adiamento`))
-        .send({ dataPlanejada: AMANHA })
+        .send({ motivo: 'pausa', dataPlanejada: AMANHA })
         .expect(200);
       await conta.registrar(1);
       await conta.plano();
@@ -321,7 +321,7 @@ describe('Reajuste da recomendação do dia pela API (HU15, RNF03, RNF07)', () =
       await conta.plano();
       await conta
         .auth(request(servidor()).patch(`/tarefas/${pesada.id}/adiamento`))
-        .send({ dataPlanejada: '2026-11-18' })
+        .send({ motivo: 'pausa', dataPlanejada: '2026-11-18' })
         .expect(200);
 
       await conta.registrar(3);

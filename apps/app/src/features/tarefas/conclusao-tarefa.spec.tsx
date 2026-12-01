@@ -23,7 +23,7 @@ jest.mock('@/sessao/sessao', () => ({
 }));
 jest.mock('./formulario-tarefa', () => ({ FormularioTarefa: () => null }));
 jest.mock('@/api/endpoints', () => ({
-  api: { concluirTarefa: jest.fn(), reabrirTarefa: jest.fn() },
+  api: { concluirTarefa: jest.fn(), reabrirTarefa: jest.fn(), adiarTarefa: jest.fn() },
 }));
 
 const tarefa: Tarefa = {
@@ -78,6 +78,17 @@ describe('Confirmacao da conclusao (HU20)', () => {
     await fireEvent.press(screen.getByText(textos.tarefas.detalhe.cancelar));
     expect(screen.queryByText(textos.tarefas.detalhe.avisoConclusao)).toBeNull();
     expect(concluir).not.toHaveBeenCalled();
+  });
+
+  it('oferece adiamento no detalhe e permite cancelar sem concluir a tarefa', async () => {
+    const concluir = await abrir();
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.abrir));
+    expect(screen.getByLabelText(textos.tarefas.adiamento.campoData)).toBeTruthy();
+    expect(screen.queryByText(textos.tarefas.detalhe.concluir)).toBeNull();
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.cancelar));
+    expect(screen.getByText(textos.tarefas.detalhe.concluir)).toBeTruthy();
+    expect(concluir).not.toHaveBeenCalled();
+    expect(api.adiarTarefa).not.toHaveBeenCalled();
   });
 
   it('envia ao confirmar e libera os controles sem esperar a reconsulta', async () => {

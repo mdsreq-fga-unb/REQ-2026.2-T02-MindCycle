@@ -86,7 +86,10 @@ describe('Cartão de tarefa em aberto', () => {
 
   it('diz as datas em relação a hoje', async () => {
     await render(<ListaTarefas tarefas={[aberta]} hoje="2026-11-14" fuso="America/Sao_Paulo" />);
-    expect(screen.getByText(textos.tarefas.item.quando('hoje', 'amanhã'))).toBeTruthy();
+    expect(screen.getByText(textos.tarefas.item.rotuloPlanejamento)).toBeTruthy();
+    expect(screen.getByText('hoje · 14/11/2026')).toBeTruthy();
+    expect(screen.getByText(textos.tarefas.item.rotuloLimite)).toBeTruthy();
+    expect(screen.getByText('amanhã · 15/11/2026')).toBeTruthy();
   });
 
   it('"Adiar" abre o adiamento sem abrir o detalhe da tarefa', async () => {

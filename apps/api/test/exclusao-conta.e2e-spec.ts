@@ -172,7 +172,7 @@ describe('Exclusão de conta e dados (HU36, RNF02, RNF03)', () => {
     await request(servidor())
       .patch(`/tarefas/${tarefa.id}/adiamento`)
       .auth(tokens.accessToken, { type: 'bearer' })
-      .send({ dataPlanejada: '2099-12-31' })
+      .send({ motivo: 'outro', descricaoMotivo: 'Outro compromisso', dataPlanejada: '2099-12-31' })
       .expect(200);
     // HU15: com a disposição média do check-in acima, o plano do dia passa a
     // tarefa de energia alta para amanhã; a usuária desfaz a passagem.

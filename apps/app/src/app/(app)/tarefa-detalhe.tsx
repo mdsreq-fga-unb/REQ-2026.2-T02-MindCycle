@@ -2,6 +2,7 @@ import { dataLocal, formatarDataBr } from '@mindcycle/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import { ErroApi } from '@/api/cliente';
@@ -9,10 +10,14 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { chaveTarefas, useTarefa } from '@/features/tarefas/consulta';
 import { aplicarTarefa, removerTarefa } from '@/features/tarefas/cache';
 import { FormularioTarefa } from '@/features/tarefas/formulario-tarefa';
+import { FormularioAdiamento } from '@/features/tarefas/formulario-adiamento';
+import { DatasDaTarefa } from '@/features/tarefas/datas-da-tarefa';
 import { TituloDaTarefa } from '@/features/tarefas/titulo-concluido';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Tela, Texto, Titulo } from '@/ui/componentes';
+import { Etiqueta } from '@/ui/etiqueta';
+import { espaco } from '@/ui/tema';
 
 // HU16/HU19 compartilham o detalhe; HU20 preserva a conclusão nesta mesma tarefa.
 export default function TarefaDetalhe() {
@@ -22,6 +27,7 @@ export default function TarefaDetalhe() {
   const { conta } = useSessao();
   const queryClient = useQueryClient();
   const [editando, setEditando] = useState(false);
+  const [adiando, setAdiando] = useState(false);
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [confirmacao, setConfirmacao] = useState<string>();
@@ -66,7 +72,7 @@ export default function TarefaDetalhe() {
   );
 
   return (
-    <Tela>
+    <Tela noTopo fundo="papel">
       <Titulo>{textos.tarefas.detalhe.titulo}</Titulo>
       {!id && <Aviso>{textos.tarefas.detalhe.idInvalido}</Aviso>}
       {id && consulta.isPending && <Texto suave>{textos.tarefas.carregando}</Texto>}
@@ -98,19 +104,18 @@ export default function TarefaDetalhe() {
           ) : (
             <>
               <TituloDaTarefa titulo={tarefa.titulo} concluida={tarefa.concluidaEm !== null} />
-              <Texto suave>
-                {textos.tarefas.item.dataPlanejada(formatarDataBr(tarefa.dataPlanejada))}
-              </Texto>
-              <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
-              <Texto suave>
-                {textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade])}
-              </Texto>
-              <Texto suave>
-                {textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}
-              </Texto>
-              {tarefa.duracaoMinutos !== null && (
-                <Texto suave>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Texto>
-              )}
+              <DatasDaTarefa tarefa={tarefa} hoje={conta.hoje} />
+              <View style={styles.etiquetas}>
+                <Etiqueta>
+                  {textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade])}
+                </Etiqueta>
+                <Etiqueta>
+                  {textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}
+                </Etiqueta>
+                {tarefa.duracaoMinutos !== null && (
+                  <Etiqueta>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Etiqueta>
+                )}
+              </View>
               {tarefa.concluidaEm && (
                 <Texto>
                   {textos.tarefas.concluidaEm(
@@ -118,7 +123,17 @@ export default function TarefaDetalhe() {
                   )}
                 </Texto>
               )}
-              {confirmandoConclusao && !tarefa.concluidaEm ? (
+              {adiando && !tarefa.concluidaEm ? (
+                <FormularioAdiamento
+                  tarefa={tarefa}
+                  hoje={conta.hoje}
+                  aoCancelar={() => setAdiando(false)}
+                  aoConcluir={() => {
+                    setAdiando(false);
+                    setConfirmacao(textos.tarefas.adiamento.confirmado);
+                  }}
+                />
+              ) : confirmandoConclusao && !tarefa.concluidaEm ? (
                 <>
                   <Texto>{textos.tarefas.detalhe.avisoConclusao}</Texto>
                   <Botao
@@ -174,6 +189,22 @@ export default function TarefaDetalhe() {
                   />
                   {!tarefa.concluidaEm && (
                     <Botao
+                      titulo={textos.tarefas.adiamento.abrir}
+                      variante="secundario"
+                      desabilitado={ocupada}
+                      onPress={() => {
+                        if (!ocupada) {
+                          setConfirmacao(undefined);
+                          concluir.reset();
+                          excluir.reset();
+                          reabrir.reset();
+                          setAdiando(true);
+                        }
+                      }}
+                    />
+                  )}
+                  {!tarefa.concluidaEm && (
+                    <Botao
                       titulo={textos.tarefas.detalhe.concluir}
                       desabilitado={ocupada}
                       onPress={() => {
@@ -221,7 +252,7 @@ export default function TarefaDetalhe() {
           )}
         </>
       )}
-      {!editando && (
+      {!editando && !adiando && (
         <Botao
           titulo={textos.tarefas.detalhe.voltar}
           variante="link"
@@ -234,3 +265,7 @@ export default function TarefaDetalhe() {
     </Tela>
   );
 }
+
+const styles = StyleSheet.create({
+  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm },
+});

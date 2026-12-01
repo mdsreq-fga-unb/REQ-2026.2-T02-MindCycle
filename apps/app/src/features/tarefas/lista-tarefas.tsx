@@ -6,11 +6,11 @@ import { dataLocal, formatarDataBr, type Tarefa } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
 import { Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { duracoes } from '@/ui/movimento';
+import { duracoes, useMovimentoReduzido } from '@/ui/movimento';
 import { Etiqueta } from '@/ui/etiqueta';
 import { Pressionavel } from '@/ui/pressionavel';
 import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
-import { dataRelativa } from './data-relativa';
+import { DatasDaTarefa } from './datas-da-tarefa';
 import { FormularioAdiamento } from './formulario-adiamento';
 
 const transicao = LinearTransition.duration(duracoes.layout);
@@ -27,6 +27,7 @@ export function ListaTarefas({
   fuso: string;
   concluidas?: boolean;
 }) {
+  const reduzir = useMovimentoReduzido();
   const [adiando, setAdiando] = useState<string>();
   const [confirmacao, setConfirmacao] = useState<{
     id: string;
@@ -44,14 +45,14 @@ export function ListaTarefas({
     );
   }
   return (
-    <Animated.View style={styles.lista} layout={transicao}>
+    <Animated.View style={styles.lista} layout={reduzir ? undefined : transicao}>
       {tarefas.map((tarefa) => (
         <Animated.View
           key={tarefa.id}
           style={styles.cartao}
-          entering={FadeIn.duration(duracoes.curta)}
-          exiting={FadeOut.duration(duracoes.curta)}
-          layout={transicao}>
+          entering={reduzir ? undefined : FadeIn.duration(duracoes.curta)}
+          exiting={reduzir ? undefined : FadeOut.duration(duracoes.curta)}
+          layout={reduzir ? undefined : transicao}>
           {/* O cartão inteiro abre o detalhe; o "Adiar" fica fora da área tocável. */}
           <Pressionavel
             accessibilityRole="button"
@@ -67,12 +68,7 @@ export function ListaTarefas({
                 )}
               </Texto>
             ) : (
-              <Texto style={tipos.apoio}>
-                {textos.tarefas.item.quando(
-                  dataRelativa(tarefa.dataPlanejada, hoje),
-                  dataRelativa(tarefa.prazo, hoje),
-                )}
-              </Texto>
+              <DatasDaTarefa tarefa={tarefa} hoje={hoje} />
             )}
             <View style={styles.etiquetas}>
               <Etiqueta>
@@ -91,13 +87,11 @@ export function ListaTarefas({
                 tarefa={tarefa}
                 hoje={hoje}
                 aoCancelar={() => setAdiando(undefined)}
-                aoConcluir={(atualizada) => {
+                aoConcluir={() => {
                   setAdiando((atual) => (atual === tarefa.id ? undefined : atual));
                   setConfirmacao({
                     id: tarefa.id,
-                    texto: textos.tarefas.adiamento.confirmado(
-                      formatarDataBr(atualizada.dataPlanejada),
-                    ),
+                    texto: textos.tarefas.adiamento.confirmado,
                   });
                 }}
               />
