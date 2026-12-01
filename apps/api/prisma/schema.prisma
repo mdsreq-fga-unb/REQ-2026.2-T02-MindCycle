@@ -235,6 +235,9 @@ model MovimentacaoTarefa {
   dataAnterior DateTime                 @map("data_anterior") @db.Date
   dataNova     DateTime                 @map("data_nova") @db.Date
   origem       OrigemMovimentacaoTarefa
+  /// Motivo do adiamento manual, opcional (HU18); null quando não informado ou automático.
+  motivo       String?
+  descricaoMotivo String? @map("descricao_motivo")
   criadaEm     DateTime                 @map("criada_em") @db.Timestamptz
   /// HU15: a usuária trouxe a tarefa de volta; ela não é movida de novo naquele dia.
   desfeitaEm   DateTime?                @map("desfeita_em") @db.Timestamptz

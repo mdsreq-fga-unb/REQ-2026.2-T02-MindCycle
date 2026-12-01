@@ -219,6 +219,8 @@ export class TarefasService {
           dataAnterior: atual.dataPlanejada,
           dataNova: paraData(dados.dataPlanejada),
           origem: 'usuaria',
+          motivo: dados.motivo ?? null,
+          descricaoMotivo: dados.descricaoMotivo ?? null,
           criadaEm: this.relogio.agora(),
         },
       });

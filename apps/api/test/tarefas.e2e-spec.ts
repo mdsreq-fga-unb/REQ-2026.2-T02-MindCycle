@@ -9,12 +9,14 @@ import { RelogioFixo } from './relogio-fixo.js';
 
 describe('Tarefas (HU17)', () => {
   let app: INestApplication<App>;
+  let prisma: PrismaService;
   // 02:30 UTC de 15/11: ainda 14/11 em São Paulo, onde as contas de teste estão.
   const relogio = new RelogioFixo(new Date('2026-11-15T02:30:00Z'));
   const HOJE = '2026-11-14';
 
   beforeAll(async () => {
     app = await criarApp({ relogio });
+    prisma = app.get(PrismaService);
   });
 
   afterAll(async () => {
@@ -47,6 +49,16 @@ describe('Tarefas (HU17)', () => {
   }
 
   describe('cadastro', () => {
+    it('ignora uma data planejada vinda do app: ela nasce no hoje da usuária (HU17)', async () => {
+      const conta = await novaConta();
+      const { body } = await conta
+        .cadastrar({ ...tarefaCompleta, dataPlanejada: '2026-11-18' })
+        .expect(201);
+      expect(body.dataPlanejada).toBe(HOJE);
+      expect(
+        await prisma.movimentacaoTarefa.count({ where: { tarefaId: body.id } }),
+      ).toBe(0);
+    });
     it('registra a tarefa com todos os campos, planejada para hoje', async () => {
       const conta = await novaConta();
       const { body } = await conta.cadastrar(tarefaCompleta).expect(201);

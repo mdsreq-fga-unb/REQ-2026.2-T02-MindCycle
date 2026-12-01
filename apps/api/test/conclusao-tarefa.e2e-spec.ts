@@ -98,7 +98,7 @@ describe('Conclusão de tarefas pela API (HU20, RNF03)', () => {
     const adiar = (dataPlanejada: string) =>
       c
         .auth(request(servidor()).patch(`/tarefas/${c.tarefa.id}/adiamento`))
-        .send({ dataPlanejada });
+        .send({ dataPlanejada, motivo: 'pausa' });
     await adiar('2026-11-19').expect(200);
     await c.concluir().expect(200);
     expect((await c.reabrir().expect(200)).body.dataPlanejada).toBe('2026-11-19');
@@ -155,7 +155,7 @@ describe('Conclusão de tarefas pela API (HU20, RNF03)', () => {
     const c = await preparar();
     await c
       .auth(request(servidor()).patch(`/tarefas/${c.tarefa.id}/adiamento`))
-      .send({ dataPlanejada: '2026-11-19' })
+      .send({ motivo: 'pausa', dataPlanejada: '2026-11-19' })
       .expect(200);
     await c.concluir().expect(200);
     const { body } = await c
@@ -166,7 +166,7 @@ describe('Conclusão de tarefas pela API (HU20, RNF03)', () => {
     expect(body.dataPlanejada).toBe('2026-11-19');
     await c
       .auth(request(servidor()).patch(`/tarefas/${c.tarefa.id}/adiamento`))
-      .send({ dataPlanejada: '2026-11-21' })
+      .send({ motivo: 'pausa', dataPlanejada: '2026-11-21' })
       .expect(409);
   });
 

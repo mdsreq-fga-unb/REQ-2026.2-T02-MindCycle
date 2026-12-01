@@ -138,6 +138,7 @@ export function Campo({
 
 export function Botao({
   titulo,
+  icone,
   onPress,
   carregando,
   desabilitado = false,
@@ -145,6 +146,7 @@ export function Botao({
   rotuloAcessivel,
 }: {
   titulo: string;
+  icone?: ReactNode;
   onPress: () => void;
   carregando?: boolean;
   desabilitado?: boolean;
@@ -169,16 +171,19 @@ export function Botao({
       {carregando ? (
         <ActivityIndicator color={cores.ink} />
       ) : (
-        <Text
-          style={
-            primario || secundario
-              ? styles.botaoTexto
-              : variante === 'destrutivo'
-                ? styles.destrutivoTexto
-                : styles.linkTexto
-          }>
-          {titulo}
-        </Text>
+        <View style={styles.conteudoBotao}>
+          {icone && <View aria-hidden>{icone}</View>}
+          <Text
+            style={
+              primario || secundario
+                ? styles.botaoTexto
+                : variante === 'destrutivo'
+                  ? styles.destrutivoTexto
+                  : styles.linkTexto
+            }>
+            {titulo}
+          </Text>
+        </View>
       )}
     </Pressionavel>
   );
@@ -641,7 +646,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botaoTexto: { fontSize: 16, fontWeight: '700', color: cores.ink },
+  conteudoBotao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espaco.sm },
+  botaoTexto: { fontSize: 16, fontWeight: '700', color: cores.ink, flexShrink: 1 },
   // Ação de apoio: contorno em plum sobre branco, para não competir com a principal.
   botaoSecundario: {
     minHeight: 48,

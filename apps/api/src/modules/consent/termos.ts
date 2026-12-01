@@ -3,10 +3,10 @@ import type { Termos } from '@mindcycle/shared';
 // HU12, RNF02: os termos descrevem a finalidade de cada tipo de dado.
 // Revisão e aprovação pela cliente registradas na issue #69. As seções de
 // medicações (HU30) e diagnósticos (HU34) entraram depois e aguardam a
-// revisão da cliente.
+// revisão da cliente, assim como o motivo do adiamento de tarefas (HU18).
 // Mudar o texto exige nova versão, e quem aceitou a anterior aceita de novo.
 export const TERMOS: Termos = {
-  versao: '2026-11-30',
+  versao: '2026-12-01',
   secoes: [
     {
       titulo: 'Quem trata seus dados',
@@ -31,7 +31,7 @@ export const TERMOS: Termos = {
     {
       titulo: 'Tarefas',
       texto:
-        'Título, prazo, prioridade e energia necessária de cada tarefa servem para montar a recomendação do dia.',
+        'Título, prazo, prioridade e energia necessária de cada tarefa servem para montar a recomendação do dia. Quando você adia uma tarefa, a nova data e o motivo, se você quiser informar, ficam no histórico dela.',
     },
     {
       titulo: 'Medicações',

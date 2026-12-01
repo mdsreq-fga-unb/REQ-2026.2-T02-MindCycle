@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { CodigoErro } from '@mindcycle/shared';
+import { CodigoErro, motivosAdiamento } from '@mindcycle/shared';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cadastrar, criarApp } from './app.js';
 import { RelogioFixo } from './relogio-fixo.js';
@@ -47,7 +47,7 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
   it('muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro', async () => {
     const conta = await preparar();
     const { body } = await conta
-      .adiar({ dataPlanejada: '2026-11-17' })
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' })
       .expect(200);
     expect(body).toEqual({ ...conta.tarefa, dataPlanejada: '2026-11-17' });
     const lista = await conta
@@ -60,20 +60,57 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     expect(movimentos).toHaveLength(1);
     expect(movimentos[0]).toMatchObject({
       origem: 'usuaria',
+      motivo: 'pausa',
       dataAnterior: new Date('2026-11-14T00:00:00Z'),
       dataNova: new Date('2026-11-17T00:00:00Z'),
       criadaEm: instante,
     });
   });
 
+  it('adia sem motivo: informar é opcional (HU18, critério 2)', async () => {
+    const conta = await preparar();
+    await conta.adiar({ dataPlanejada: '2026-11-17' }).expect(200);
+    const [movimento] = await prisma.movimentacaoTarefa.findMany({
+      where: { tarefaId: conta.tarefa.id },
+    });
+    expect(movimento).toMatchObject({
+      origem: 'usuaria',
+      motivo: null,
+      descricaoMotivo: null,
+    });
+  });
+
   it('permite escolher depois do prazo sem alterar o prazo final', async () => {
     const conta = await preparar();
     const { body } = await conta
-      .adiar({ dataPlanejada: '2026-11-25' })
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-25' })
       .expect(200);
     expect(body.prazo).toBe(dados.prazo);
     expect(body.dataPlanejada).toBe('2026-11-25');
   });
+
+  it.each(motivosAdiamento)(
+    'persiste a opção %s sem exigir justificativa escrita',
+    async (motivo) => {
+      const conta = await preparar();
+      await conta
+        .adiar({
+          dataPlanejada: '2026-11-17',
+          motivo,
+          ...(motivo === 'outro'
+            ? { descricaoMotivo: '  Outro compromisso  ' }
+            : {}),
+        })
+        .expect(200);
+      const movimento = await prisma.movimentacaoTarefa.findFirstOrThrow({
+        where: { tarefaId: conta.tarefa.id },
+      });
+      expect(movimento.motivo).toBe(motivo);
+      expect(movimento.descricaoMotivo).toBe(
+        motivo === 'outro' ? 'Outro compromisso' : null,
+      );
+    },
+  );
 
   it('preserva um movimento automático anterior e registra o novo como manual', async () => {
     const conta = await preparar();
@@ -86,18 +123,25 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
         criadaEm: new Date('2026-11-14T00:00:00Z'),
       },
     });
-    await conta.adiar({ dataPlanejada: '2026-11-17' }).expect(200);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' })
+      .expect(200);
     const movimentos = await prisma.movimentacaoTarefa.findMany({
       where: { tarefaId: conta.tarefa.id },
       orderBy: { criadaEm: 'asc' },
     });
     expect(movimentos.map((m) => m.origem)).toEqual(['reajuste', 'usuaria']);
+    expect(movimentos.map((m) => m.motivo)).toEqual([null, 'pausa']);
   });
 
   it('mantém a sequência de datas em dois adiamentos sucessivos', async () => {
     const conta = await preparar();
-    await conta.adiar({ dataPlanejada: '2026-11-16' }).expect(200);
-    await conta.adiar({ dataPlanejada: '2026-11-18' }).expect(200);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-16' })
+      .expect(200);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-18' })
+      .expect(200);
     const movimentos = await prisma.movimentacaoTarefa.findMany({
       where: { tarefaId: conta.tarefa.id },
       orderBy: { dataNova: 'asc' },
@@ -115,12 +159,28 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
 
   it.each([
     {},
-    { dataPlanejada: '2026-02-30' },
-    { dataPlanejada: '2026-11-13' },
-    { dataPlanejada: '2026-11-14' },
-    { dataPlanejada: '2026-11-17', prazo: '2099-01-01' },
-    { dataPlanejada: '2026-11-17', origem: 'reajuste' },
-    { dataPlanejada: '2026-11-17', usuariaId: randomUUID() },
+    { dataPlanejada: '2026-11-17', motivo: '' },
+    { dataPlanejada: '2026-11-17', motivo: 'texto livre' },
+    { dataPlanejada: '2026-11-17', motivo: null },
+    { dataPlanejada: '2026-11-17', motivo: 'nao_detalhar' },
+    { dataPlanejada: '2026-11-17', motivo: 'outro' },
+    { dataPlanejada: '2026-11-17', motivo: 'outro', descricaoMotivo: '   ' },
+    {
+      dataPlanejada: '2026-11-17',
+      motivo: 'outro',
+      descricaoMotivo: 'x'.repeat(301),
+    },
+    {
+      dataPlanejada: '2026-11-17',
+      motivo: 'pausa',
+      descricaoMotivo: 'rascunho',
+    },
+    { dataPlanejada: '2026-02-30', motivo: 'pausa' },
+    { dataPlanejada: '2026-11-13', motivo: 'pausa' },
+    { dataPlanejada: '2026-11-14', motivo: 'pausa' },
+    { dataPlanejada: '2026-11-17', motivo: 'pausa', prazo: '2099-01-01' },
+    { dataPlanejada: '2026-11-17', motivo: 'pausa', origem: 'reajuste' },
+    { dataPlanejada: '2026-11-17', motivo: 'pausa', usuariaId: randomUUID() },
   ])('recusa corpo inválido sem alterar a tarefa: %j', async (corpo) => {
     const conta = await preparar();
     await conta.adiar(corpo).expect(400);
@@ -139,7 +199,7 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     const dona = await preparar();
     const outra = await preparar();
     const { body } = await outra
-      .adiar({ dataPlanejada: '2026-11-17' }, dona.tarefa.id)
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' }, dona.tarefa.id)
       .expect(403);
     expect(body.codigo).toBe(CodigoErro.AcessoNegado);
     expect(
@@ -157,16 +217,18 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     const conta = await preparar();
     await request(servidor())
       .patch(`/tarefas/${conta.tarefa.id}/adiamento`)
-      .send({ dataPlanejada: '2026-11-17' })
+      .send({ motivo: 'pausa', dataPlanejada: '2026-11-17' })
       .expect(401);
   });
 
   it('distingue tarefa inexistente de id inválido', async () => {
     const conta = await preparar();
     await conta
-      .adiar({ dataPlanejada: '2026-11-17' }, randomUUID())
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' }, randomUUID())
       .expect(404);
-    await conta.adiar({ dataPlanejada: '2026-11-17' }, 'invalido').expect(400);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' }, 'invalido')
+      .expect(400);
   });
 
   it('não adia tarefa concluída', async () => {
@@ -176,7 +238,7 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
       data: { concluidaEm: instante },
     });
     const { body } = await conta
-      .adiar({ dataPlanejada: '2026-11-17' })
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' })
       .expect(409);
     expect(body.codigo).toBe(CodigoErro.TarefaConcluida);
     expect(
@@ -189,8 +251,8 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
   it('duas requisições concorrentes para a mesma data não duplicam o histórico', async () => {
     const conta = await preparar();
     const respostas = await Promise.all([
-      conta.adiar({ dataPlanejada: '2026-11-17' }),
-      conta.adiar({ dataPlanejada: '2026-11-17' }),
+      conta.adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' }),
+      conta.adiar({ motivo: 'pausa', dataPlanejada: '2026-11-17' }),
     ]);
     expect(respostas.filter((r) => r.status === 200)).toHaveLength(1);
     expect([400, 409]).toContain(
@@ -209,7 +271,9 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
       where: { id: conta.tarefa.id },
       data: { dataPlanejada: new Date('2026-11-10T00:00:00Z') },
     });
-    await conta.adiar({ dataPlanejada: '2026-11-14' }).expect(200);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-14' })
+      .expect(200);
     await conta
       .auth(request(servidor()).patch('/conta'))
       .send({ fuso: 'Asia/Tokyo' })
@@ -218,6 +282,8 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
       where: { id: conta.tarefa.id },
       data: { dataPlanejada: new Date('2026-11-10T00:00:00Z') },
     });
-    await conta.adiar({ dataPlanejada: '2026-11-14' }).expect(400);
+    await conta
+      .adiar({ motivo: 'pausa', dataPlanejada: '2026-11-14' })
+      .expect(400);
   });
 });

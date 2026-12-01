@@ -38,12 +38,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
       tarefa: {
         findUnique: vi.fn().mockResolvedValue(original()),
         updateMany: vi.fn().mockResolvedValue({ count: 1 }),
-        findUniqueOrThrow: vi
-          .fn()
-          .mockResolvedValue({
-            ...original(),
-            dataPlanejada: data('2026-11-16'),
-          }),
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          ...original(),
+          dataPlanejada: data('2026-11-16'),
+        }),
       },
       movimentacaoTarefa: { create: vi.fn().mockResolvedValue({}) },
     };
@@ -61,6 +59,7 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
   it('atualiza somente a data e registra origem manual com o relógio injetado', async () => {
     const resposta = await service.adiar(usuaria, 'tarefa', {
       dataPlanejada: '2026-11-16',
+      motivo: 'pausa',
     });
     expect(tx.tarefa.updateMany).toHaveBeenCalledWith({
       where: {
@@ -77,6 +76,8 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
         dataAnterior: data('2026-11-14'),
         dataNova: data('2026-11-16'),
         origem: 'usuaria',
+        motivo: 'pausa',
+        descricaoMotivo: null,
         criadaEm: instante,
       },
     });
@@ -107,7 +108,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
   ])('não altera tarefa %s', async (_caso, linha, status, codigo) => {
     tx.tarefa.findUnique.mockResolvedValue(linha);
     await expect(
-      service.adiar(usuaria, 'tarefa', { dataPlanejada: '2026-11-16' }),
+      service.adiar(usuaria, 'tarefa', {
+        dataPlanejada: '2026-11-16',
+        motivo: 'pausa',
+      }),
     ).rejects.toMatchObject({ response: { statusCode: status, codigo } });
     expect(tx.tarefa.updateMany).not.toHaveBeenCalled();
     expect(tx.movimentacaoTarefa.create).not.toHaveBeenCalled();
@@ -117,7 +121,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
     'recusa dia anterior ou igual ao planejado: %s',
     async (dia) => {
       await expect(
-        service.adiar(usuaria, 'tarefa', { dataPlanejada: dia }),
+        service.adiar(usuaria, 'tarefa', {
+          dataPlanejada: dia,
+          motivo: 'pausa',
+        }),
       ).rejects.toMatchObject({
         response: { codigo: CodigoErro.DataAdiamentoInvalida },
       });
@@ -131,7 +138,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
       dataPlanejada: data('2026-11-10'),
     });
     await expect(
-      service.adiar(usuaria, 'tarefa', { dataPlanejada: '2026-11-13' }),
+      service.adiar(usuaria, 'tarefa', {
+        dataPlanejada: '2026-11-13',
+        motivo: 'pausa',
+      }),
     ).rejects.toMatchObject({
       response: { codigo: CodigoErro.DataAdiamentoInvalida },
     });
@@ -142,10 +152,14 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
       ...original(),
       dataPlanejada: data('2026-11-10'),
     });
-    await service.adiar(usuaria, 'tarefa', { dataPlanejada: '2026-11-14' });
+    await service.adiar(usuaria, 'tarefa', {
+      dataPlanejada: '2026-11-14',
+      motivo: 'pausa',
+    });
     await expect(
       service.adiar({ ...usuaria, fuso: 'Asia/Tokyo' }, 'tarefa', {
         dataPlanejada: '2026-11-14',
+        motivo: 'pausa',
       }),
     ).rejects.toMatchObject({
       response: { codigo: CodigoErro.DataAdiamentoInvalida },
@@ -155,7 +169,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
   it('não registra movimento se a tarefa mudou durante a leitura', async () => {
     tx.tarefa.updateMany.mockResolvedValue({ count: 0 });
     await expect(
-      service.adiar(usuaria, 'tarefa', { dataPlanejada: '2026-11-16' }),
+      service.adiar(usuaria, 'tarefa', {
+        dataPlanejada: '2026-11-16',
+        motivo: 'pausa',
+      }),
     ).rejects.toMatchObject({
       response: { codigo: CodigoErro.TarefaAlterada },
     });
@@ -167,7 +184,10 @@ describe('Adiamento de tarefa: caminhos do serviço (HU18)', () => {
       new Error('falha de armazenamento'),
     );
     await expect(
-      service.adiar(usuaria, 'tarefa', { dataPlanejada: '2026-11-16' }),
+      service.adiar(usuaria, 'tarefa', {
+        dataPlanejada: '2026-11-16',
+        motivo: 'pausa',
+      }),
     ).rejects.toThrow('falha de armazenamento');
   });
 });

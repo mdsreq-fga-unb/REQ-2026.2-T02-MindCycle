@@ -78,7 +78,7 @@ describe('Manutenção de tarefas (HU16, HU19, RNF03)', () => {
       const c = await preparar();
       await c
         .auth(request(servidor()).patch(`/tarefas/${c.tarefa.id}/adiamento`))
-        .send({ dataPlanejada: '2026-11-19' })
+        .send({ motivo: 'pausa', dataPlanejada: '2026-11-19' })
         .expect(200);
       const { body } = await c.editar().expect(200);
       expect(body.dataPlanejada).toBe('2026-11-19');
@@ -120,7 +120,7 @@ describe('Manutenção de tarefas (HU16, HU19, RNF03)', () => {
       const c = await preparar();
       await c
         .auth(request(servidor()).patch(`/tarefas/${c.tarefa.id}/adiamento`))
-        .send({ dataPlanejada: '2026-11-19' })
+        .send({ motivo: 'pausa', dataPlanejada: '2026-11-19' })
         .expect(200);
       await c.excluir().expect(204).expect('');
       await c.consultar().expect(404);

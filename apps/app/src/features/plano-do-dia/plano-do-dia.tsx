@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import {
-  formatarDataBr,
   type RecomendacaoReajustada,
   type Tarefa,
   type TarefaRecomendada,
@@ -107,9 +106,9 @@ export function ListaDoDia({ recomendacao }: { recomendacao: RecomendacaoReajust
             setAdiando(tarefa.id);
           }}
           aoFecharAdiamento={() => setAdiando(undefined)}
-          aoAdiar={(data) => {
+          aoAdiar={() => {
             setAdiando((atual) => (atual === tarefa.id ? undefined : atual));
-            setConfirmacao(textos.tarefas.adiamento.confirmado(formatarDataBr(data)));
+            setConfirmacao(textos.tarefas.adiamento.confirmado);
           }}
         />
       </Animated.View>
