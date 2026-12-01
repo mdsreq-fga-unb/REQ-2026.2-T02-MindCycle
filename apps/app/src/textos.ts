@@ -67,21 +67,20 @@ function emLista(nomes: string[]): string {
 // acolhedora do DoD (critério 5): sem cobrança, culpa ou contador de falhas.
 export const textos = {
   faseDoRegistro: {
-    titulo: 'Fase pelos sintomas',
-    carregando: 'Analisando seu registro...',
-    associados: (sintomas: string[]) =>
-      `Seu registro de ${emLista(sintomas)} sugere esta fase.`,
-    variasFases: 'Mais de uma fase possível',
-    fasesCompativeis: (fases: string[]) => `Possibilidades: ${emLista(fases)}.`,
-    semSintomas: 'Sem sintomas para estimar uma fase',
-    nota: 'Estimativa sem validação clínica; não confirma a fase.',
-    fases: 'Fases do ciclo',
-    motivos: {
-      sem_sintomas: 'Nenhum sintoma selecionado.',
-      sem_associacao: 'Esses sintomas não diferenciam as fases na tabela disponível. Nenhuma das quatro possibilidades foi descartada.',
-      ambiguos: 'Esses sintomas aparecem em mais de uma fase. Não há uma sugestão única.',
-      contraditorios: 'Os sintomas apontam para fases diferentes. As possibilidades são mostradas sem escolher uma à força.',
-    },
+    tituloCartao: 'Seu momento hoje',
+    titulo: 'Fase estimada pela data',
+    origem: 'Pelas datas do seu ciclo.',
+    diaDoCiclo: (dia: number) => `Dia ${dia} do ciclo`,
+    registro: 'Seu registro de hoje',
+    associacao: (fase: string) => `Sintomas comuns associados à fase ${fase.toLowerCase()}`,
+    sintomasAssociados: (sintomas: string[]) => `No seu registro: ${emLista(sintomas)}.`,
+    carregando: 'Consultando seu ciclo',
+    consultando: 'Buscando as datas que você informou.',
+    semEstimativa: 'Ainda não foi possível estimar sua fase',
+    semSintomas: 'Você registrou estar sem sintomas.',
+    semDados: 'As datas do seu ciclo ainda não estão disponíveis.',
+    erro: 'Não foi possível consultar as datas agora. Seu registro continua salvo.',
+    contexto: 'As associações dos sintomas não confirmam a fase nem alteram a estimativa pelas datas.',
   },
   marca: {
     nome: 'MindCycle',

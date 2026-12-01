@@ -4,6 +4,9 @@ import { api } from '@/api/endpoints';
 
 export const chaveCiclo = ['ciclo'];
 
-export function useCiclo({ enabled = true }: { enabled?: boolean } = {}) {
-  return useQuery({ queryKey: chaveCiclo, queryFn: api.ciclo, enabled });
+export function useCiclo({
+  enabled = true,
+  staleTime = 0,
+}: { enabled?: boolean; staleTime?: number } = {}) {
+  return useQuery({ queryKey: chaveCiclo, queryFn: api.ciclo, enabled, staleTime });
 }
