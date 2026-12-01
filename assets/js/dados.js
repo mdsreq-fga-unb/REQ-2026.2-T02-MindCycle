@@ -86,10 +86,11 @@ const DADOS = {
     // Iteração 6
     HU01: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP1.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O segundo, do caso sem fase estimada, entrou em 01/12/2026, no PR #194 (issue #155).' },
         '4': { resultado: 'SIM', motivo: 'Tela Seu ciclo no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03: mostra os sintomas da fase atual da usuária, calculada a partir dos dados do ciclo dela, como a HU09. Incluído em 16/11/2026.' }
@@ -108,10 +109,11 @@ const DADOS = {
     },
     HU04: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP1.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '4 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '7 critérios registrados, verificáveis. Os três últimos (sintomas novos, estado emocional e cor por intensidade) entraram em 25/11/2026, a pedido da cliente.' },
         '4': { resultado: 'SIM', motivo: 'Telas Hoje e Registro do dia no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 2,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF02, RNF03, RNF04, RNF08 se aplicam ao que a história faz.' }
@@ -130,10 +132,11 @@ const DADOS = {
     },
     HU06: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '4 critérios registrados, verificáveis. O quarto, que recusa data futura, entrou em 01/12/2026, no PR #194 (issue #155).' },
         '4': { resultado: 'SIM', motivo: 'Telas Sobre o seu ciclo e Seu ciclo no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF02, RNF03 se aplicam ao que a história faz.' }
@@ -141,10 +144,11 @@ const DADOS = {
     },
     HU07: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O terceiro, da faixa aceita para a duração, entrou em 01/12/2026, no PR #194 (issue #155).' },
         '4': { resultado: 'SIM', motivo: 'Telas Sobre o seu ciclo e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF02, RNF03 se aplicam ao que a história faz.' }
@@ -153,10 +157,11 @@ const DADOS = {
     // Iteração 7
     HU09: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O segundo, do conteúdo do que costuma aliviar, entrou em 25/11/2026, a pedido da cliente; o terceiro, do caso sem fase estimada, em 01/12/2026, no PR #194 (issue #155).' },
         '4': { resultado: 'SIM', motivo: 'Telas Seu ciclo e Conteúdo sobre o ciclo no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -164,13 +169,27 @@ const DADOS = {
     },
     HU28: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O segundo, de começar por como contar o ciclo, entrou em 25/11/2026, a pedido da cliente.' },
         '4': { resultado: 'SIM', motivo: 'Tela Conteúdo sobre o ciclo no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'Conteúdo informativo, igual para todas: só os transversais (RNF10 e RNF11) se aplicam.' }
+      }
+    },
+    // A HU10 entrou no MVP em 16/11/2026 (issue #121) e foi implementada no mesmo
+    // dia, sem passar pelo Planejamento: a conferência abaixo é posterior.
+    HU10: {
+      conferencia: 'Conferência de 01/12/2026, posterior à entrada na Iteração 7 (16/11/2026), a partir dos dados do site',
+      criterios: {
+        '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
+        '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O segundo, da provável data da próxima menstruação, entrou em 25/11/2026, a pedido da cliente.' },
+        '4': { resultado: 'SIM', motivo: 'Tela Seu ciclo, com o calendário, no protótipo de baixa fidelidade. O círculo da provável data da próxima menstruação, pedido em 25/11/2026, ainda não aparece no protótipo.' },
+        '5': { resultado: 'SIM', motivo: 'Could have, esforço 2,0, na Priorização.' },
+        '6': { resultado: 'SIM', motivo: 'RNF03: o calendário mostra as fases calculadas com os dados do ciclo da usuária, como a HU05.' }
       }
     },
     // Iteração 6
@@ -232,10 +251,11 @@ const DADOS = {
     },
     HU16: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O segundo, de cancelar a edição, e o terceiro, da recomendação atualizada, entraram em 01/12/2026, no PR #194 (issue #156).' },
         '4': { resultado: 'SIM', motivo: 'Telas Nova tarefa e Detalhe da tarefa no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -243,10 +263,11 @@ const DADOS = {
     },
     HU17: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O segundo, das durações prontas, entrou em 25/11/2026, a pedido da cliente; o terceiro, que separa prazo e data planejada, em 01/12/2026, no PR #194 (issue #156).' },
         '4': { resultado: 'SIM', motivo: 'Telas Tarefas e Nova tarefa no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -254,10 +275,11 @@ const DADOS = {
     },
     HU18: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '5 critérios registrados, verificáveis. O quarto, dos rótulos da nova data e do prazo, entrou em 25/11/2026, a pedido da cliente; o quinto, das datas recusadas, em 01/12/2026, no PR #194 (issue #156).' },
         '4': { resultado: 'SIM', motivo: 'Telas Detalhe da tarefa e Adiar tarefa no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -265,10 +287,11 @@ const DADOS = {
     },
     HU19: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O segundo, da confirmação antes de excluir, entrou em 01/12/2026, no PR #194 (issue #156).' },
         '4': { resultado: 'SIM', motivo: 'Telas Detalhe da tarefa e Excluir tarefa no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -276,10 +299,11 @@ const DADOS = {
     },
     HU20: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O segundo, da mensagem de incentivo ao concluir, entrou em 25/11/2026, a pedido da cliente; o terceiro, da saída da recomendação, em 01/12/2026, no PR #194 (issue #156).' },
         '4': { resultado: 'SIM', motivo: 'Telas Tarefas e Detalhe da tarefa no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -287,10 +311,11 @@ const DADOS = {
     },
     HU21: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O da pausa sem tela entrou em 25/11/2026, a pedido da cliente, e o do momento da exibição em 01/12/2026 (issue #158).' },
         '4': { resultado: 'SIM', motivo: 'Tela Acolhimento no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 2,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'As sugestões dependem só da data, sem dado da usuária: só os transversais se aplicam.' }
@@ -298,10 +323,11 @@ const DADOS = {
     },
     HU22: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '01/12/2026, no critério 3',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O segundo diz onde e quando a mensagem do dia aparece.' },
         '4': { resultado: 'SIM', motivo: 'Telas Hoje e Dia reajustado no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,7, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'A mensagem depende só da data, sem dado da usuária: só os transversais se aplicam.' }
@@ -377,6 +403,8 @@ const DADOS = {
   // Registre aqui os resultados reais por HU e pelo ID estável do critério.
   // Exemplo de criterios: { '1': { resultado: 'Aprovado', data: 'DD/MM/AAAA',
   // evidencia: 'Referência da evidência' } }. No critério 4, `revisor` diz quem aprovou.
+  // No critério 2 reprovado, `rnfsReprovados` lista os RNFs que falharam; os
+  // demais citados na evidência continuam verificados.
   // A versão fica no registro da HU. A validação com a cliente não faz parte do
   // DoD: fica em validacaoCliente, só para os requisitos de saúde.
   aplicacaoDod: {
@@ -416,7 +444,7 @@ const DADOS = {
     HU05: {
       versao: 'PR #117, commit 58e3ec6',
       criterios: {
-        '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'Critério 1 exige "modelo de cálculo validado", e o modelo não foi validado pela cliente (decisão do grupo no PR #122, aberto). Critérios 2 e 3 passam em ciclo.e2e-spec.ts (situação do ciclo, HU05).' },
+        '1': { resultado: 'Aprovado', data: '01/12/2026', evidencia: 'Reconferido no texto atual do critério 1, que pede o modelo proposto pela equipe; em 16/11/2026 estava reprovado porque o texto antigo exigia o modelo validado pela cliente. Critério 1: estimador-de-fase.spec.ts "ciclo de 28 dias: menstrual 1-5, folicular 6-12, ovulatória 13-15, lútea 16-28" e "não atribui fase fora do ciclo nem fora da faixa do modelo"; situacao-do-ciclo.spec.tsx "mostra o dia do ciclo e a fase, identificada como estimativa". Critério 2: ciclo.e2e-spec.ts "informa o motivo quando não estima, sem atribuir fase". Critério 3: "acompanha a mudança das entradas (HU06 e HU07) sem guardar a estimativa antiga". A revisão do modelo pela cliente segue pendente, fora do DoD.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: ciclo.e2e-spec.ts, "acesso exclusivo da usuária": outra conta recebe 403 e a consulta dela não mostra os dados alheios. RNF11: tinta e inkSoft sobre os fundos da situação passam de 4,5 (tema.ts).' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #117 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #117 do GitHub.' },
@@ -504,7 +532,7 @@ const DADOS = {
     HU13: {
       versao: 'PR #110, commit 05b7c5b',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Ordem pelas regras da história em recomendacao.e2e-spec.ts (\'ordena pelos grupos e pelos desempates\', \'sem registro, disposição média\', \'inclui as atrasadas…\'). O critério de tempo fica fora.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Ordem pelas regras da história em recomendacao.e2e-spec.ts (\'ordena pelos grupos e pelos desempates, com a disposição do dia\', \'sem registro no dia, assume disposição média\', \'inclui as atrasadas e deixa de fora as concluídas e as planejadas para depois\'). O critério de tempo fica fora.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: recomendacao.e2e-spec.ts \'traz só as tarefas e a disposição da própria usuária\'. RNF11: plum, ink e inkSoft sobre branco e blush, de 4,54 a 13,98 (tema.ts). RNF06 fora.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #110 com o CI verde e docs/qualidade/hu13-recomendar-tarefas.md na main.' },
         '4': { resultado: 'Aprovado', revisor: 'Arthur Palhares', data: '16/11/2026', evidencia: 'Aprovação no PR #110 do GitHub.' },
@@ -548,7 +576,7 @@ const DADOS = {
     HU18: {
       versao: 'PR #102, commit 96febb5',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'adiamento-tarefa.e2e-spec.ts \'muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro\'. Critério 5: tarefas.service.spec.ts \'recusa dia anterior ou igual ao planejado\' e \'recusa data passada mesmo que posterior ao planejamento antigo\', sem gravar nada; no app, formulario-adiamento.tsx mostra a orientação antes de enviar e mantém a data digitada.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'adiamento-tarefa.e2e-spec.ts \'muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro\'. Critério 4, conferido em 01/12/2026 na main (5009a33, PR #204): o cartão mostra "Planejada para" e "Prazo" em linhas separadas (lista-tarefas.spec.tsx \'diz as datas em relação a hoje\'), e o adiamento diz "O prazo continua em…" (formulario-adiamento.spec.tsx \'mantém apenas o campo da nova data e uma linha sobre a data limite\'). Critério 5: tarefas.service.spec.ts \'recusa dia anterior ou igual ao planejado\' e \'recusa data passada mesmo que posterior ao planejamento antigo\', sem gravar nada; no app, formulario-adiamento.tsx mostra a orientação antes de enviar e mantém a data digitada.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: adiamento-tarefa.e2e-spec.ts \'não permite que outra conta adie a tarefa\'. RNF11: formulário de adiamento com ink sobre branco (13,98, tema.ts).' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #102 com o CI verde e docs/qualidade/hu18-adiar-tarefa.md na main.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -570,7 +598,7 @@ const DADOS = {
     HU20: {
       versao: 'PR #115, commit 9f08da4',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conclusao-tarefa.e2e-spec.ts \'registra o instante e mantém os demais dados, separando abertas de concluídas\' e \'repetir a conclusão preserva a primeira data\'. Critério 3: recomendacao.e2e-spec.ts \'inclui as atrasadas e deixa de fora as concluídas e as planejadas para depois\' e cache.spec.ts \'move a tarefa confirmada de abertas para concluídas\'. O critério 2, pedido pela cliente em 25/11/2026, fica fora desta verificação: está a implementar.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conclusao-tarefa.e2e-spec.ts \'registra o instante e mantém os demais dados, separando abertas de concluídas\' e \'repetir a conclusão preserva a primeira data\'. Critério 2, conferido em 01/12/2026 na main (5009a33, PR #204): ao concluir pelo cartão aparece "Feito, no seu ritmo.", sem contagem (conclusao-tarefa.spec.tsx \'mantém a celebração quando o último cartão sai da lista, sem esperar a reconsulta\' e lista-tarefas.spec.tsx \'conclui pelo cartão, atualiza as duas listas e mostra o retorno de sucesso\'). Critério 3: recomendacao.e2e-spec.ts \'inclui as atrasadas e deixa de fora as concluídas e as planejadas para depois\' e cache.spec.ts \'move a tarefa confirmada de abertas para concluídas\'. O critério 2, pedido pela cliente em 25/11/2026, fica fora desta verificação: está a implementar.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: conclusao-tarefa.e2e-spec.ts \'nega concluir a tarefa de outra conta\' e \'a lista de concluídas não expõe registros de outra conta\'. RNF11 pelos tokens de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #115 com o CI verde e docs/qualidade/hu20-concluir-tarefa.md na main.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #115 do GitHub.' },
@@ -585,7 +613,7 @@ const DADOS = {
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Só o RNF11 se aplica (RNF10 fora): cartões com ink e inkSoft sobre branco, 13,98 e 5,73 (tema.ts).' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #107 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', revisor: 'Tiago Bittencourt', data: '15/11/2026', evidencia: 'Aprovação no PR #107 do GitHub.' },
-        '5': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'textos.acolhimento.sugestoes: \'Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.\' e \'Nada fica registrado.\' Convite, sem cobrança.' },
+        '5': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'textos.acolhimento.sugestoes: \'Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.\' Convite, sem cobrança. O rodapé de 16/11/2026 dizia \'Nada fica registrado.\'; desde o PR #161 (HU33, 29/11/2026) diz \'Só as práticas que você guardar ficam registradas.\', também sem cobrança.' },
         '6': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Na árvore, sob a CP5, ligada à issue da história no quadro.' }
       }
     },
@@ -622,11 +650,20 @@ const DADOS = {
         '6': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Na árvore, sob a CP7, ligada à issue da história no quadro.' }
       }
     },
-    // Integrada no PR #118 (merge em 16/11/2026); os critérios do DoD ainda não
-    // foram conferidos, então a história segue em verificação.
+    // Integrada no PR #118 (merge em 16/11/2026) e conferida em 01/12/2026. O
+    // critério 2 da história, da provável data da próxima menstruação, entrou em
+    // 25/11/2026 e ainda não está no app: por isso o critério 1 do DoD reprova.
+    // O critério 2 do DoD reprova pelo contraste da inicial da fase no dia de hoje.
     HU10: {
-      versao: 'PR #118, commit f516ef6',
-      criterios: {}
+      versao: 'PR #118, commit f516ef6; conferida também na main, commit 58ec354',
+      criterios: {
+        '1': { resultado: 'Reprovado', data: '01/12/2026', evidencia: 'Critério 1 atendido: calendario.spec.ts "pinta cada dia pela fase do ciclo que o contém", "usa o início anterior para os dias de um ciclo passado" e "usa a duração real do ciclo, sem deixar buraco no fim"; calendario-do-ciclo.spec.tsx "mostra a inicial da fase em cada dia pintado". Os dias sem fase seguem a regra 3 ("não pinta depois do fim da duração informada", "não pinta sem estimativa possível"). Critério 2 não atendido: a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, não é marcada (calendario.ts não prevê o próximo ciclo).' },
+        '2': { resultado: 'Reprovado', rnfsReprovados: ['RNF11'], data: '01/12/2026', evidencia: 'RNF03 atendido: o calendário lê GET /ciclo, e ciclo.e2e-spec.ts mostra que "não deixa a sessão de outra conta apagar ou ver o registro alheio" e "exige sessão". RNF11 não atendido num elemento: no dia de hoje, a inicial da fase (inkSoft, 10 px) fica sobre a cor cheia da fase e mede 2,00 na menstrual, 2,86 na folicular, 3,49 na ovulatória e 1,99 na lútea, abaixo de 4,5:1 (cores de tema.ts e estilo de calendario-do-ciclo.tsx, pela fórmula do WCAG 2.1). Os demais textos passam: número do dia em ink, de 4,86 a 12,27, e inicial sobre os fundos claros, de 4,53 a 5,02. A fase não depende só da cor (calendario-do-ciclo.spec.tsx "anuncia a fase, o início e o dia de hoje de cada dia").' },
+        '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #118 com o CI verde (verificar) e os testes no próprio PR: calendario.spec.ts e calendario-do-ciclo.spec.tsx. Não há doc de qualidade da história em docs/qualidade.' },
+        '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #118 do GitHub.' },
+        '5': { resultado: 'Aprovado', data: '01/12/2026', evidencia: 'textos.ts, ciclo.calendario: "As cores das fases aparecem quando a fase puder ser estimada." e os rótulos de cada dia; sem cobrança, culpa ou contador de falha.' },
+        '6': { resultado: 'Aprovado', data: '01/12/2026', evidencia: 'Na árvore, sob a CP2, ligada à issue da história no quadro.' }
+      }
     }
   },
 
@@ -990,7 +1027,7 @@ const DADOS = {
         ],
         pendencias: [
           'Levar à cliente, por ser requisito de saúde, e à usuária representativa, que usa o fluxo, as regras que não foram pauta em 25/11/2026: vários registros no mesmo dia, com o mais recente valendo para a recomendação e o reajuste, e a correção de um registro sem mudar o instante de criação.',
-          'Implementar os pedidos de 25/11/2026 que ainda não estão na main: os sintomas novos, o estado emocional (tristeza e felicidade) e a cor por intensidade.'
+          'Implementar os pedidos de 25/11/2026 que ainda não estão na main: dor pélvica que não seja cólica, dor durante a relação sexual, alteração intestinal e o estado emocional (tristeza e felicidade). A cor por intensidade, a dor nas pernas e o inchaço generalizado entraram com o PR #184, em 30/11/2026.'
         ]
       }
     },
@@ -1616,13 +1653,13 @@ const DADOS = {
         'As sugestões do dia só serão consideradas apresentadas quando aparecerem na aba Acolhimento, três práticas por dia, as mesmas durante todo o dia.'
       ],
       regras: {
-        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 10 práticas novas e os guias vieram no PR #168, que foi integrado à branch do PR #163 (HU24). O #163 ainda está aberto: hoje a main tem as 8 práticas do PR #107, sem guias e sem o “Eu fiz!”, e o documento de referências das práticas ainda não está nela. Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. Na validação do MVP, em 25/11/2026, ela confirmou as práticas que se renovam a cada dia, citando respiração lenta e alongamento (43:14), e pediu trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia (44:28). A quantidade por dia e o teto de 10 minutos não foram discutidos, e o momento em que as sugestões aparecem não foi avaliado com a usuária.',
+        situacao: 'Como foi implementado, registrado para a issue #158. O PR #107 (na main) criou as sugestões diárias, e o PR #161 (na main) as favoritas da HU33. As 10 práticas novas e os guias vieram no PR #168, que foi integrado à branch do PR #163 (HU24). O #163 e o #197 entraram na main em 30/11/2026: desde então ela tem as 18 práticas, os guias, o “Eu fiz!” e o documento de referências das práticas (docs/qualidade/hu21-sugestoes-acolhimento.md). Em 05/10/2026 a cliente pediu exercícios de respiração entre as práticas. Na validação do MVP, em 25/11/2026, ela confirmou as práticas que se renovam a cada dia, citando respiração lenta e alongamento (43:14), e pediu trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia (44:28). A quantidade por dia e o teto de 10 minutos não foram discutidos, e o momento em que as sugestões aparecem não foi avaliado com a usuária.',
         itens: [
           'Onde: na aba Acolhimento, quando a usuária abre a aba (PR #107). As sugestões não aparecem na tela Hoje nem chegam por notificação.',
           'Quando: 3 práticas por dia, as mesmas durante todo o dia no fuso da usuária. A seleção anda a cada dia, então dias seguidos não repetem prática e, com o tempo, todas aparecem (PR #107).',
           'Cada sugestão mostra o nome, o tempo que leva e como fazer. Nenhuma prática passa de 10 minutos, e o convite da aba diz: “Práticas para hoje, se fizerem sentido agora. Nada aqui é tarefa.” (PR #107)',
-          'Conteúdo da primeira versão. Na main, 8 práticas (PR #107): Respiração lenta, Alongamento curto, Pausa sem tela, Um copo de água, Caminhada curta, Música calma, Anotar três coisas e Compressa morna. Com o PR #163, entram mais 10 (PR #168): Respiração 4-7-8, Automassagem abdominal, Pernas na parede, Scan corporal, Chá de ervas, Escrita expressiva, Pausa de autocompaixão, Relaxamento progressivo, Olhar pela janela e Movimento livre, com as referências em docs/qualidade/hu21-sugestoes-acolhimento.md.',
-          'Interatividade, que chega com o PR #163 (HU24), fora do MVP e ainda aberto: 5 práticas têm o botão “Iniciar”, que abre um guia passo a passo (PR #168). Na Respiração 4-7-8, um círculo animado marca inspirar, segurar e expirar; na Respiração lenta, só inspirar e expirar; no Scan corporal, no Relaxamento progressivo e na Pausa de autocompaixão, passos cronometrados com uma barra de progresso. Ao concluir o guia, a atividade é registrada. As demais práticas têm o botão “Eu fiz!”.',
+          'Conteúdo. A primeira versão tinha 8 práticas (PR #107): Respiração lenta, Alongamento curto, Pausa sem tela, Um copo de água, Caminhada curta, Música calma, Anotar três coisas e Compressa morna. Em 30/11/2026 entraram mais 10 (PRs #168, #163 e #197): Respiração 4-7-8, Automassagem abdominal, Pernas na parede, Scan corporal, Chá de ervas, Escrita expressiva, Pausa de autocompaixão, Relaxamento progressivo, Olhar pela janela e Movimento livre, com as referências em docs/qualidade/hu21-sugestoes-acolhimento.md.',
+          'Interatividade, que chegou com o PR #163 (HU24, fora do MVP), na main desde 30/11/2026: 5 práticas têm o botão “Iniciar”, que abre um guia passo a passo (PR #168). Na Respiração 4-7-8, um círculo animado marca inspirar, segurar e expirar; na Respiração lenta, só inspirar e expirar; no Scan corporal, no Relaxamento progressivo e na Pausa de autocompaixão, passos cronometrados com uma barra de progresso. Ao concluir o guia, a atividade é registrada. As demais práticas têm o botão “Eu fiz!”.',
           'A usuária pode guardar como favorita uma prática sugerida no dia, e as favoritas aparecem numa seção própria abaixo das sugestões (PR #161, HU33). A HU33 está fora do MVP.',
           'As sugestões não dependem da disposição, dos sintomas nem da fase do ciclo: a mesma data traz as mesmas 3 práticas.'
         ],
@@ -2148,6 +2185,11 @@ const DADOS = {
         data: '01/12/2026',
         alteracao: 'Registrada a decisão da equipe sobre o motivo do adiamento: a pergunta é opcional (PR #204), e o pedido de 25/11/2026 segue em decisão com a cliente.',
         motivo: 'O PR #204 passou a perguntar o motivo. A regra e as pendências deixam claro que a pergunta não pode virar cobrança e que ainda falta definir para que serve o dado guardado.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'O critério 4, dos rótulos da nova data e do prazo, passa a ser atendido pelo app, com a evidência registrada no DoD.',
+        motivo: 'PR #204 integrado à main (5009a33): o cartão separa "Planejada para" e "Prazo", e o adiamento diz que o prazo continua o mesmo.'
       }
     ],
     HU08: [
@@ -2205,6 +2247,11 @@ const DADOS = {
         data: '01/12/2026',
         alteracao: 'Situação das regras atualizada com a validação de 25/11/2026: escala de intensidade e opção sem sintomas confirmadas, registro no essencial. Pendências incluídas para a frequência e a correção, que não foram pauta.',
         motivo: 'Issue #142: a situação ainda dizia que as escalas não tinham sido confirmadas, como em 05/10.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Pendência atualizada: a cor por intensidade, a dor nas pernas e o inchaço generalizado já estão na main (PR #184). Faltam dor pélvica, dor na relação, alteração intestinal e o estado emocional.',
+        motivo: 'Conferência dos pedidos de 25/11/2026 no código da main (commit 58ec354).'
       }
     ],
     HU10: [
@@ -2476,6 +2523,11 @@ const DADOS = {
         data: '01/12/2026',
         alteracao: 'Critério incluído: as sugestões do dia aparecem na aba Acolhimento, três por dia, as mesmas durante todo o dia. Regras ajustadas para separar o que está na main (8 práticas, sem guias) do que chega com o PR #163, fora do MVP.',
         motivo: 'Issue #158 e revisão do PR #177: a issue diz que os critérios não bastavam para confirmar o momento da exibição.'
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'Regras atualizadas: as 10 práticas novas, os guias e o “Eu fiz!” estão na main desde 30/11/2026 (PRs #163 e #197), junto com o documento de referências.',
+        motivo: 'Conferência do site com o código da main (commit 58ec354): as regras ainda diziam que o PR #163 estava aberto.'
       }
     ],
     HU22: [
@@ -2654,6 +2706,11 @@ const DADOS = {
         alteracao: 'Critério incluído: mensagem de incentivo ao concluir a tarefa.',
         motivo: 'Pedido da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2468 }
+      },
+      {
+        data: '01/12/2026',
+        alteracao: 'O critério 2, da mensagem de incentivo ao concluir, passa a ser atendido pelo app, com a evidência registrada no DoD.',
+        motivo: 'PR #204 integrado à main (5009a33): ao concluir pelo cartão aparece "Feito, no seu ritmo.".'
       }
     ],
     HU16: [
@@ -2937,7 +2994,7 @@ const DADOS = {
     decididoEm: '30/11/2026',
     historias: {
       HU01: { situacao: 'Em parte', nota: 'A consulta foi mostrada em 25/11/2026; os sintomas listados em cada fase ainda precisam da revisão dela.', evidencias: [{ reuniao: 'sPiu1lH9LpY', tempo: 1996 }] },
-      HU04: { situacao: 'Validado', nota: 'A lista de sintomas foi revista em 05/10/2026 e em 25/11/2026, e a intensidade foi confirmada. Os ajustes de 25/11 estão a implementar.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 200 }, { reuniao: 'sPiu1lH9LpY', tempo: 255 }, { reuniao: 'sPiu1lH9LpY', tempo: 1888 }] },
+      HU04: { situacao: 'Validado', nota: 'A lista de sintomas foi revista em 05/10/2026 e em 25/11/2026, e a intensidade foi confirmada. Dos ajustes de 25/11, a cor por intensidade, a dor nas pernas e o inchaço generalizado já estão no app (PR #184); os demais estão a implementar.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 200 }, { reuniao: 'sPiu1lH9LpY', tempo: 255 }, { reuniao: 'sPiu1lH9LpY', tempo: 1888 }] },
       HU05: { situacao: 'Pendente', nota: 'O modelo de cálculo das fases (método, limites de cada fase e durações aceitas) ainda precisa da revisão dela.', evidencias: [] },
       HU06: { situacao: 'Validado', nota: 'Registrar a duração da menstruação e o fluxo, pedidos em 25/11/2026, está em decisão.', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 514 }, { reuniao: 'sPiu1lH9LpY', tempo: 1364 }] },
       HU07: { situacao: 'Validado', nota: '', evidencias: [{ reuniao: 'PKoWLngGSRg', tempo: 378 }, { reuniao: 'sPiu1lH9LpY', tempo: 818 }] },
@@ -2956,37 +3013,41 @@ const DADOS = {
 
   // Pedidos da cliente sobre histórias que já existem, na validação de 25/11/2026.
   // situacao:
+  //   'Implementado'   o app na main já atende ao pedido inteiro.
   //   'A implementar'  o critério ou a regra da história já foi atualizado; falta o app.
   //   'Para depois'    fica registrado, sem mudar a história agora.
   //   'Em decisão'     a equipe precisa decidir antes de mudar a história.
+  // app: o que o app tem hoje para aquele pedido, conferido no código da versão
+  // em `conferencia`. Ao mudar o app, atualize o texto e a data da conferência.
   // Os pedidos de requisitos novos (diário de bordo, avatar, botão de crise,
   // previsão de sintomas, hábitos, alertas para procurar o médico) ficam só na
   // reunião até a equipe decidir onde entram na árvore.
   pedidosCliente: {
     reuniao: 'sPiu1lH9LpY',
     data: '25/11/2026',
+    conferencia: { data: '01/12/2026', versao: 'main, commit 5009a33' },
     itens: [
-      { tempo: 287, historias: ['HU04'], situacao: 'A implementar', texto: 'Incluir dor pélvica que não seja cólica, dor durante a relação sexual, alteração intestinal (solta ou presa) e dor nas pernas; o inchaço passa a ser generalizado.' },
-      { tempo: 1433, historias: ['HU04'], situacao: 'A implementar', texto: 'Registrar o estado emocional: tristeza e felicidade, além da irritabilidade e da ansiedade.' },
-      { tempo: 1798, historias: ['HU04'], situacao: 'A implementar', texto: 'Cor por intensidade, em tons de rosa do mais claro ao mais forte, além do texto.' },
-      { tempo: 1510, historias: ['HU04'], situacao: 'Para depois', texto: 'Mostrar a intensidade com uma a três estrelinhas.' },
-      { tempo: 1453, historias: ['HU04', 'HU35'], situacao: 'Para depois', texto: 'Separar os sintomas em pré, per e pós-menstruais. Muda o modelo do registro e do relatório.' },
-      { tempo: 1364, historias: ['HU06', 'HU07'], situacao: 'Em decisão', texto: 'O ciclo tem intervalo e duração: registrar também quantos dias dura a menstruação.' },
-      { tempo: 1510, historias: ['HU06'], situacao: 'Em decisão', texto: 'Registrar o fluxo da menstruação: pouco, médio ou intenso.' },
-      { tempo: 2123, historias: ['HU10'], situacao: 'A implementar', texto: 'Marcar com um círculo a provável data da próxima menstruação, lembrando a variação de até 3 dias.' },
-      { tempo: 818, historias: ['HU28'], situacao: 'A implementar', texto: 'Começar por como contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima.' },
-      { tempo: 2246, historias: ['HU09', 'HU01'], situacao: 'A implementar', texto: 'Repetir o formato de "cólica: o que costuma aliviar" para desânimo, tristeza e ansiedade, e explicar o sintoma registrado.' },
-      { tempo: 2452, historias: ['HU17'], situacao: 'A implementar', texto: 'Sugerir durações prontas: 30 minutos, 45 minutos ou 1 hora.' },
-      { tempo: 2375, historias: ['HU18'], situacao: 'A implementar', texto: 'Depois do adiamento, deixar clara a diferença entre a nova data e o prazo.' },
-      { tempo: 2398, historias: ['HU18'], situacao: 'Em decisão', texto: 'Perguntar o motivo antes de confirmar o adiamento. Precisa ser conciliado com o critério de não gerar cobrança.' },
-      { tempo: 2468, historias: ['HU20', 'HU22'], situacao: 'A implementar', texto: 'Mostrar um parabéns ao concluir a tarefa.' },
-      { tempo: 2668, historias: ['HU21'], situacao: 'A implementar', texto: 'Trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia.' },
-      { tempo: 3066, historias: ['HU11'], situacao: 'Para depois', texto: 'Desenhar a própria flor (número de pétalas, juntas ou separadas) como senha, em vez de escolher cores. Muda o RNF09.' },
-      { tempo: 755, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'Relatório com período escolhido de 3, 6 ou 9 meses, com no mínimo 3 meses.' },
-      { tempo: 779, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'A cada 3 meses: se o ciclo ficou regular, o que mudou na rotina e se o fluxo foi maior, menor ou igual.' },
-      { tempo: 2949, historias: ['HU23'], situacao: 'Para depois', texto: 'Gráfico de cores ao longo dos meses, para lembrar quando os sintomas foram mais fortes.' },
-      { tempo: 394, historias: ['HU24', 'HU33'], situacao: 'Para depois', texto: 'Registrar o que melhorou o quadro e sugerir de novo na próxima TPM.' },
-      { tempo: 609, historias: ['HU30'], situacao: 'Para depois', texto: 'Perguntar se a medicação aliviou e lembrar de tomá-la antes no ciclo seguinte.' }
+      { tempo: 287, historias: ['HU04'], situacao: 'A implementar', texto: 'Incluir dor pélvica que não seja cólica, dor durante a relação sexual, alteração intestinal (solta ou presa) e dor nas pernas; o inchaço passa a ser generalizado.', app: 'Em parte: "Dor nas pernas" e "Inchaço generalizado" estão na lista desde o PR #184 (30/11/2026). Faltam dor pélvica que não seja cólica, dor durante a relação sexual e alteração intestinal.' },
+      { tempo: 1433, historias: ['HU04'], situacao: 'A implementar', texto: 'Registrar o estado emocional: tristeza e felicidade, além da irritabilidade e da ansiedade.', app: 'Falta: a lista tem desânimo, irritabilidade e ansiedade, sem tristeza nem felicidade.' },
+      { tempo: 1798, historias: ['HU04'], situacao: 'Implementado', texto: 'Cor por intensidade, em tons de rosa do mais claro ao mais forte, além do texto.', app: 'Feito no PR #184 (30/11/2026): rosa claro para leve, médio para moderada e forte para intensa, sempre com o rótulo escrito (chip-intensidade.spec.tsx).' },
+      { tempo: 1510, historias: ['HU04'], situacao: 'Para depois', texto: 'Mostrar a intensidade com uma a três estrelinhas.', app: 'Não tem: a intensidade é escolhida tocando no sintoma, com cor e rótulo.' },
+      { tempo: 1453, historias: ['HU04', 'HU35'], situacao: 'Para depois', texto: 'Separar os sintomas em pré, per e pós-menstruais. Muda o modelo do registro e do relatório.', app: 'Não tem: o registro guarda o sintoma e a intensidade, e o relatório conta os dias.' },
+      { tempo: 1364, historias: ['HU06', 'HU07'], situacao: 'Em decisão', texto: 'O ciclo tem intervalo e duração: registrar também quantos dias dura a menstruação.', app: 'Não tem: o app guarda a data de início, a duração média do ciclo e se ele é irregular.' },
+      { tempo: 1510, historias: ['HU06'], situacao: 'Em decisão', texto: 'Registrar o fluxo da menstruação: pouco, médio ou intenso.', app: 'Não tem.' },
+      { tempo: 2123, historias: ['HU10'], situacao: 'A implementar', texto: 'Marcar com um círculo a provável data da próxima menstruação, lembrando a variação de até 3 dias.', app: 'Falta: depois da duração informada, os dias ficam sem fase e a próxima menstruação não é marcada.' },
+      { tempo: 818, historias: ['HU28'], situacao: 'A implementar', texto: 'Começar por como contar o ciclo: do primeiro dia da menstruação até o dia anterior à próxima.', app: 'Em parte: a introdução de "Fases do ciclo" já diz que o ciclo vai do primeiro dia de uma menstruação até a véspera da próxima. Falta a variação de até 3 dias.' },
+      { tempo: 2246, historias: ['HU09', 'HU01'], situacao: 'A implementar', texto: 'Repetir o formato de "cólica: o que costuma aliviar" para desânimo, tristeza e ansiedade, e explicar o sintoma registrado.', app: 'Em parte: os conteúdos já seguem o sintoma registrado, mas só a cólica tem o que costuma aliviar. "Humor e emoções ao longo do ciclo" explica desânimo e ansiedade sem dizer o que alivia, e dor nas pernas e acne não têm conteúdo.' },
+      { tempo: 2452, historias: ['HU17'], situacao: 'A implementar', texto: 'Sugerir durações prontas: 30 minutos, 45 minutos ou 1 hora.', app: 'Falta: a duração é um campo livre em minutos; o PR #204 não mudou isso.' },
+      { tempo: 2375, historias: ['HU18'], situacao: 'Implementado', texto: 'Depois do adiamento, deixar clara a diferença entre a nova data e o prazo.', app: 'Feito no PR #204 (01/12/2026): o cartão separa "Planejada para" e "Prazo", e o adiamento diz "O prazo continua em…" (lista-tarefas.spec.tsx e formulario-adiamento.spec.tsx).' },
+      { tempo: 2398, historias: ['HU18'], situacao: 'Em decisão', texto: 'Perguntar o motivo antes de confirmar o adiamento. Precisa ser conciliado com o critério de não gerar cobrança.', app: 'Na main desde o PR #204 (01/12/2026), como pergunta opcional: quatro opções prontas e "Outro motivo", com texto. O pedido segue em decisão com a cliente.' },
+      { tempo: 2468, historias: ['HU20', 'HU22'], situacao: 'Implementado', texto: 'Mostrar um parabéns ao concluir a tarefa.', app: 'Feito no PR #204 (01/12/2026): ao concluir pelo cartão, um ícone animado e "Feito, no seu ritmo.", sem contagem (conclusao-tarefa.spec.tsx). O texto não usa a palavra "parabéns".' },
+      { tempo: 2668, historias: ['HU21'], situacao: 'A implementar', texto: 'Trocar a pausa sem tela pelo compromisso de usar o celular só para o necessário naquele dia.', app: 'Falta: a prática ainda se chama "Pausa sem tela". As sugestões já se renovam a cada dia.' },
+      { tempo: 3066, historias: ['HU11'], situacao: 'Para depois', texto: 'Desenhar a própria flor (número de pétalas, juntas ou separadas) como senha, em vez de escolher cores. Muda o RNF09.', app: 'Não tem: a flor tem 6 pétalas fixas e o PIN são 4 toques. Um único PIN protege o app inteiro.' },
+      { tempo: 755, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'Relatório com período escolhido de 3, 6 ou 9 meses, com no mínimo 3 meses.', app: 'Não tem: há a retrospectiva de um mês (HU23), a comparação de 2 a 4 meses (HU31) e o relatório de sintomas de 30, 90 ou 180 dias (HU35).' },
+      { tempo: 779, historias: ['HU23', 'HU31'], situacao: 'Para depois', texto: 'A cada 3 meses: se o ciclo ficou regular, o que mudou na rotina e se o fluxo foi maior, menor ou igual.', app: 'Não tem.' },
+      { tempo: 2949, historias: ['HU23'], situacao: 'Para depois', texto: 'Gráfico de cores ao longo dos meses, para lembrar quando os sintomas foram mais fortes.', app: 'Não tem: a retrospectiva pinta os dias de um mês pela disposição, não os sintomas ao longo dos meses.' },
+      { tempo: 394, historias: ['HU24', 'HU33'], situacao: 'Para depois', texto: 'Registrar o que melhorou o quadro e sugerir de novo na próxima TPM.', app: 'Em parte: a usuária registra a prática feita com o "Eu fiz!" (HU24) e guarda favoritas (HU33). O app não pergunta se melhorou nem sugere de novo pela fase.' },
+      { tempo: 609, historias: ['HU30'], situacao: 'Para depois', texto: 'Perguntar se a medicação aliviou e lembrar de tomá-la antes no ciclo seguinte.', app: 'Não tem: a medicação guarda só o nome e o uso, diário ou esporádico.' }
     ]
   },
 
@@ -2994,7 +3055,8 @@ const DADOS = {
   apresentacoes: [
     { fase: 'Entrega', nome: 'Apresentação da Unidade 1', video: 'NW8RUETjsws' },
     { fase: 'Entrega', nome: 'Apresentação da Unidade 2', video: 'v2rkFmI8DJ8' },
-    { fase: 'Entrega', nome: 'Apresentação da Unidade 3', video: 'gMWrxOmBBQI' }
+    { fase: 'Entrega', nome: 'Apresentação da Unidade 3', video: 'gMWrxOmBBQI' },
+    { fase: 'Entrega', nome: 'Apresentação da Unidade 4', video: 'fNYRDCCPgKM' }
   ],
 
   // Atividades da engenharia de requisitos: as linhas do painel de fases.
@@ -3497,11 +3559,15 @@ const DADOS = {
     // O que ainda falta em cada história. A validação com a cliente, só nos requisitos de saúde, fica em validacaoCliente.
     pendencias: {
       HU36: 'Não tem critérios de aceitação registrados e está reprovada no critério 1 do DoD. A exclusão tem teste (exclusao-conta.e2e-spec.ts), mas falta definir confirmação, o que acontece com a conta e os dados, falha e encerramento da sessão (issue #154).',
-      HU05: 'O DoD está reprovado no critério 1 com base num texto antigo do critério, que exigia o modelo validado pela cliente. O critério atual pede o modelo proposto pela equipe, e desde 30/11/2026 a validação com a cliente fica fora do DoD: falta reconferir o critério 1. A revisão do modelo (método, limites de cada fase e durações aceitas) pela cliente continua pendente, por ser requisito de saúde.',
-      HU10: 'Os critérios do DoD ainda não foram conferidos, e a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda precisa ser implementada.',
-      HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120).',
+      HU05: 'O critério 1 do DoD foi reconferido em 01/12/2026 no texto atual, que pede o modelo proposto pela equipe, e passou. A revisão do modelo (método, limites de cada fase e durações aceitas) pela cliente continua pendente, por ser requisito de saúde, e fica fora do DoD.',
+      HU10: 'Conferida em 01/12/2026. O critério 1 do DoD reprova porque a provável data da próxima menstruação, decidida pela cliente em 25/11/2026, ainda não está no app. O critério 2 reprova no RNF11: no dia de hoje, a inicial da fase tem contraste de 1,99 a 3,49 sobre a cor cheia da fase, abaixo de 4,5:1. A correção (inicial em ink no dia de hoje, de 4,86 a 8,52, com testes em calendario-do-ciclo.spec.tsx e contraste.spec.ts) está no PR #209, aberto; depois do merge, o critério 2 é verificado de novo.',
+      HU09: 'Os conteúdos recomendados são rascunhos e aguardam a revisão da Dra. Cláudia (PR #120). O critério 2, do conteúdo do que costuma aliviar para desânimo, tristeza e ansiedade, entrou em 25/11/2026, depois da verificação do DoD, e ainda falta no app: só a cólica tem esse conteúdo.',
       HU11: 'O app tem os dois tipos de PIN, à escolha da usuária: o de pétalas atende ao critério 1, e o numérico é o outro tipo (PR #96). Desenhar a própria flor, pedido de 25/11/2026, fica para depois.',
-      HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela.',
+      HU04: 'A cliente confirmou a intensidade leve, moderada e intensa em 25/11/2026. A frequência dos registros e a correção são regras da equipe, que não dependem dela. Dos critérios que entraram em 25/11/2026, depois da verificação do DoD, a cor por intensidade já está na main (PR #184, chip-intensidade.spec.tsx); os sintomas novos estão em parte e o estado emocional falta. Quando terminarem, o critério 1 do DoD é verificado de novo.',
+      HU17: 'O critério 2, das durações prontas (30 minutos, 45 minutos ou 1 hora), entrou em 25/11/2026, depois da verificação do DoD, e ainda falta no app: a duração é um campo livre em minutos, também depois do PR #204.',
+      HU18: 'O critério 4, dos rótulos da nova data e do prazo, é atendido desde o PR #204 (01/12/2026). A pergunta do motivo, opcional desde o mesmo PR, segue em decisão com a cliente.',
+      HU21: 'O critério 2, de trocar a pausa sem tela pelo uso do celular só para o necessário, entrou em 25/11/2026, depois da verificação do DoD, e ainda falta no app.',
+      HU28: 'O critério 2, de começar por como contar o ciclo, entrou em 25/11/2026, depois da verificação do DoD. A introdução das fases já diz que o ciclo vai do primeiro dia da menstruação até a véspera da próxima; falta a variação de até 3 dias.',
       HU13: 'As regras de ordenação são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).',
       HU15: 'As regras do reajuste são da equipe. Por não serem requisito de saúde, são validadas pela equipe e com a usuária representativa, não com a cliente (decisão de 30/11/2026). Falta testá-las com cenários concretos (issue #157).'
     },
