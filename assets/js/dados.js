@@ -1071,7 +1071,7 @@ const DADOS = {
           'HU06 fornece a data mais recente de início da menstruação que não esteja no futuro; HU07 fornece a duração média em dias ou a indicação de irregularidade. Essas histórias registram entradas, e o cálculo pertence a HU05.',
           'O dia do ciclo é a diferença em dias de calendário local entre hoje e a data de início, mais um: o início é o dia 1. Não usar horas decorridas para contar dias.',
           'Sem data válida, sem duração média válida ou com indicação de ciclo irregular, informar fase não estimada e a respectiva razão. Não presumir duração de 28 dias nem estimar por sintomas: HU08 continua fora do MVP.',
-          'Para ciclo regular, a conversão do dia do ciclo em fase usa o modelo proposto pela equipe: menstrual nos dias 1 a 5, ovulatória em três dias em torno de duração menos 14, folicular entre as duas e lútea até o fim, para durações de 21 a 35 dias. Fora dessa faixa, informar fase não estimada e o motivo. A cliente valida o método, os limites e as durações depois, e um ajuste muda só o modelo.',
+          'Para ciclo regular, a conversão do dia do ciclo em fase usa o modelo proposto pela equipe: menstrual nos dias 1 a 5, ovulatória em três dias em torno de duração menos 14, folicular entre as duas e lútea até o fim, para durações de 21 a 35 dias. Fora dessa faixa, informar fase não estimada e o motivo. A cliente valida o método, os limites e as durações depois, e um ajuste muda só o modelo; esse ramo volta a valer para durações já salvas se o ajuste reduzir a faixa aceita, já que HU07 impede o registro de uma nova duração fora da faixa vigente.',
           'Se o dia calculado ultrapassar a duração informada, não reiniciar o ciclo automaticamente: informar fase não estimada e solicitar atualização dos dados.',
           'Toda apresentação de fase deve identificá-la como estimativa. O uso direto da fase no planejamento não integra a proposta de HU13 do MVP.'
         ],
@@ -1155,7 +1155,9 @@ const DADOS = {
       ],
       regras: {
         situacao: 'Os conteúdos de fase e de sintoma são proposta da equipe. A revisão clínica do conjunto de conteúdos pela cliente e por profissional de saúde está pendente, em especial para as explicações de sintomas e as sugestões de alívio adicionadas após a reunião de 05/10/2026.',
-        itens: [],
+        itens: [
+          'Até a revisão clínica, nenhum conteúdo de fase ou de sintoma deve ser apresentado como validado: todos continuam identificados como proposta da equipe.'
+        ],
         pendencias: [
           'Submeter à cliente e, se possível, a profissional de saúde a lista completa de conteúdos de fase e de sintoma, verificando a adequação das explicações e das sugestões de alívio.',
           'Registrar quais conteúdos foram validados e quais permanecem como proposta da equipe.'
@@ -1180,7 +1182,9 @@ const DADOS = {
       ],
       regras: {
         situacao: 'Os conteúdos de caracterização das fases são proposta da equipe. A revisão clínica pela cliente e por profissional de saúde está pendente.',
-        itens: [],
+        itens: [
+          'Até a revisão clínica, os textos de caracterização de fase continuam identificados como proposta da equipe, não como conteúdo validado.'
+        ],
         pendencias: [
           'Submeter à cliente e, se possível, a profissional de saúde os textos de caracterização de cada fase, verificando precisão clínica e linguagem adequada.',
           'Registrar quais conteúdos foram validados e quais permanecem como proposta da equipe.'
@@ -1496,6 +1500,7 @@ const DADOS = {
         'O adiamento só será considerado correto quando a tarefa aparecer na nova data com título, prioridade e prazo inalterados.',
         'O adiamento não deve gerar contador de falhas nem mensagem de cobrança.',
         'A nova data planejada não pode ser anterior a hoje nem posterior ao prazo final; datas inválidas devem ser recusadas com orientação, sem apagar o valor anterior.',
+        'Com o prazo final já vencido, não há data válida para o adiamento; a ação deve informar que a tarefa está vencida e orientar a concluir, excluir ou editar o prazo (HU16), em vez de abrir um seletor de data sem nenhuma opção aceita.',
         'A mudança de data feita pela usuária deve ser distinguida de uma movimentação automática de HU15; as condições de retorno automático estão definidas em HU15.',
         'Depois do adiamento, a tarefa deve mostrar a nova data planejada e o prazo final com rótulos que não se confundam.'
       ]
