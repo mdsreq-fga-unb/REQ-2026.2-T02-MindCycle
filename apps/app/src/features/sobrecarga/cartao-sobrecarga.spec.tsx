@@ -18,6 +18,8 @@ jest.mock('@/features/checkin/cartao-checkin', () => ({ CartaoCheckin: () => nul
 jest.mock('@/features/acolhimento/cartao-mensagem', () => ({ CartaoMensagem: () => null }));
 jest.mock('@/features/plano-do-dia/plano-do-dia', () => ({ PlanoDoDia: () => null }));
 jest.mock('@/features/hoje/cabecalho-hoje', () => ({ CabecalhoDaHoje: () => null }));
+jest.mock('@/features/acolhimento/cartao-mensagem', () => ({ CartaoMensagem: () => null }));
+jest.mock('@/features/ciclo/cor-da-fase', () => ({ useCorDaFaseHoje: () => '#EC6F9C' }));
 
 const t = textos.sobrecarga;
 const sinalizar = jest.mocked(api.sinalizarSobrecarga);

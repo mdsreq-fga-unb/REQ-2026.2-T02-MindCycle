@@ -1,4 +1,4 @@
-import type { Fase } from '@mindcycle/shared';
+import type { Fase, Intensidade } from '@mindcycle/shared';
 
 // Tokens de assets/brand/colors. Combinações de texto e fundo usadas aqui
 // passam no WCAG 2.1 AA (RNF11): ink sobre rose 4,87; plum sobre ground 4,90;
@@ -15,6 +15,13 @@ export const cores = {
   ink: '#3E2338',
   inkSoft: '#7A5E71',
 } as const;
+
+// HU04: intensidade por cor, sempre acompanhada do rótulo leve/moderada/intensa.
+export const coresIntensidade = {
+  1: { fundo: '#FCE4EC', texto: cores.ink },
+  2: { fundo: '#F3A7C2', texto: cores.ink },
+  3: { fundo: '#C2185B', texto: cores.white },
+} as const satisfies Record<Intensidade, { fundo: string; texto: string }>;
 
 // Cor de fundo de cada fase do ciclo (HU28; o calendário da HU10 usa as mesmas).
 // O texto vai sempre em ink e passa no AA: rose 4,87; coral 6,98; dourado 8,52;

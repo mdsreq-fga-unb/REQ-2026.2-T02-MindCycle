@@ -8,6 +8,7 @@ export * from './datas.js';
 export * from './diagnosticos.js';
 export * from './erros.js';
 export * from './estimador-de-fase.js';
+export * from './estimativa-por-sintomas.js';
 export * from './fases.js';
 export * from './medicacoes.js';
 export * from './notificacoes.js';

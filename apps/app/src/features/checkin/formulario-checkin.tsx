@@ -102,9 +102,26 @@ export function FormularioCheckin({
   }
 
   const { sintomas: textosSintomas } = textos.checkin;
+  const opcaoSintoma = (sintoma: Sintoma) => {
+    const intensidade = marcados[sintoma];
+    const nome = textosSintomas.nomes[sintoma];
+    const nivel = intensidade && textosSintomas.intensidades[intensidade];
+    return (
+      <Chip
+        key={sintoma}
+        rotulo={nome}
+        detalhe={nivel}
+        intensidade={intensidade}
+        marcado={intensidade !== undefined}
+        rotuloAcessivel={nivel ? `${nome}, ${nivel}` : nome}
+        onPress={() => tocarSintoma(sintoma)}
+      />
+    );
+  };
   return (
     <View style={{ gap: espaco.md }}>
       <SeletorNivel
+        colorirNiveis
         rotulo={textos.checkin.disposicao.rotulo}
         rotulos={textos.checkin.disposicao.niveis}
         valor={disposicao}
@@ -128,21 +145,7 @@ export function FormularioCheckin({
           dica={textosSintomas.semSintomasDica}
           onPress={tocarSemSintomas}
         />
-        {SINTOMAS.map((sintoma) => {
-          const intensidade = marcados[sintoma];
-          const nome = textosSintomas.nomes[sintoma];
-          const nivel = intensidade && textosSintomas.intensidades[intensidade];
-          return (
-            <Chip
-              key={sintoma}
-              rotulo={nome}
-              detalhe={nivel}
-              marcado={intensidade !== undefined}
-              rotuloAcessivel={nivel ? `${nome}, ${nivel}` : nome}
-              onPress={() => tocarSintoma(sintoma)}
-            />
-          );
-        })}
+        {SINTOMAS.map(opcaoSintoma)}
       </View>
       <Aviso>{erroLocal ?? (envio.isError && mensagemDeErro(envio.error))}</Aviso>
       <Botao

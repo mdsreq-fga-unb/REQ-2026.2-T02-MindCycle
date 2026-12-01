@@ -66,6 +66,23 @@ function emLista(nomes: string[]): string {
 // Todo texto exibido à usuária mora aqui, para a revisão de linguagem
 // acolhedora do DoD (critério 5): sem cobrança, culpa ou contador de falhas.
 export const textos = {
+  faseDoRegistro: {
+    titulo: 'Fase pelos sintomas',
+    carregando: 'Analisando seu registro...',
+    associados: (sintomas: string[]) =>
+      `Seu registro de ${emLista(sintomas)} sugere esta fase.`,
+    variasFases: 'Mais de uma fase possível',
+    fasesCompativeis: (fases: string[]) => `Possibilidades: ${emLista(fases)}.`,
+    semSintomas: 'Sem sintomas para estimar uma fase',
+    nota: 'Estimativa sem validação clínica; não confirma a fase.',
+    fases: 'Fases do ciclo',
+    motivos: {
+      sem_sintomas: 'Nenhum sintoma selecionado.',
+      sem_associacao: 'Esses sintomas não diferenciam as fases na tabela disponível. Nenhuma das quatro possibilidades foi descartada.',
+      ambiguos: 'Esses sintomas aparecem em mais de uma fase. Não há uma sugestão única.',
+      contraditorios: 'Os sintomas apontam para fases diferentes. As possibilidades são mostradas sem escolher uma à força.',
+    },
+  },
   marca: {
     nome: 'MindCycle',
     slogan: 'Produtividade no ritmo do seu ciclo.',
@@ -281,8 +298,9 @@ export const textos = {
         colica: 'Cólica',
         dor_de_cabeca: 'Dor de cabeça',
         dor_nas_costas: 'Dor nas costas',
+        dor_nas_pernas: 'Dor nas pernas',
         sensibilidade_nos_seios: 'Sensibilidade nos seios',
-        inchaco: 'Inchaço',
+        inchaco: 'Inchaço generalizado',
         nausea: 'Enjoo',
         acne: 'Acne',
         cansaco: 'Cansaço',

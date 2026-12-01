@@ -57,6 +57,14 @@ describe('Check-in: sintomas e disposição (HU04)', () => {
   }
 
   describe('registro', () => {
+    it('salva e recupera dor nas pernas com a intensidade informada', async () => {
+      const conta = await novaConta();
+      const sintomas = [{ sintoma: 'dor_nas_pernas', intensidade: 2 }];
+      await conta.registrar({ disposicao: 3, semSintomas: false, sintomas }).expect(201);
+      const { body } = await conta.hoje().expect(200);
+      expect(body.vigente).toMatchObject({ disposicao: 3, semSintomas: false, sintomas });
+    });
+
     it('registra sintomas com intensidade e disposição, no dia da usuária', async () => {
       const conta = await novaConta();
       const { body } = await conta.registrar(colicaECansaco).expect(201);

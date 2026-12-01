@@ -21,7 +21,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { Nivel } from '@mindcycle/shared';
+import type { Intensidade, Nivel } from '@mindcycle/shared';
 
 import { FundoCeu } from './fundos/fundo-ceu';
 import { FundoMare } from './fundos/fundo-mare';
@@ -30,7 +30,7 @@ import { curvaSuave, duracoes, molaSuave, molaToque, useMovimentoReduzido } from
 import { Pressionavel } from './pressionavel';
 import { entradaDeEstado, saidaDeEstado } from './transicoes';
 import { PuxarParaAtualizar } from './puxar-para-atualizar';
-import { cores, espaco, larguraMaxima, papeis, raio, tipos } from './tema';
+import { cores, coresIntensidade, espaco, larguraMaxima, papeis, raio, tipos } from './tema';
 
 // Numa aba, a barra de abas já ocupa a margem inferior do aparelho.
 // noTopo: o conteúdo começa no alto e ocupa a altura toda, para um bloco poder
@@ -361,17 +361,20 @@ export function SeletorNivel({
   valor,
   aoMudar,
   desabilitado = false,
+  colorirNiveis = false,
 }: {
   rotulo: string;
   rotulos: Record<Nivel, string>;
   valor?: Nivel;
   aoMudar: (valor: Nivel) => void;
   desabilitado?: boolean;
+  colorirNiveis?: boolean;
 }) {
   const reduzido = useMovimentoReduzido();
   // Posição e largura de cada opção, medidas no layout; o indicador desliza até a marcada.
   const [medidas, setMedidas] = useState<Partial<Record<Nivel, { x: number; largura: number; altura: number }>>>({});
   const medida = valor === undefined ? undefined : medidas[valor];
+  const paletaSelecionada = colorirNiveis && valor !== undefined ? coresIntensidade[valor] : undefined;
   const x = useSharedValue(0);
   const largura = useSharedValue(0);
   const altura = useSharedValue(0);
@@ -408,15 +411,21 @@ export function SeletorNivel({
       <Text style={styles.rotulo}>{rotulo}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={rotulo} style={styles.opcoes}>
         <Animated.View
+          testID="indicador-nivel"
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[styles.indicador, estiloIndicador]}
+          style={[
+            styles.indicador,
+            paletaSelecionada && { backgroundColor: paletaSelecionada.fundo },
+            estiloIndicador,
+          ]}
         />
         {([1, 2, 3] as const).map((nivel) => {
           const marcado = valor === nivel;
           // Enquanto o indicador não foi medido, a opção marcada se pinta sozinha.
           const sobreIndicador = marcado && medidas[nivel] !== undefined;
+          const paleta = marcado && colorirNiveis ? coresIntensidade[nivel] : undefined;
           return (
             <Pressionavel
               key={nivel}
@@ -437,9 +446,15 @@ export function SeletorNivel({
               style={[
                 styles.opcao,
                 marcado && (sobreIndicador ? styles.opcaoSobreIndicador : styles.opcaoMarcada),
+                paleta && !sobreIndicador && { backgroundColor: paleta.fundo },
                 desabilitado && styles.desabilitado,
               ]}>
-              <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>
+              <Text
+                style={[
+                  styles.opcaoTexto,
+                  marcado && styles.opcaoTextoMarcado,
+                  paleta && { color: paleta.texto },
+                ]}>
                 {rotulos[nivel]}
               </Text>
             </Pressionavel>
@@ -505,6 +520,7 @@ export function Chip({
   onPress,
   rotuloAcessivel,
   dica,
+  intensidade,
 }: {
   rotulo: string;
   /** Texto sob o rótulo quando marcado, como a intensidade do sintoma. */
@@ -514,7 +530,9 @@ export function Chip({
   /** O que o leitor de tela lê, quando difere de "rótulo" + estado. */
   rotuloAcessivel?: string;
   dica?: string;
+  intensidade?: Intensidade;
 }) {
+  const paleta = marcado && intensidade ? coresIntensidade[intensidade] : undefined;
   const reduzido = useMovimentoReduzido();
   const pop = useSharedValue(1);
   const estiloPop = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
@@ -539,13 +557,15 @@ export function Chip({
         accessibilityHint={dica}
         accessibilityState={{ checked: marcado }}
         onPress={onPress}
-        style={[styles.chip, marcado && styles.opcaoMarcada]}>
-        <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado]}>{rotulo}</Text>
+        style={[styles.chip, marcado && styles.opcaoMarcada, paleta && { backgroundColor: paleta.fundo }]}>
+        <Text style={[styles.opcaoTexto, marcado && styles.opcaoTextoMarcado, paleta && { color: paleta.texto }]}>
+          {rotulo}
+        </Text>
         {marcado && detalhe ? (
           <Animated.Text
             entering={reduzido ? undefined : FadeIn.duration(duracoes.curta)}
             exiting={reduzido ? undefined : FadeOut.duration(duracoes.curta)}
-            style={styles.chipDetalhe}>
+            style={[styles.chipDetalhe, paleta && { color: paleta.texto }]}>
             {detalhe}
           </Animated.Text>
         ) : null}

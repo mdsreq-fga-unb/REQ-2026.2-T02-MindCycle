@@ -53,9 +53,14 @@ const contaNova: Usuaria = {
   propostaVista: false,
 };
 
-// Sem coleta por tempo: o cache da mutação não deixa um timer aberto.
+// Sem coleta por tempo: os caches de consulta e mutação não deixam timers abertos.
 function novoCliente() {
-  const cliente = new QueryClient({ defaultOptions: { mutations: { gcTime: Infinity } } });
+  const cliente = new QueryClient({
+    defaultOptions: {
+      queries: { gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
+  });
   cliente.setQueryData(['conta'], contaNova);
   return cliente;
 }

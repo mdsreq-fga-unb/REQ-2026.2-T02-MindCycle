@@ -10,6 +10,7 @@ export const SINTOMAS = [
   'colica',
   'dor_de_cabeca',
   'dor_nas_costas',
+  'dor_nas_pernas',
   'sensibilidade_nos_seios',
   'inchaco',
   'nausea',
