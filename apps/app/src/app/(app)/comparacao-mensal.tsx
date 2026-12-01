@@ -1,222 +1,228 @@
-import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
-import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
 import { dataLocal } from '@mindcycle/shared';
 
-import { ComparacaoMensal } from '@/features/retrospectiva/comparacao-mensal';
+import { useCiclo } from '@/features/ciclo/consulta';
+import {
+  CORES_DOS_MESES,
+  ComparacaoMensal,
+  nomeDoMes,
+} from '@/features/retrospectiva/comparacao-mensal';
+import { chaveDoMes, mesmoMes, somarMeses, type MesAno } from '@/features/retrospectiva/historico';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Botao, Tela, Texto, Titulo } from '@/ui/componentes';
-import { cores, espaco } from '@/ui/tema';
+import { Pressionavel } from '@/ui/pressionavel';
+import { cores, espaco, papeis, sombra, tipos } from '@/ui/tema';
 
 const t = textos.comparacaoMensal;
 
-// Duas luas crescentes espelhadas (uma em rose, outra em lilac) com pontos
-// espalhados — representa a comparação entre dois meses.
-function IlustracaoComparacao() {
-  const [respiro] = useState(() => new Animated.Value(1));
+/** Até quantos meses cabem lado a lado; com menos de dois não há comparação. */
+const MAXIMO_DE_MESES = 4;
+const MINIMO_DE_MESES = 2;
 
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(respiro, { toValue: 1.04, duration: 2600, useNativeDriver: true }),
-        Animated.timing(respiro, { toValue: 1,    duration: 2600, useNativeDriver: true }),
-      ]),
-    ).start();
-  }, [respiro]);
-
-  return (
-    <Animated.View style={{ transform: [{ scale: respiro }] }}>
-      <Svg width="100%" height={90} viewBox="0 0 320 90">
-        {/* fundos suaves */}
-        <Circle cx="105" cy="45" r="34" fill={cores.blush} />
-        <Circle cx="215" cy="45" r="34" fill={cores.blush} />
-
-        {/* lua rose (abre para a direita) — outer r=24 center(95,45), inner r=19 center(103,45) */}
-        {/* interseção aproximada: (115, 29) e (115, 61) */}
-        <Path
-          d="M 115 29 A 24 24 0 1 0 115 61 A 19 19 0 0 1 115 29 Z"
-          fill={cores.rose}
-          opacity={0.6}
-        />
-
-        {/* lua lilac espelhada (abre para a esquerda) — outer r=24 center(225,45), inner r=19 center(217,45) */}
-        {/* interseção: (205, 29) e (205, 61) */}
-        <Path
-          d="M 205 29 A 24 24 0 1 1 205 61 A 19 19 0 0 0 205 29 Z"
-          fill={cores.lilac}
-          opacity={0.6}
-        />
-
-        {/* pontinho central de encontro */}
-        <Circle cx="160" cy="45" r="5" fill={cores.plum} opacity={0.25} />
-
-        {/* pontos espalhados */}
-        <Circle cx="38"  cy="20" r="5"   fill={cores.rose}  opacity={0.65} />
-        <Circle cx="282" cy="18" r="5"   fill={cores.lilac} opacity={0.65} />
-        <Circle cx="30"  cy="65" r="3.5" fill={cores.coral} opacity={0.70} />
-        <Circle cx="290" cy="68" r="4"   fill={cores.lilac} opacity={0.55} />
-        <Circle cx="68"  cy="8"  r="3"   fill={cores.lilac} opacity={0.50} />
-        <Circle cx="252" cy="10" r="3"   fill={cores.rose}  opacity={0.55} />
-        <Circle cx="160" cy="10" r="4"   fill={cores.coral} opacity={0.45} />
-        <Circle cx="160" cy="80" r="3"   fill={cores.plum}  opacity={0.30} />
-
-        {/* florinhas */}
-        <Ellipse cx="52"  cy="74" rx="4.5" ry="2.2" fill={cores.rose}  opacity={0.60} />
-        <Ellipse cx="52"  cy="74" rx="2.2" ry="4.5" fill={cores.rose}  opacity={0.60} />
-        <Ellipse cx="268" cy="74" rx="4.5" ry="2.2" fill={cores.lilac} opacity={0.60} />
-        <Ellipse cx="268" cy="74" rx="2.2" ry="4.5" fill={cores.lilac} opacity={0.60} />
-      </Svg>
-    </Animated.View>
-  );
-}
-
-function mesAtual(fuso: string) {
-  const hoje = dataLocal(new Date(), fuso);
-  const [ano, mes] = hoje.split('-').map(Number);
+function mesDeHoje(fuso: string): MesAno {
+  const [ano, mes] = dataLocal(new Date(), fuso).split('-').map(Number);
   return { ano: ano!, mes: mes! };
 }
 
-function mesAnteriorA({ ano, mes }: { ano: number; mes: number }) {
-  return mes === 1 ? { ano: ano - 1, mes: 12 } : { ano, mes: mes - 1 };
-}
+const ordenar = (meses: MesAno[]) => [...meses].sort((a, b) => chaveDoMes(a) - chaveDoMes(b));
 
-// ── Seletor de mês com bounce e limite máximo ─────────────────────────────────
-
-interface SeletorProps {
-  label: string;
-  ano: number;
-  mes: number;
-  setAno: (fn: (a: number) => number) => void;
-  setMes: (fn: (m: number) => number) => void;
-  maxAno: number;
-  maxMes: number;
-  onMudou: (direcao: 'anterior' | 'proximo') => void;
-}
-
-function SeletorMes({ label, ano, mes, setAno, setMes, maxAno, maxMes, onMudou }: SeletorProps) {
-  const ehMax = ano === maxAno && mes === maxMes;
-  const [escalaAnterior] = useState(() => new Animated.Value(1));
-  const [escalaProximo]  = useState(() => new Animated.Value(1));
-
-  function bounce(escala: Animated.Value) {
-    Animated.sequence([
-      Animated.timing(escala, { toValue: 0.80, duration: 80, useNativeDriver: true }),
-      Animated.spring(escala, { toValue: 1, stiffness: 320, damping: 10, useNativeDriver: true }),
-    ]).start();
-  }
-
-  function anterior() {
-    bounce(escalaAnterior);
-    onMudou('anterior');
-    setMes((m) => { if (m === 1) { setAno((a) => a - 1); return 12; } return m - 1; });
-  }
-
-  function proximo() {
-    if (ehMax) return;
-    bounce(escalaProximo);
-    onMudou('proximo');
-    setMes((m) => { if (m === 12) { setAno((a) => a + 1); return 1; } return m + 1; });
-  }
-
+/** A folha que abre por cima da tela: a grade dos meses de um ano. */
+function FolhaDeMeses({
+  visivel,
+  escolhidos,
+  hoje,
+  aoEscolher,
+  aoFechar,
+}: {
+  visivel: boolean;
+  escolhidos: MesAno[];
+  hoje: MesAno;
+  aoEscolher: (mes: MesAno) => void;
+  aoFechar: () => void;
+}) {
+  const [ano, setAno] = useState(hoje.ano);
   return (
-    <View style={styles.seletor}>
-      <Texto style={styles.labelSeletor}>{label}</Texto>
-      <View style={styles.navSeletor}>
-        <Animated.View style={{ transform: [{ scale: escalaAnterior }] }}>
-          <Botao titulo={t.mesAnterior} variante="link" onPress={anterior} />
-        </Animated.View>
-        <Texto style={styles.mesSeletor}>{t.mes(ano, mes)}</Texto>
-        <Animated.View style={{ transform: [{ scale: escalaProximo }] }}>
-          <Botao titulo={t.proximoMes} variante="link" desabilitado={ehMax} onPress={proximo} />
-        </Animated.View>
+    <Modal visible={visivel} transparent animationType="slide" onRequestClose={aoFechar}>
+      <Pressable style={styles.veu} onPress={aoFechar} accessibilityLabel={t.folha.fechar} />
+      <View style={styles.folha}>
+        <Text accessibilityRole="header" style={tipos.cartao}>
+          {t.folha.titulo}
+        </Text>
+        <Text style={tipos.legenda}>{t.folha.dica}</Text>
+        <View style={styles.anos}>
+          <Botao titulo="‹" rotuloAcessivel={t.folha.anoAnterior} variante="link" onPress={() => setAno((a) => a - 1)} />
+          <Text style={tipos.rotulo}>{ano}</Text>
+          <Botao
+            titulo="›"
+            rotuloAcessivel={t.folha.proximoAno}
+            variante="link"
+            desabilitado={ano >= hoje.ano}
+            onPress={() => setAno((a) => a + 1)}
+          />
+        </View>
+        <View style={styles.grade}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const mes = { ano, mes: i + 1 };
+            const nome = t.mes(mes.ano, mes.mes);
+            const escolhido = escolhidos.some((e) => mesmoMes(e, mes));
+            // O mês atual ainda não terminou (HU23: só meses encerrados).
+            const futuro = chaveDoMes(mes) >= chaveDoMes(hoje);
+            const indisponivel = escolhido || futuro;
+            return (
+              <Pressionavel
+                key={i}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  escolhido ? t.folha.escolhido(nome) : futuro ? t.folha.futuro(nome) : nome
+                }
+                accessibilityState={{ disabled: indisponivel, selected: escolhido }}
+                disabled={indisponivel}
+                onPress={() => aoEscolher(mes)}
+                style={[styles.celula, escolhido && styles.celulaEscolhida, futuro && styles.celulaFutura]}>
+                <Text style={[styles.celulaTexto, escolhido && styles.celulaTextoEscolhida]}>
+                  {t.nomeMes(mes.mes).slice(0, 3).toLowerCase()}
+                </Text>
+              </Pressionavel>
+            );
+          })}
+        </View>
+        <Botao titulo={t.folha.fechar} variante="link" onPress={aoFechar} />
       </View>
-    </View>
+    </Modal>
   );
 }
 
-// ── Tela ──────────────────────────────────────────────────────────────────────
-
-// HU31. Abre por cima das abas, a partir da aba Conta.
+// HU31. Abre pela aba Conta ou pela retrospectiva (que manda o mês dela).
 export default function ComparacaoMensalTela() {
   const { conta } = useSessao();
-  const fuso = conta?.fuso ?? 'UTC';
+  const hoje = mesDeHoje(conta?.fuso ?? 'UTC');
+  const params = useLocalSearchParams<{ ano?: string; mes?: string }>();
+  const ciclo = useCiclo();
+  const inicios = ciclo.data?.inicios.map((i) => i.data) ?? [];
 
-  const atual = mesAtual(fuso);
-  const max = mesAnteriorA(atual);
-  const inicialA = mesAnteriorA(max);
+  // Vindo da retrospectiva: aquele mês e o anterior. Senão, os dois últimos encerrados.
+  const [meses, setMeses] = useState<MesAno[]>(() => {
+    const vindo = params.ano && params.mes ? { ano: Number(params.ano), mes: Number(params.mes) } : null;
+    const ultimo = vindo && chaveDoMes(vindo) < chaveDoMes(hoje) ? vindo : somarMeses(hoje, -1);
+    return [somarMeses(ultimo, -1), ultimo];
+  });
+  const [folhaAberta, setFolhaAberta] = useState(false);
+  const anosDiferentes = new Set(meses.map((m) => m.ano)).size > 1;
 
-  const [anoA, setAnoA] = useState(inicialA.ano);
-  const [mesA, setMesA] = useState(inicialA.mes);
-  const [anoB, setAnoB] = useState(max.ano);
-  const [mesB, setMesB] = useState(max.mes);
-
-  const [conteudoX]       = useState(() => new Animated.Value(0));
-  const [conteudoOpacity] = useState(() => new Animated.Value(1));
-
-  function animarConteudo(direcao: 'anterior' | 'proximo') {
-    const saidaX  = direcao === 'anterior' ? 50 : -50;
-    const entradaX = direcao === 'anterior' ? -50 : 50;
-
-    Animated.parallel([
-      Animated.timing(conteudoX,       { toValue: saidaX, duration: 160, useNativeDriver: true }),
-      Animated.timing(conteudoOpacity, { toValue: 0,      duration: 160, useNativeDriver: true }),
-    ]).start(({ finished }) => {
-      if (!finished) return;
-      conteudoX.setValue(entradaX);
-      conteudoOpacity.setValue(0);
-      Animated.parallel([
-        Animated.timing(conteudoX,       { toValue: 0, duration: 220, useNativeDriver: true }),
-        Animated.timing(conteudoOpacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-      ]).start();
-    });
+  function adicionar(mes: MesAno) {
+    setMeses((atuais) => ordenar([...atuais, mes]).slice(-MAXIMO_DE_MESES));
+    setFolhaAberta(false);
   }
 
   return (
     <Tela noTopo>
-      <Titulo>{t.titulo}</Titulo>
+      <View>
+        <Text style={tipos.legenda}>{t.rotulo}</Text>
+        <Titulo>{t.titulo}</Titulo>
+      </View>
       <Texto suave>{t.subtitulo}</Texto>
 
-      <IlustracaoComparacao />
-
-      <View style={styles.seletores}>
-        <SeletorMes
-          label={t.mesA}
-          ano={anoA} mes={mesA}
-          setAno={setAnoA} setMes={setMesA}
-          maxAno={max.ano} maxMes={max.mes}
-          onMudou={animarConteudo}
-        />
-        <SeletorMes
-          label={t.mesB}
-          ano={anoB} mes={mesB}
-          setAno={setAnoB} setMes={setMesB}
-          maxAno={max.ano} maxMes={max.mes}
-          onMudou={animarConteudo}
-        />
+      <View style={styles.chips}>
+        {meses.map((m, i) => {
+          const nome = nomeDoMes(m, anosDiferentes);
+          const podeTirar = meses.length > MINIMO_DE_MESES;
+          return (
+            <View key={`${m.ano}-${m.mes}`} style={styles.chip}>
+              <View style={[styles.amostra, { backgroundColor: CORES_DOS_MESES[i] }]} aria-hidden />
+              <Text style={styles.chipTexto}>{nome}</Text>
+              {podeTirar ? (
+                <Pressionavel
+                  accessibilityRole="button"
+                  accessibilityLabel={t.tirar(nome)}
+                  hitSlop={12}
+                  onPress={() => setMeses((atuais) => atuais.filter((a) => !mesmoMes(a, m)))}>
+                  <Text style={styles.tirar}>×</Text>
+                </Pressionavel>
+              ) : null}
+            </View>
+          );
+        })}
+        {meses.length < MAXIMO_DE_MESES ? (
+          <Pressionavel
+            accessibilityRole="button"
+            accessibilityLabel={t.adicionarLido}
+            onPress={() => setFolhaAberta(true)}
+            style={[styles.chip, styles.chipAdicionar]}>
+            <Text style={[styles.chipTexto, styles.adicionarTexto]}>{t.adicionar}</Text>
+          </Pressionavel>
+        ) : null}
       </View>
 
-      <Animated.View
-        style={{ transform: [{ translateX: conteudoX }], opacity: conteudoOpacity }}
-      >
-        <ComparacaoMensal ano1={anoA} mes1={mesA} ano2={anoB} mes2={mesB} />
-      </Animated.View>
+      <ComparacaoMensal meses={meses} inicios={inicios} />
 
       <Botao titulo={t.voltar} variante="link" onPress={voltar} />
+
+      <FolhaDeMeses
+        visivel={folhaAberta}
+        escolhidos={meses}
+        hoje={hoje}
+        aoEscolher={adicionar}
+        aoFechar={() => setFolhaAberta(false)}
+      />
     </Tela>
   );
 }
 
 function voltar() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/conta');
+  if (router.canGoBack()) {
+    router.back();
+  } else {
+    router.replace('/conta');
+  }
 }
 
 const styles = StyleSheet.create({
-  seletores: { flexDirection: 'row', gap: espaco.sm },
-  seletor: { flex: 1, gap: espaco.xs },
-  labelSeletor: { fontWeight: '600', textAlign: 'center' },
-  navSeletor: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  mesSeletor: { flex: 1, textAlign: 'center', fontSize: 12 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm },
+  chip: {
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    paddingHorizontal: espaco.md - 2,
+    borderRadius: 999,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
+  },
+  amostra: { width: 10, height: 10, borderRadius: 3 },
+  chipTexto: { ...tipos.rotulo },
+  tirar: { fontSize: 18, lineHeight: 20, color: papeis.textoSuave },
+  chipAdicionar: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: cores.plum,
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  adicionarTexto: { color: papeis.acentoTexto },
+  veu: { flex: 1, backgroundColor: 'rgba(62,35,56,0.35)' },
+  folha: {
+    backgroundColor: papeis.superficie,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: espaco.lg,
+    gap: espaco.sm,
+  },
+  anos: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm },
+  celula: {
+    width: '22.5%',
+    minHeight: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: papeis.fundo,
+  },
+  celulaEscolhida: { backgroundColor: cores.ink },
+  celulaFutura: { opacity: 0.35 },
+  celulaTexto: { ...tipos.corpo },
+  celulaTextoEscolhida: { color: cores.white, fontWeight: '600' },
 });

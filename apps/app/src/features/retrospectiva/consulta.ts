@@ -1,27 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { api } from '@/api/endpoints';
+
+import type { MesAno } from './historico';
 
 export const chaveRetrospectiva = ['retrospectiva'];
 
+const consultaDoMes = ({ ano, mes }: MesAno) => ({
+  queryKey: [...chaveRetrospectiva, ano, mes],
+  queryFn: () => api.retrospectivaMensal(ano, mes),
+});
+
 /** HU23: o conteúdo mensal da usuária para o mês informado. */
 export function useRetrospectivaMensal(ano: number, mes: number) {
-  return useQuery({
-    queryKey: [...chaveRetrospectiva, ano, mes],
-    queryFn: () => api.retrospectivaMensal(ano, mes),
-  });
+  return useQuery(consultaDoMes({ ano, mes }));
 }
 
-/** HU31: dois meses encerrados para comparação lado a lado. */
-export function useComparacaoMensal(
-  ano1: number,
-  mes1: number,
-  ano2: number,
-  mes2: number,
-) {
-  const mesesIguais = ano1 === ano2 && mes1 === mes2;
-  return useQuery({
-    queryKey: [...chaveRetrospectiva, 'comparacao', ano1, mes1, ano2, mes2],
-    queryFn: () => api.comparacaoMensal(ano1, mes1, ano2, mes2),
-    enabled: !mesesIguais,
-  });
+/**
+ * HU23 e HU31: o mesmo conteúdo mensal de vários meses, na ordem pedida. Cada mês
+ * usa a chave da retrospectiva, então um mês já aberto vem do cache.
+ */
+export function useRetrospectivas(meses: MesAno[]) {
+  return useQueries({ queries: meses.map(consultaDoMes) });
 }
