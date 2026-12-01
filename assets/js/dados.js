@@ -179,10 +179,10 @@ const DADOS = {
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
-        '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade. O protótipo mostra o PIN sem o tipo; a escolha entre pétalas e numérico está no app (PR #96).' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN numérico de 4 dígitos é a versão inicial; o de pétalas é a evolução (RNF09) e já existe no app como opção (PR #96).' },
+        '4': { resultado: 'SIM', motivo: 'Telas PIN (numérico, versão inicial), PIN com pétalas (evolução) e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
-        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
+        '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN numérico é a versão inicial; o de pétalas atende ao RNF09 e é a evolução.' }
       }
     },
     HU12: {
@@ -471,7 +471,7 @@ const DADOS = {
     HU11: {
       versao: 'PR #96, commit b3aded6',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: apps/app/src/ui/pin-petalas.tsx com 6 pétalas (PIN_PETALAS) e PIN_TOQUES = 4 em packages/shared/src/pin.ts; a usuária escolhe entre pétalas e numérico ao definir o PIN (app/(app)/pin-definir.tsx). Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1 (versão inicial, PIN numérico): apps/app/src/ui/pin-numerico.tsx com PIN_DIGITOS = 4 em packages/shared/src/pin.ts. A senha de pétalas (pin-petalas.tsx, PIN_PETALAS = 6 e PIN_TOQUES = 4) já existe no app como segunda opção, escolhida pela usuária ao definir o PIN, e é a evolução do RNF09, fora da condição de aceite. Critério 2: pin.e2e-spec.ts "o PIN de A não destrava B".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF09: pin.e2e-spec.ts "aceita dígitos e pétalas repetidos" e "uma pétala fora da faixa é PIN incorreto". RNF03: pin.e2e-spec.ts "a sessão de B não altera nem remove o PIN de A". RNF11: cores de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #96 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -732,7 +732,7 @@ const DADOS = {
         ] }
       },
       HU11: {
-        bloqueios: ['Conciliado em 30/11/2026: a primeira versão tem a senha de pétalas (seis pétalas, quatro toques, como no critério de aceite e na arquitetura do PR #56) e o PIN numérico, à escolha da usuária, sem tipo padrão.'],
+        bloqueios: ['Conciliado em 30/11/2026: a versão inicial é o PIN numérico de 4 dígitos e a senha de pétalas é a evolução (RNF09). Falta alinhar a trava de sessão descrita na arquitetura (PR #56), que cita quatro toques em seis pétalas.'],
         tarefas: { T02: [
           'Construir o cadastro e a entrada do PIN conforme o modelo confirmado no refinamento.',
           'Integrar a conferência do PIN ao acesso protegido da conta.'
@@ -1210,10 +1210,15 @@ const DADOS = {
       valor: 4,
       validadaCliente: false,
       iteracao: 6,
-      nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
+      nota: 'Proteção do dado sensível de saúde, com PIN numérico na primeira versão.',
+      observacoes: [
+        'Versão inicial (MVP): PIN numérico de 4 dígitos, num teclado de 0 a 9. É a condição de aceite da história e está na tela "PIN" do protótipo.',
+        'Evolução: senha de pétalas, 4 toques em 6 pétalas (RNF09, classificado como evolutivo). Está na tela "PIN com pétalas (evolução)" do protótipo e não é condição de aceite da v1.',
+        'O app construído já oferece os dois tipos, e a usuária escolhe ao definir o PIN (PR #96). A documentação mantém o recorte numérico como versão inicial.'
+      ],
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'Ao definir o PIN, a usuária deve escolher entre a senha de pétalas e o PIN numérico, sem tipo marcado de início. Na senha de pétalas, a tela deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
+        'Na versão inicial do MVP, a tela de PIN deve permitir definir e informar um PIN numérico de 4 dígitos, digitados num teclado. A senha de pétalas (6 pétalas e sequência de 4 toques, RNF09) é a evolução e não é condição de aceite desta versão.',
         'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado (RNF03).'
       ]
     },
@@ -1307,6 +1312,22 @@ const DADOS = {
           'A disposição considerada é a do registro mais recente do dia (HU04). Sem registro no dia, o cálculo assume média.',
           'Tarefa urgente acima da disposição continua no grupo 1, com aviso sem cobrança de que pode ser adiada (HU18).',
           'A fase do ciclo não entra no cálculo no MVP: o ciclo influencia a ordem pela disposição que a usuária registra. O uso direto da fase é hipótese a validar com a cliente.'
+        ],
+        justificativa: 'Escolhemos regras de negócio e cenários no lugar de casos de uso detalhados: a recomendação é um cálculo automático, sem diálogo longo nem outros atores. Os cenários abaixo cobrem o caminho principal, os alternativos e as exceções, e cada um tem teste automatizado (recomendar.spec.ts e recomendacao.e2e-spec.ts). Se a cliente mudar as regras ou surgir um caminho não coberto, voltamos ao caso de uso.',
+        cenarios: [
+          { tipo: 'Principal', nome: 'Ordem pelos três grupos', dado: 'que a usuária registrou disposição média hoje e tem três tarefas com data planejada até hoje: uma com prazo hoje, uma com energia média e uma com energia alta e prazo à frente', quando: 'ela abre a aba Hoje', entao: 'a lista mostra primeiro a de prazo hoje, depois a de energia até a disposição e por último a de energia acima dela' },
+          { tipo: 'Alternativo', nome: 'Sem registro no dia', dado: 'que a usuária não registrou disposição hoje', quando: 'ela abre a aba Hoje', entao: 'a lista é calculada com disposição média, e a tela diz que a disposição foi assumida e convida a registrar' },
+          { tipo: 'Alternativo', nome: 'Vários registros no dia', dado: 'que a usuária fez dois registros hoje, o primeiro com disposição alta e o mais recente com baixa', quando: 'a lista é calculada', entao: 'vale só o mais recente' },
+          { tipo: 'Alternativo', nome: 'Empate dentro do grupo', dado: 'que duas tarefas estão no mesmo grupo', quando: 'a lista é ordenada', entao: 'decide a primeira diferença entre prazo mais próximo, prioridade maior, energia menor e cadastro mais antigo, e a tarefa vencida há mais tempo vem primeiro' },
+          { tipo: 'Alternativo', nome: 'Tarefa fora da lista', dado: 'que uma tarefa está concluída ou tem data planejada depois de hoje', quando: 'a lista é calculada', entao: 'ela não aparece' },
+          { tipo: 'Alternativo', nome: 'Disposição muda no dia', dado: 'que a lista já foi mostrada', quando: 'a usuária faz um novo registro de disposição', entao: 'a lista é refeita com o novo nível' },
+          { tipo: 'Exceção', nome: 'Urgente acima da disposição', dado: 'que uma tarefa com prazo hoje pede mais energia do que a disposição', quando: 'a lista é calculada', entao: 'a tarefa continua no grupo 1, com aviso sem cobrança de que pode ser adiada e o botão Adiar (HU18)' },
+          { tipo: 'Exceção', nome: 'Nada planejado', dado: 'que não há tarefa com data planejada até hoje', quando: 'a usuária abre a aba Hoje', entao: 'a tela diz que não há nada planejado, sem cobrança' },
+          { tipo: 'Exceção', nome: 'Sem conexão', dado: 'que o aparelho está sem conexão com o servidor', quando: 'a lista é pedida', entao: 'o app mostra o aviso de erro e o botão "Tentar de novo"' }
+        ],
+        pendencias: [
+          'Validar com a cliente a ordem dos grupos e dos desempates, inclusive a vencida mais antiga primeiro, decidida pela equipe em 15/11/2026.',
+          'Medir o RNF06 no Android (até 3 s da abertura à lista), com a API acordada e dormindo.'
         ]
       }
     },
@@ -1423,6 +1444,23 @@ const DADOS = {
           'A usuária pode desfazer cada movimentação no mesmo dia; a tarefa desfeita não é movida de novo naquele dia.',
           'Se a disposição subir no mesmo dia, as tarefas movidas hoje pelo reajuste que agora cabem voltam para hoje. As adiadas pela usuária (HU18) não voltam.',
           'O reajuste não gera contador de falhas nem mensagem de cobrança.'
+        ],
+        justificativa: 'Escolhemos regras de negócio e cenários no lugar de casos de uso detalhados: o reajuste não tem gatilho próprio da usuária, ele é consequência do registro de disposição ou da sinalização de sobrecarga, e a única ação dela é desfazer. Os cenários abaixo cobrem o caminho principal, os alternativos e as exceções, e cada um tem teste automatizado (reajustar.spec.ts, reajuste.e2e-spec.ts e reajuste.spec.tsx). Se a cliente mudar as regras ou surgir um caminho não coberto, voltamos ao caso de uso.',
+        cenarios: [
+          { tipo: 'Principal', nome: 'Registro baixo move tarefa', dado: 'que a usuária registrou disposição baixa e tem uma tarefa de energia alta com prazo daqui a três dias', quando: 'ela abre a aba Hoje', entao: 'a tarefa passa para amanhã, com o prazo igual, e aparece em "Ficaram para amanhã" com o botão "Trazer para hoje"' },
+          { tipo: 'Alternativo', nome: 'Sobrecarga sinalizada', dado: 'que a usuária sinalizou sobrecarga e ainda não fez novo registro', quando: 'a lista é calculada', entao: 'vale disposição baixa até o próximo registro, e a tela explica por que' },
+          { tipo: 'Alternativo', nome: 'Desfazer uma movimentação', dado: 'que uma tarefa ficou para amanhã', quando: 'a usuária toca em "Trazer para hoje"', entao: 'a tarefa volta para a data anterior e não é movida de novo naquele dia, nem com um registro mais baixo' },
+          { tipo: 'Alternativo', nome: 'Disposição sobe no dia', dado: 'que o reajuste moveu duas tarefas hoje, uma delas adiada antes pela usuária (HU18)', quando: 'a usuária registra uma disposição mais alta, em que as duas caberiam', entao: 'volta só a movida pelo reajuste; a adiada pela usuária continua onde ela escolheu' },
+          { tipo: 'Alternativo', nome: 'Prazo editado para hoje', dado: 'que uma tarefa foi movida pelo reajuste', quando: 'a usuária edita o prazo para hoje (HU16)', entao: 'a tarefa volta ao dia, porque prazo hoje nunca fica fora dele' },
+          { tipo: 'Exceção', nome: 'Prazo hoje ou vencido', dado: 'que uma tarefa pede mais energia do que a disposição, mas vence hoje ou já venceu', quando: 'o reajuste é aplicado', entao: 'a tarefa não é movida e fica no dia com aviso sem cobrança' },
+          { tipo: 'Exceção', nome: 'Sem registro de disposição', dado: 'que não há registro de disposição nem sobrecarga hoje', quando: 'a lista é calculada', entao: 'nada é movido: a disposição média assumida só ordena a lista' },
+          { tipo: 'Exceção', nome: 'Desfazer o que já não está movido', dado: 'que a tarefa já voltou ou foi movida de novo noutra tela', quando: 'a usuária toca em "Trazer para hoje"', entao: 'o app avisa que a tarefa já não está entre as que ficaram para amanhã e atualiza a lista, sem erro técnico' },
+          { tipo: 'Exceção', nome: 'Todas as tarefas movidas', dado: 'que todas as tarefas do dia passaram para amanhã', quando: 'a usuária abre a aba Hoje', entao: 'a tela mostra o dia livre e oferece trazer alguma de volta, sem contador nem cobrança' }
+        ],
+        pendencias: [
+          'Validar com a cliente as regras de quais tarefas saem do dia (rótulo aguarda-cliente na issue #84).',
+          'Confirmar com a cliente o gatilho: o reajuste é aplicado a cada pedido do plano, não só no instante do registro. Por isso uma tarefa cadastrada ou editada depois do registro, ou uma atrasada adiada para hoje, também pode passar para amanhã.',
+          'Medir o RNF07 no Android (até 2 s do registro à lista reajustada).'
         ]
       }
     },
@@ -2230,6 +2268,11 @@ const DADOS = {
     ],
     HU11: [
       {
+        data: '30/11/2026',
+        alteracao: 'O critério 1 passou a exigir o PIN numérico de 4 dígitos na versão inicial; a senha de pétalas ficou como evolução.',
+        motivo: 'O critério falava em 6 pétalas e contradizia o recorte numérico do MVP. O protótipo ganhou a tela de pétalas, marcada como evolução.'
+      },
+      {
         data: 'Sem data no site',
         alteracao: 'Escopo da v1 reduzido a PIN numérico; esforço de 3,0 → 1,0.',
         motivo: 'A senha de pétalas passou para entrega futura. É a única redução de escopo do MVP.'
@@ -2248,6 +2291,11 @@ const DADOS = {
       }
     ],
     HU13: [
+      {
+        data: '30/11/2026',
+        alteracao: 'Ganhou cenários Dado, Quando e Então para o caminho principal, os alternativos e as exceções, e a justificativa de usar regras no lugar de casos de uso.',
+        motivo: 'As regras não mostravam como conferir os caminhos de exceção; os cenários permitem testar o comportamento sem casos de uso detalhados.'
+      },
       {
         data: '08/11/2026',
         alteracao: 'Ganhou regras de ordenação; o critério de aceitação passou a apontar para elas.',
@@ -2275,6 +2323,11 @@ const DADOS = {
       }
     ],
     HU15: [
+      {
+        data: '30/11/2026',
+        alteracao: 'Ganhou cenários Dado, Quando e Então para o caminho principal, os alternativos e as exceções, e a justificativa de usar regras no lugar de casos de uso.',
+        motivo: 'As regras não mostravam como conferir os caminhos de exceção; os cenários permitem testar o comportamento sem casos de uso detalhados.'
+      },
       {
         data: '08/11/2026',
         alteracao: 'Ganhou regras de reajuste; o critério de aceitação passou a apontar para elas.',
