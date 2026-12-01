@@ -1,7 +1,8 @@
 // ===== Entregas e cronograma: linha do tempo e painel de fases =====
 
 (() => {
-  const { esc, url, video, tempo, abrirDialogo, botaoFechar, chipHistoria } = MC;
+  const { esc, url, video, tempo, abrirDialogo, botaoFechar, chipHistoria,
+    noMvp, noQuadro, situacaoDod, resultadoDor, validacaoCliente, ehSaude } = MC;
   const $ = (id) => document.getElementById(id);
   const dia = (iso) => Date.parse(iso + 'T00:00:00Z');
   const ini = dia(DADOS.inicioDoSemestre), fim = dia(DADOS.fimDoSemestre), total = fim - ini;
@@ -101,8 +102,9 @@
     ? '<td' + (aberto ? ' class="ph"' : '') + '>' + texto + '</td>'
     : '<td class="ph">' + vazio + '</td>';
   $('riscos').innerHTML = DADOS.riscos.map((r) => {
-    // Correções de texto registradas no histórico (correcao: true) não são efeito do risco.
-    const efeito = r.efeitoEm ? DADOS.historico[r.efeitoEm].filter((e) => !e.correcao).map((e) => e.alteracao).join(' ') : r.efeito;
+    // Correções de texto (correcao: true) e critérios completados depois
+    // (foraDoRisco: true) ficam no histórico, mas não são efeito do risco.
+    const efeito = r.efeitoEm ? DADOS.historico[r.efeitoEm].filter((e) => !e.correcao && !e.foraDoRisco).map((e) => e.alteracao).join(' ') : r.efeito;
     const trecho = r.video ? ' <a class="time mono" href="' + esc(video(r.video.id, r.video.tempo)) +
       '" target="_blank" rel="noopener" aria-label="Abrir o vídeo da reunião em ' + tempo(r.video.tempo) + '">▶ ' +
       tempo(r.video.tempo) + '</a>' : '';
@@ -114,6 +116,56 @@
       '<td><span class="tag ' + (r.aberto ? 'tcor' : 'fill') + '" style="margin: 0">' + (r.aberto ? 'Aberto' : 'Encerrado') + '</span></td>' +
       '<td>' + (ligados.length ? '<div class="rfl">' + ligados.join('') + '</div>' : '') + '</td></tr>';
   }).join('');
+
+  // ---- Execução depois do replanejamento (issue #152) -------------------
+  // Para cada história do MVP: a iteração planejada, o dia em que o PR entrou
+  // na main e os três estados da árvore (Quadro, DoD e Cliente), lidos de
+  // kanban.js, aplicacaoDod e validacaoCliente.
+  const corpoExecucao = $('execucao-historias');
+  if (corpoExecucao && DADOS.execucao) {
+    const repo = 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/';
+    const paraData = (d) => d.split('/').reverse().join('');
+    const mvp = DADOS.historias.filter(noMvp).sort((a, b) => a.iteracao - b.iteracao || a.id.localeCompare(b.id));
+    const numeroPr = (id) => (((DADOS.aplicacaoDod[id] || {}).versao || '').match(/PR #(\d+)/) || [])[1];
+    // A data mais recente entre os critérios do DoD da história.
+    const ultimaVerificacao = (id) => Object.values((DADOS.aplicacaoDod[id] || {}).criterios || {})
+      .map((c) => c.data).filter(Boolean).sort((a, b) => paraData(a).localeCompare(paraData(b))).pop();
+    corpoExecucao.innerHTML = mvp.map((h) => {
+      const q = noQuadro(h.id);
+      const pr = numeroPr(h.id);
+      const verificada = ultimaVerificacao(h.id);
+      return '<tr><td>' + chipHistoria(h) + ' ' + esc(h.nome) + '</td>' +
+        '<td>Iteração ' + h.iteracao + '</td>' +
+        '<td>' + esc(DADOS.execucao.integradaEm[h.id] || 'Sem registro') +
+          (pr ? ' · <a href="' + repo + pr + '" target="_blank" rel="noopener">PR #' + pr + '</a>' : '') + '</td>' +
+        '<td>' + (q ? esc(q.rotulo) : 'Sem issue no quadro') + '</td>' +
+        '<td>' + resultadoDor(situacaoDod(h.id)) +
+          (verificada ? '<span class="state" style="display: block">registro até ' + esc(verificada) + '</span>' : '') + '</td>' +
+        '<td>' + resultadoDor(validacaoCliente(h.id)) + '</td></tr>';
+    }).join('');
+
+    // Resumo da Iteração 7, montado da tabela para não repetir números à mão.
+    const da7 = mvp.filter((h) => h.iteracao === 7);
+    const lista = (hs) => hs.map((h) => h.id).join(', ');
+    const porDod = (s) => da7.filter((h) => situacaoDod(h.id) === s);
+    const antes = da7.filter((h) => paraData(DADOS.execucao.integradaEm[h.id] || '99999999') < '20261117');
+    const saudePendente = da7.filter((h) => ehSaude(h.id) && validacaoCliente(h.id) !== 'Validado');
+    const partes = [
+      ['Verificadas no DoD', porDod('Verificada')],
+      ['Em verificação no DoD', porDod('Em verificação')],
+      ['Reprovadas no DoD', porDod('Reprovada')],
+      ['Dependem da validação com a cliente (saúde, ainda não validadas por completo)', saudePendente]
+    ].filter(([, hs]) => hs.length);
+    $('execucao-iteracao-7').innerHTML =
+      '<li>Das ' + da7.length + ' histórias planejadas, ' + antes.length + ' já estavam integradas na main antes de 17/11/2026, e nenhuma história entrou na main durante a semana.</li>' +
+      partes.map(([rotulo, hs]) => '<li>' + rotulo + ': ' + hs.length + ' (' + esc(lista(hs)) + ').</li>').join('');
+
+    // Pedidos da validação de 25/11/2026, contados por situação.
+    const pedidos = (DADOS.pedidosCliente || {}).itens || [];
+    const conta = (s) => pedidos.filter((p) => p.situacao === s).length;
+    $('execucao-pedidos').textContent = pedidos.length + ' pedidos sobre histórias que já existem: ' +
+      conta('A implementar') + ' a implementar, ' + conta('Em decisão') + ' em decisão e ' + conta('Para depois') + ' para depois.';
+  }
 
   $('painel-fases').addEventListener('click', (e) => {
     const b = e.target.closest('[data-fase]');

@@ -11,7 +11,7 @@
 const DADOS = {
   // Iteração em andamento. Muda a cada duas semanas, junto com o cronograma
   // (cronograma, abaixo) e o estado das iterações (fases[].iteracoes).
-  iteracaoAtual: 6,
+  iteracaoAtual: 8,
 
   // Histórias que já atenderam ao DoR. Não edite: a lista é calculada no fim
   // deste arquivo a partir de aplicacaoDor. Essa prontidao e independente
@@ -80,6 +80,10 @@ const DADOS = {
   //   }
   // Um critério com admiteExcecao (hoje nenhum) aceita NÃO com
   // excecao: { autorizadaPor, risco, prazo }, os três preenchidos.
+  // atualizadoEm diz quando algum resultado mudou depois da conferência.
+  // revisoes: [{ data, texto }] registra desvio ou reavaliação com data, sem
+  // apagar o que a conferência anterior encontrou (issue #149). Aparece no
+  // detalhe da história e na lista "Desvios registrados" da página DoR e DoD.
   // A situação da história (Pronta, Pronta com exceção, Não pronta ou Não
   // conferida) é calculada no fim deste arquivo.
   aplicacaoDor: {
@@ -119,10 +123,11 @@ const DADOS = {
     },
     HU05: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '4 critérios registrados, verificáveis. O quarto, do aviso de estimativa, entrou em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Telas Hoje e Seu ciclo no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Could have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -176,6 +181,13 @@ const DADOS = {
     // Iteração 6
     HU11: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
+      revisoes: [
+        {
+          data: '30/11/2026',
+          texto: 'Reavaliação pela versão do requisito que orientou a implementação: o critério das pétalas da issue #70 e a decisão do dono do produto, registrada na mesma issue em 15/11/2026, de deixar a usuária escolher entre pétalas e numérico. O critério das pétalas era verificável e foi cumprido no PR #96, integrado em 15/11/2026. A opção numérica, entregue no mesmo PR, não tinha critério, e a nota da história ainda dizia PIN numérico na primeira versão. Nessa versão, o critério 3 não cobria tudo o que foi entregue; o SIM de 16/11/2026 foi registrado depois do desenvolvimento e não comprova prontidão antes da seleção. Os critérios foram completados em 30/11/2026 (issue #154), e o critério 3 passa a SIM a partir dessa data.'
+        }
+      ],
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
@@ -187,10 +199,11 @@ const DADOS = {
     },
     HU12: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '6 critérios registrados, verificáveis. Em 16/11/2026 eram 2; os outros 4 entraram em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Telas Criar conta e Termos de uso e Eu no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF02 se aplicam ao que a história faz.' }
@@ -198,10 +211,17 @@ const DADOS = {
     },
     HU36: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
+      revisoes: [
+        {
+          data: '30/11/2026',
+          texto: 'Desvio registrado. A HU36 entrou em desenvolvimento sem critérios de aceitação: a issue #71, criada em 14/11/2026, tinha a seção de critérios vazia, e o PR #95 foi aberto e integrado em 15/11/2026. A conferência de 16/11/2026, feita depois do desenvolvimento, deu NÃO no critério 3, e a história ficou não pronta. Não houve avaliação anterior. Como o DoR não admite exceção, ela não deveria ter entrado na iteração; o registro fica como desvio, sem aprovação retroativa. Os critérios foram escritos em 30/11/2026, e o critério 3 passa a SIM a partir dessa data. No quadro Kanban a issue continua concluída, porque lá concluída quer dizer código integrado; a verificação contra os critérios novos está no DoD.'
+        }
+      ],
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'NÃO', motivo: 'A história não tem critérios de aceitação registrados.' },
+        '3': { resultado: 'SIM', motivo: '5 critérios registrados em 30/11/2026, verificáveis: o que a tela mostra antes, confirmação pela senha e falha, dados apagados, sessões encerradas e isolamento entre contas. Em 16/11/2026 o resultado foi NÃO, porque não havia critérios.' },
         '4': { resultado: 'SIM', motivo: 'Telas Eu e Excluir conta e dados no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF02, RNF03 se aplicam ao que a história faz.' }
@@ -210,10 +230,11 @@ const DADOS = {
     // Iteração 7
     HU13: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP4.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '3 critérios registrados, verificáveis. O segundo, da disposição assumida, entrou em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Tela Hoje no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 2,7, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF06, RNF03 se aplicam ao que a história faz.' }
@@ -221,10 +242,11 @@ const DADOS = {
     },
     HU15: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP5.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis.' },
+        '3': { resultado: 'SIM', motivo: '6 critérios registrados, verificáveis. Em 16/11/2026 eram 2; os 4 das situações de prazo, adiamento, disposição sucessiva e dia sem registro entraram em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Tela Dia reajustado no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 2,7, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF07, RNF03 se aplicam ao que a história faz.' }
@@ -310,10 +332,11 @@ const DADOS = {
     // Iteração 6
     HU25: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP7.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '5 critérios registrados, verificáveis. Em 16/11/2026 era 1; os 4 dos caminhos de falha entraram em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Tela Criar conta no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,3, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
@@ -321,13 +344,33 @@ const DADOS = {
     },
     HU26: {
       conferencia: 'Verificação de 16/11/2026 no DoR revisado, a partir dos dados do site',
+      atualizadoEm: '30/11/2026',
       criterios: {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP7.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
-        '3': { resultado: 'SIM', motivo: '1 critério registrado, verificável.' },
+        '3': { resultado: 'SIM', motivo: '5 critérios registrados, verificáveis. Em 16/11/2026 era 1; os 4 dos caminhos de falha entraram em 30/11/2026.' },
         '4': { resultado: 'SIM', motivo: 'Tela Recuperar acesso no protótipo de baixa fidelidade.' },
         '5': { resultado: 'SIM', motivo: 'Should have, esforço 1,7, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 se aplicam ao que a história faz.' }
+      }
+    },
+    // Iteração 7. A HU10 entrou no MVP em 16/11/2026 e não estava na
+    // conferência daquele dia (issue #149).
+    HU10: {
+      conferencia: 'Conferência de 30/11/2026, a partir dos dados do site, depois do desenvolvimento',
+      revisoes: [
+        {
+          data: '30/11/2026',
+          texto: 'Conferência feita depois da seleção e do desenvolvimento. A HU10 entrou no MVP por decisão do grupo em 15/11/2026 (issue #121, criada em 16/11/2026) e foi implementada no PR #118, integrado em 16/11/2026, sem conferência do DoR registrada. Esta conferência mostra a documentação de 30/11/2026 e não aprova, depois do fato, a entrada da história na iteração.'
+        }
+      ],
+      criterios: {
+        '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP2.' },
+        '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
+        '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis pelas regras da história. O segundo, da provável data da próxima menstruação, entrou em 25/11/2026 e ainda não foi implementado.' },
+        '4': { resultado: 'SIM', motivo: 'Tela Seu ciclo no protótipo de baixa fidelidade, com o calendário desde 16/11/2026.' },
+        '5': { resultado: 'SIM', motivo: 'Could have, esforço 2,0, na Priorização.' },
+        '6': { resultado: 'SIM', motivo: 'RNF03: o calendário usa os dados do ciclo da própria usuária.' }
       }
     }
   },
@@ -416,7 +459,7 @@ const DADOS = {
     HU05: {
       versao: 'PR #117, commit 58e3ec6',
       criterios: {
-        '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'Critério 1 exige "modelo de cálculo validado", e o modelo não foi validado pela cliente (decisão do grupo no PR #122, aberto). Critérios 2 e 3 passam em ciclo.e2e-spec.ts (situação do ciclo, HU05).' },
+        '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'Critério 1 exige "modelo de cálculo validado", e o modelo não foi validado pela cliente (decisão do grupo no PR #122, aberto). Critérios 2 e 3 passam em ciclo.e2e-spec.ts (situação do ciclo, HU05). Critério 4, de 30/11/2026: situacao-do-ciclo.spec.tsx "mostra o dia do ciclo e a fase, identificada como estimativa", no PR #117.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: ciclo.e2e-spec.ts, "acesso exclusivo da usuária": outra conta recebe 403 e a consulta dela não mostra os dados alheios. RNF11: tinta e inkSoft sobre os fundos da situação passam de 4,5 (tema.ts).' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #117 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #117 do GitHub.' },
@@ -482,7 +525,7 @@ const DADOS = {
     HU12: {
       versao: 'PR #108, commit 28c15e4',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: consent.e2e-spec.ts "protege as rotas reais de ciclo, sintomas e disposição até o aceite". Critério 2: apps/api/src/modules/consent/termos.ts traz a finalidade de conta, ciclo, sintomas e disposição, e tarefas.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Critério 1: consent.e2e-spec.ts "protege as rotas reais de ciclo, sintomas e disposição até o aceite". Critério 2: apps/api/src/modules/consent/termos.ts traz a finalidade de conta, ciclo, sintomas e disposição, e tarefas. Reconferido em 30/11/2026 com os critérios novos, nos testes do PR #108: 3, "mostra os termos sem exigir conta" e "permite reler o mesmo texto depois do aceite sem alterar o consentimento"; 4, "recusa o aceite de uma versão que não é a vigente"; 5, "bloqueia a gravação de dado sensível até o aceite" e, por inspeção, o botão "Agora não, sair" de termos.tsx; 6, "repetir o aceite preserva o registro existente".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: consent.e2e-spec.ts "bloqueia a gravação de dado sensível até o aceite" e "recusa o aceite de uma versão que não é a vigente". RNF11: cores de tema.ts documentadas acima de 4,5:1.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #108 com o CI verde e docs/qualidade/hu12-termos-de-uso.md na main.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -491,9 +534,9 @@ const DADOS = {
       }
     },
     HU36: {
-      versao: 'PR #95, commit d5a6404',
+      versao: 'PR #95, commit d5a6404. A lista de tabelas do teste de exclusão foi conferida na main em c257a42, em 30/11/2026.',
       criterios: {
-        '1': { resultado: 'Reprovado', data: '16/11/2026', evidencia: 'A história não tem critérios de aceitação registrados em dados.js; não há o que conferir. A exclusão em si está coberta por exclusao-conta.e2e-spec.ts.' },
+        '1': { resultado: 'Aprovado', data: '30/11/2026', evidencia: 'Reprovado em 16/11/2026, porque não havia critérios. Conferido em 30/11/2026 com os critérios escritos nesse dia: 1, por inspeção, excluir-conta.tsx e textos.excluirConta (o que é apagado, "Não há como desfazer" e "Voltar, quero manter minha conta"); 2, exclusao-conta.e2e-spec.ts "com a senha errada responde 401 e não apaga nada" e "recusa corpo inválido com 400 e não apaga nada"; 3, "nenhuma linha da usuária sobra em …" para cada tabela (16 na main) e a revogação do aceite antes de apagar em ExclusaoContaService, que o e2e não consegue observar (PR #95); 4, "o access token usado perde o acesso na hora", "o refresh token antigo não renova a sessão", "a conta não entra mais com a senha", "o mesmo e-mail cria uma conta nova, sem histórico" e, por inspeção, encerrarLocalmente leva à tela de entrada; 5, "a exclusão de A deixa B intacta".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: exclusao-conta.e2e-spec.ts "nenhuma linha da usuária sobra em …" (cascata) e revogação do aceite. RNF03: "a exclusão de A deixa B intacta". RNF11: cores de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #95 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -504,7 +547,7 @@ const DADOS = {
     HU13: {
       versao: 'PR #110, commit 05b7c5b',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Ordem pelas regras da história em recomendacao.e2e-spec.ts (\'ordena pelos grupos e pelos desempates\', \'sem registro, disposição média\', \'inclui as atrasadas…\'). O critério de tempo fica fora.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Ordem pelas regras da história em recomendacao.e2e-spec.ts (\'ordena pelos grupos e pelos desempates\', \'sem registro, disposição média\', \'inclui as atrasadas…\'). O critério de tempo fica fora. Critério 2, de 30/11/2026, nos testes do PR #110: \'sem registro no dia, assume disposição média\' e plano-do-dia.spec.tsx \'avisa quando a disposição foi assumida como média, sem registro no dia\'; que a média não dispara o reajuste está em reajuste.e2e-spec.ts \'sem registro de disposição no dia, nada se move\' (PR #114).' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: recomendacao.e2e-spec.ts \'traz só as tarefas e a disposição da própria usuária\'. RNF11: plum, ink e inkSoft sobre branco e blush, de 4,54 a 13,98 (tema.ts). RNF06 fora.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #110 com o CI verde e docs/qualidade/hu13-recomendar-tarefas.md na main.' },
         '4': { resultado: 'Aprovado', revisor: 'Arthur Palhares', data: '16/11/2026', evidencia: 'Aprovação no PR #110 do GitHub.' },
@@ -515,7 +558,7 @@ const DADOS = {
     HU15: {
       versao: 'PR #114, commit 2ec901c',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'reajuste.e2e-spec.ts: passa para amanhã com o mesmo prazo; prazo hoje ou vencido não sai; desfazer; volta quando a disposição sobe. O critério de tempo fica fora.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'reajuste.e2e-spec.ts: passa para amanhã com o mesmo prazo; prazo hoje ou vencido não sai; desfazer; volta quando a disposição sobe. O critério de tempo fica fora. Reconferido em 30/11/2026 com os critérios novos, nos testes do PR #114: \'prazo hoje ou vencido nunca sai do dia…\'; \'a adiada pela usuária (HU18) não volta\' e \'a movida pelo reajuste e depois adiada pela usuária não volta\'; \'voltam as movidas hoje que agora cabem…\', \'a tarefa volta para hoje e não sai de novo, nem com um registro mais baixo\' e \'pedir o plano de novo… não move nem registra nada a mais\'; \'sem registro de disposição no dia, nada se move\'.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: reajuste.e2e-spec.ts \'o registro de uma conta não move as tarefas de outra\' e \'outra conta não vê nem desfaz a movida\'. RNF11 pelos tokens de tema.ts (≥4,54). RNF07 fora.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #114 com o CI verde e docs/qualidade/hu15-reajustar-recomendacao.md na main.' },
         '4': { resultado: 'Aprovado', revisor: 'Luana Carvalho', data: '16/11/2026', evidencia: 'Aprovação no PR #114 do GitHub.' },
@@ -603,7 +646,7 @@ const DADOS = {
     HU25: {
       versao: 'PR #57, commit 156e7df',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/auth.e2e-spec.ts "cadastra e entra de novo depois de sair".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/auth.e2e-spec.ts "cadastra e entra de novo depois de sair". Reconferido em 30/11/2026 com os critérios novos, nos testes do PR #57: 2, "recusa e-mail já cadastrado"; 3, "valida o corpo do cadastro"; 4, "responde igual para senha errada e e-mail inexistente"; 5, "cadastra e entra de novo depois de sair", em que o refresh da sessão encerrada recebe 401.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: auth.e2e-spec.ts "exige token nas rotas privadas" e "renova o token e revoga a família quando um refresh é reutilizado". RNF11: cores de apps/app/src/ui/tema.ts, combinações de texto documentadas acima de 4,5:1.' },
         '3': { resultado: 'Aprovado', data: '14/11/2026', evidencia: 'PR #57 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '14/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -614,7 +657,7 @@ const DADOS = {
     HU26: {
       versao: 'PR #97, commit a078510',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/recuperacao.e2e-spec.ts "devolve a mesma conta, com o histórico, a quem confirma o código".' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'apps/api/test/recuperacao.e2e-spec.ts "devolve a mesma conta, com o histórico, a quem confirma o código". Reconferido em 30/11/2026 com os critérios novos, nos testes do PR #97: 2, "responde 202 sem enviar e-mail quando a conta não existe"; 3, bloco "códigos recusados" e RECUPERACAO_VALIDADE_MINUTOS = 15 em recuperacao.service.ts; 4, "devolve a mesma conta…", em que a senha antiga e a sessão antiga recebem 401; 5, "não deixa o código de uma conta valer para outra" e "conta as tentativas erradas de cada conta separadamente".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: recuperacao.e2e-spec.ts "não deixa o código de uma conta valer para outra" e "conta as tentativas erradas de cada conta separadamente". RNF11: cores de tema.ts documentadas acima de 4,5:1.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #97 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -1023,10 +1066,11 @@ const DADOS = {
       criterios: [
         'A consulta apresenta a fase estimada entre menstrual, folicular, ovulatória e lútea somente quando houver entradas suficientes, pelo modelo de cálculo proposto pela equipe e sempre identificada como estimativa, conforme as regras desta história.',
         'Quando não for possível estimar, a consulta informa fase não estimada e o motivo, sem atribuir uma fase por padrão.',
-        'A alteração das entradas de HU06 ou HU07 deve atualizar a consulta, sem manter uma estimativa baseada nos dados anteriores.'
+        'A alteração das entradas de HU06 ou HU07 deve atualizar a consulta, sem manter uma estimativa baseada nos dados anteriores.',
+        'Toda fase apresentada deve vir com o aviso de que é uma estimativa a partir do que a usuária informou, e não um diagnóstico.'
       ],
       regras: {
-        situacao: 'Modelo proposto pela equipe e implementado por decisão do grupo em 15/11/2026 (PR #117), com validação da cliente pendente.',
+        situacao: 'Modelo proposto pela equipe e implementado por decisão do grupo em 15/11/2026 (PR #117). O modelo ainda não teve revisão clínica: até a Dra. Cláudia revisar o método, os limites de cada fase e as durações aceitas, o resultado é uma estimativa da equipe e não é tratado como validado clinicamente, nem no app nem no site.',
         itens: [
           'HU06 fornece a data mais recente de início da menstruação que não esteja no futuro; HU07 fornece a duração média em dias ou a indicação de irregularidade. Essas histórias registram entradas, e o cálculo pertence a HU05.',
           'O dia do ciclo é a diferença em dias de calendário local entre hoje e a data de início, mais um: o início é o dia 1. Não usar horas decorridas para contar dias.',
@@ -1169,10 +1213,27 @@ const DADOS = {
       iteracao: 6,
       nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
+      relacionadas: ['HU25', 'HU26'],
       criterios: [
-        'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
-        'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado (RNF03).'
-      ]
+        'O PIN de pétalas deve apresentar 6 pétalas selecionáveis e ser formado pela sequência de 4 toques, com repetição permitida (RNF09).',
+        'Ao definir o PIN, a usuária deve poder escolher o numérico de 4 dígitos no lugar das pétalas e trocar de tipo depois, na aba Conta. A sequência de um tipo não vale no outro.',
+        'Definir, trocar ou remover o PIN deve exigir a senha da conta. Com a senha errada, nada muda.',
+        'Com o PIN ativo, o app só deve abrir depois de a usuária digitá-lo. O PIN errado mostra uma mensagem sem cobrança e sem contador de tentativas; depois de 5 erros seguidos, o PIN fica bloqueado por 15 minutos, e "Esqueci meu PIN" leva de volta à entrada com e-mail e senha.',
+        'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado, e o PIN de uma conta não destrava outra (RNF03).'
+      ],
+      regras: {
+        situacao: 'Critérios completados em 30/11/2026 (issues #144 e #154) com a versão que orientou a implementação: o critério das pétalas, na issue #70, e a decisão do dono do produto, registrada na mesma issue em 15/11/2026, de deixar a usuária escolher entre pétalas e numérico. O PR #96 implementou essa versão no mesmo dia. Desenhar a própria flor, pedido da cliente em 25/11/2026, fica para depois.',
+        itens: [
+          'O PIN é uma trava a mais, além do e-mail e da senha: a usuária ativa, troca ou remove na aba Conta.',
+          'Pétalas: 6 pétalas e 4 toques, 1.296 combinações. Numérico: 4 dígitos de 0 a 9, 10.000 combinações. Nos dois tipos, um valor pode se repetir.',
+          'Ao definir, a usuária digita o PIN duas vezes. Se as duas não forem iguais, escolhe de novo.',
+          'O servidor guarda só o hash do PIN, junto com o tipo, e nenhuma resposta da API devolve esse hash.',
+          'Cinco erros seguidos bloqueiam por 15 minutos, até para o PIN certo. Um acerto zera a contagem, e trocar o PIN ou o tipo, com a senha, encerra o bloqueio.'
+        ],
+        pendencias: [
+          'O tamanho do PIN numérico ainda precisa da validação da equipe (comentário em packages/shared/src/pin.ts, na main).'
+        ]
+      }
     },
     {
       id: 'HU12',
@@ -1186,9 +1247,14 @@ const DADOS = {
       iteracao: 6,
       nota: 'Pré-condição legal (LGPD) para coletar qualquer dado.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
+      relacionadas: ['HU25', 'HU36'],
       criterios: [
         'Nenhum dado de ciclo, sintoma ou disposição pode ser salvo antes do aceite dos termos (RNF02).',
-        'Os termos só serão considerados completos quando descreverem a finalidade de cada tipo de dado (RNF02).'
+        'Os termos só serão considerados completos quando descreverem a finalidade de cada tipo de dado (RNF02).',
+        'Os termos devem poder ser lidos antes do aceite e relidos depois, na aba Conta, sem alterar o aceite.',
+        'O aceite deve valer só para a versão vigente dos termos. O aceite de outra versão é recusado, e a usuária é levada a ler a versão atual.',
+        'Sem aceitar, a usuária deve poder sair sem que nada seja gravado. A tentativa de gravar um dado de saúde sem o aceite recebe uma mensagem sem cobrança que leva aos termos.',
+        'Repetir o aceite deve preservar o registro do aceite que já existe.'
       ]
     },
     {
@@ -1203,7 +1269,27 @@ const DADOS = {
       iteracao: 6,
       nota: 'Direito legal da titular (LGPD, art. 18).',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
-      criterios: []
+      relacionadas: ['HU12', 'HU25'],
+      criterios: [
+        'Antes de excluir, a tela deve dizer o que será apagado e que não há como desfazer, e deve oferecer a opção de voltar e manter a conta.',
+        'A exclusão só deve acontecer depois de a usuária confirmar com a senha da conta. Com a senha errada, ou se o pedido falhar, nada é apagado, e a tela mostra uma mensagem sem culpa para tentar de novo.',
+        'Depois da confirmação, nenhum dado da usuária deve sobrar: conta, ciclo, sintomas e disposição, tarefas e o histórico delas, e os demais registros. O consentimento dado no aceite dos termos é revogado e apagado junto (RNF02).',
+        'Depois da confirmação, todas as sessões da conta devem perder o acesso na hora, e o app volta à tela de entrada. A conta não entra mais com a senha, e o mesmo e-mail só cria uma conta nova, sem histórico.',
+        'Uma conta só deve poder excluir a si mesma: a exclusão não altera os dados nem as sessões de outra conta (RNF03).'
+      ],
+      regras: {
+        situacao: 'Critérios escritos em 30/11/2026 (issues #144 e #154), depois da implementação no PR #95, integrado em 15/11/2026. Eles registram o que as tarefas da issue #71 pediam e o que o PR #95 decidiu: confirmação pela senha, exclusão numa única transação e fim das sessões. Na conferência do DoR de 16/11/2026 a história estava não pronta, porque não tinha critérios.',
+        itens: [
+          'A exclusão não depende do aceite dos termos: quem não aceitou também pode excluir.',
+          'Tudo acontece numa única transação: o aceite é revogado, os tokens de renovação, que não têm chave estrangeira, são apagados, e a conta sai com todos os dados ligados a ela, em cascata. Se uma etapa falhar, nada é apagado.',
+          'A exclusão é definitiva: não há período de arrependimento nem cópia guardada.',
+          'A rota não recebe identificador: a conta excluída é sempre a da sessão (RNF03).',
+          'Toda tabela nova com dados da usuária entra na exclusão e ganha um caso no teste de exclusão (regra transversal da issue #71).'
+        ],
+        pendencias: [
+          'Depois de excluir, o app volta à tela de entrada sem uma mensagem de que a exclusão terminou. A equipe precisa decidir se mostra essa confirmação.'
+        ]
+      }
     },
     {
       id: 'HU13',
@@ -1220,6 +1306,7 @@ const DADOS = {
       relacionadas: ['HU04', 'HU15', 'HU17', 'HU18'],
       criterios: [
         'A recomendação só será considerada correta quando as tarefas do dia aparecerem na ordem definida pelas regras de negócio desta história.',
+        'Sem registro de disposição no dia, a recomendação deve assumir disposição média, e a tela deve avisar que a disposição não foi registrada e que por isso foi considerada média, com o convite para registrar. A média assumida não conta como disposição declarada pela usuária nem dispara o reajuste da HU15.',
         'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. O resultado é condição obrigatória de aceite da HU13.'
       ],
       regras: {
@@ -1230,9 +1317,12 @@ const DADOS = {
           'Entram na recomendação as tarefas não concluídas com data planejada até hoje. A data planejada nasce no dia do cadastro e só muda pelo adiamento (HU18) ou pelo reajuste (HU15).',
           'As tarefas formam três grupos, nesta ordem: (1) prazo hoje ou vencido; (2) energia necessária menor ou igual à disposição; (3) energia necessária acima da disposição.',
           'Dentro de cada grupo vale a primeira diferença: prazo mais próximo, prioridade maior, energia necessária menor, cadastro mais antigo.',
-          'A disposição considerada é a do registro mais recente do dia (HU04). Sem registro no dia, o cálculo assume média.',
+          'A disposição considerada é a do registro mais recente do dia (HU04). Sem registro no dia, o cálculo assume média, e a tela diz isso à usuária: "Você ainda não registrou sua disposição hoje, então consideramos média."',
           'Tarefa urgente acima da disposição continua no grupo 1, com aviso sem cobrança de que pode ser adiada (HU18).',
           'A fase do ciclo não entra no cálculo no MVP: o ciclo influencia a ordem pela disposição que a usuária registra. O uso direto da fase é hipótese a validar com a cliente.'
+        ],
+        pendencias: [
+          'Testar com uma usuária representativa se o aviso de disposição assumida é compreensível. O teste com a Daniela Soares não cobriu a ordem da recomendação nem esse aviso.'
         ]
       }
     },
@@ -1268,6 +1358,10 @@ const DADOS = {
       relacionadas: ['HU02', 'HU04', 'HU13', 'HU18'],
       criterios: [
         'O ajuste só será considerado feito quando as tarefas que ficam no dia e as que passam para o dia seguinte seguirem as regras de negócio desta história, com o prazo inalterado.',
+        'Tarefa com prazo hoje ou vencido nunca deve passar para o dia seguinte: continua no dia, com o aviso sem cobrança.',
+        'Tarefa que a usuária adiou (HU18) não deve ser trazida de volta pelo reajuste, nem a que o reajuste moveu e a usuária adiou depois.',
+        'Com mudanças sucessivas de disposição no mesmo dia, deve valer o registro mais recente: se a disposição sobe, as tarefas movidas hoje que agora cabem voltam para hoje; se cai, as que não cabem passam para amanhã. A tarefa que a usuária trouxe de volta não sai de novo naquele dia, e pedir o plano de novo não move nada a mais.',
+        'Sem registro de disposição no dia, nenhuma tarefa deve ser movida.',
         'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. O resultado é condição obrigatória de aceite da HU15.'
       ],
       regras: {
@@ -1280,6 +1374,8 @@ const DADOS = {
           'Tarefa com prazo hoje ou vencido nunca é movida: continua no dia, com aviso sem cobrança.',
           'A usuária pode desfazer cada movimentação no mesmo dia; a tarefa desfeita não é movida de novo naquele dia.',
           'Se a disposição subir no mesmo dia, as tarefas movidas hoje pelo reajuste que agora cabem voltam para hoje. As adiadas pela usuária (HU18) não voltam.',
+          'A correção do registro vigente (HU04) também reajusta a lista. Sem registro no dia, a média assumida pela HU13 só ordena: nada é movido.',
+          'A tarefa desfeita pela usuária pode ser movida de novo no dia seguinte. A movida cujo prazo passa a ser hoje, por edição (HU16), volta para o dia, com o aviso.',
           'O reajuste não gera contador de falhas nem mensagem de cobrança.'
         ]
       }
@@ -1519,8 +1615,13 @@ const DADOS = {
       iteracao: 6,
       nota: 'Pré-requisito estrutural de todo o produto.',
       esforco: { esforco: 2, complexidade: 1, lacuna: 1, consolidado: '1,3' },
+      relacionadas: ['HU12', 'HU26'],
       criterios: [
-        'A conta só será considerada criada quando a usuária conseguir entrar nela novamente após sair.'
+        'A conta só será considerada criada quando a usuária conseguir entrar nela novamente após sair.',
+        'O cadastro com um e-mail que já tem conta deve ser recusado com a sugestão de entrar, sem criar outra conta.',
+        'E-mail inválido ou senha com menos de 8 caracteres devem ser recusados, com os campos a conferir destacados.',
+        'Na entrada, a senha errada e o e-mail sem conta devem receber a mesma mensagem, sem revelar se o e-mail tem conta.',
+        'Sair deve encerrar a sessão: o token de renovação daquela sessão deixa de valer (RNF03).'
       ]
     },
     {
@@ -1535,8 +1636,13 @@ const DADOS = {
       iteracao: 6,
       nota: 'Evita o beco sem saída do PIN esquecido.',
       esforco: { esforco: 2, complexidade: 2, lacuna: 1, consolidado: '1,7' },
+      relacionadas: ['HU11', 'HU25'],
       criterios: [
-        'A recuperação só será considerada concluída quando a usuária voltar a acessar a própria conta, com o histórico preservado, sem criar uma conta nova.'
+        'A recuperação só será considerada concluída quando a usuária voltar a acessar a própria conta, com o histórico preservado, sem criar uma conta nova.',
+        'O pedido de código deve ter a mesma resposta para e-mail com e sem conta, sem revelar se o e-mail está cadastrado.',
+        'O código de 6 dígitos vai por e-mail e deve valer por 15 minutos e por 5 tentativas. Código errado, vencido, já usado, esgotado ou substituído por um novo é recusado com uma mensagem sem culpa, que orienta a pedir outro.',
+        'Depois da nova senha, a senha antiga deve deixar de valer, e as sessões abertas antes deixam de renovar.',
+        'O código de uma conta não deve valer para outra, e as tentativas erradas de uma conta não contam para outra (RNF03).'
       ]
     },
     {
@@ -1958,6 +2064,11 @@ const DADOS = {
         data: '16/11/2026',
         alteracao: 'Critério 1 e regra do modelo: a fase passa a ser estimada pelo modelo proposto pela equipe, sempre como estimativa, em vez de modelo pendente.',
         motivo: 'Decisão do grupo em 15/11/2026, por causa do prazo até a homologação; a cliente valida o modelo depois. Registrada na issue #82.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Critério incluído: toda fase apresentada traz o aviso de que é estimativa, e não diagnóstico. A situação passa a dizer que o modelo não tem revisão clínica e não é tratado como validado.',
+        motivo: 'Issue #144: o modelo e os limites dele precisam da avaliação da cliente antes de o resultado ser tratado como validado clinicamente. O aviso já estava no PR #117 (textos.ts, ciclo.situacao.estimativa).'
       }
     ],
     HU06: [
@@ -2033,6 +2144,20 @@ const DADOS = {
         correcao: true,
         alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
         motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
+      },
+      {
+        data: '30/11/2026',
+        // Critérios completados pelas issues do professor, não efeito do risco.
+        foraDoRisco: true,
+        alteracao: 'Critérios de 2 para 5 e regras incluídas: escolha entre pétalas e numérico, senha para definir, trocar ou remover, trava ao abrir o app, bloqueio por tentativas e "Esqueci meu PIN".',
+        motivo: 'Issues #144 e #154: o critério das pétalas convivia com a nota de PIN numérico, e faltavam os caminhos de falha. Os critérios seguem a decisão do dono do produto de 15/11/2026 na issue #70, que orientou o PR #96.'
+      }
+    ],
+    HU12: [
+      {
+        data: '30/11/2026',
+        alteracao: 'Critérios de 2 para 6: leitura antes e depois do aceite, versão vigente, saída sem aceitar e aceite repetido.',
+        motivo: 'Issue #154: completar o aceite dos termos com os caminhos de falha. Os comportamentos estão nos testes do PR #108 (consent.e2e-spec.ts).'
       }
     ],
     HU13: [
@@ -2055,6 +2180,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Critério incluído: sem registro de disposição no dia, a recomendação assume média e a tela avisa que a disposição não foi registrada.',
+        motivo: 'Issue #144: a média é uma hipótese do sistema e não pode parecer disposição declarada pela usuária. O aviso já estava no PR #110 (plano-do-dia.spec.tsx, "avisa quando a disposição foi assumida como média, sem registro no dia").'
       }
     ],
     HU15: [
@@ -2077,6 +2207,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Critérios incluídos para prazo hoje ou vencido, tarefa adiada pela usuária, mudanças sucessivas de disposição e dia sem registro.',
+        motivo: 'Issue #144: essas situações afetam a confiança da usuária no planejamento. Os comportamentos estão nos testes do PR #114 (reajuste.e2e-spec.ts).'
       }
     ],
     HU17: [
@@ -2162,6 +2297,13 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '30/11/2026',
+        // Critérios completados pelas issues do professor, não efeito do risco.
+        foraDoRisco: true,
+        alteracao: 'Critérios de 1 para 5: resposta igual para e-mail sem conta, validade e tentativas do código, fim da senha e das sessões antigas e isolamento entre contas.',
+        motivo: 'Issue #154: completar a recuperação com os caminhos de falha. Os comportamentos estão nos testes do PR #97 (recuperacao.e2e-spec.ts).'
       }
     ],
     HU28: [
@@ -2232,6 +2374,13 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Fora do MVP → no MVP.',
         motivo: 'Direito legal da titular (LGPD, art. 18), contrapartida do consentimento.'
+      },
+      {
+        data: '30/11/2026',
+        // Critérios completados pelas issues do professor, não efeito do risco.
+        foraDoRisco: true,
+        alteracao: 'Ganhou 5 critérios de aceitação e regras: o que a tela mostra antes, confirmação pela senha, falha sem apagar nada, o que acontece com a conta, os dados e as sessões, e isolamento entre contas.',
+        motivo: 'Issues #144 e #154: a história foi implementada no PR #95 (15/11/2026) sem critérios registrados. Os critérios escrevem o comportamento das tarefas da issue #71 e das decisões do PR #95, sem mudar o que foi entregue.'
       }
     ],
     RNF04: [
@@ -2277,6 +2426,11 @@ const DADOS = {
         data: '12/11/2026',
         alteracao: 'Incluído vínculo com RNF03 para proteger os fluxos de dados da história.',
         motivo: 'Issue #39, em conjunto com #37: cobertura única no cadastro, sem duplicar critérios nem registrar aprovação do produto.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Critérios de 1 para 5: e-mail já cadastrado, campos inválidos, mensagem igual para senha errada e e-mail sem conta, e fim da sessão ao sair.',
+        motivo: 'Issue #154: completar o cadastro com os caminhos de falha. Os comportamentos estão nos testes do PR #57 (auth.e2e-spec.ts).'
       }
     ],
     HU24: [
@@ -2879,7 +3033,7 @@ const DADOS = {
           nome: 'Iteração 6',
           numero: 6,
           periodo: '03/11 a 16/11/2026',
-          estado: 'Iteração atual',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o primeiro incremento.',
           nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
@@ -2904,14 +3058,13 @@ const DADOS = {
             { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
             { tipo: 'PR #119', titulo: 'HU01: consultar sintomas comuns da fase', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/119' },
             { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
-          ],
-          atual: true
+          ]
         },
         {
           nome: 'Iteração 7',
           numero: 7,
           periodo: '17/11 a 23/11/2026',
-          estado: 'Prevista',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o segundo incremento.',
           nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
           evidencias: []
@@ -2942,10 +3095,11 @@ const DADOS = {
           nome: 'Iteração 8',
           numero: 8,
           periodo: '24/11 a 30/11/2026',
-          estado: 'Prevista',
+          estado: 'Iteração atual',
           objetivo: 'Publicar o MVP, homologá-lo e fechar a entrega.',
           nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026.',
-          evidencias: []
+          evidencias: [],
+          atual: true
         }
       ]
     }
@@ -3017,9 +3171,42 @@ const DADOS = {
       historias: ['HU13', 'HU15'],
       rnfs: []
     },
-    { risco: 'Isolamento dos dados de cada usuária', aberto: true, historias: [], rnfs: ['RNF03'] },
-    { risco: 'Escolhas de arquitetura', aberto: true, historias: [], rnfs: [] }
+    {
+      risco: 'Isolamento dos dados de cada usuária',
+      quando: 'Elaboração e Construção: regra do design de arquitetura de 13/11/2026 e teste de acesso negado em cada módulo da API',
+      resultado: 'A identidade vem sempre do token, nunca de um id enviado pelo app, e a sessão de outra conta recebe acesso negado nos testes de todas as histórias do MVP',
+      efeito: 'RNF03 verificado no critério 2 do DoD de cada história do MVP que manipula dados da usuária, com o teste da sessão de outra conta. Falta: os testes cobrem a API; o que fica guardado no aparelho, como os tokens no SecureStore, não tem teste nem ensaio registrado',
+      aberto: true,
+      historias: [],
+      rnfs: ['RNF03']
+    },
+    {
+      risco: 'Escolhas de arquitetura',
+      quando: 'Elaboração: design de arquitetura de 13/11/2026 (docs/plans, na main), com as decisões e as alternativas descartadas. Construção: esqueleto, CI e hospedagem (PRs #57 e #90)',
+      resultado: 'Monorepo com monólito modular, NestJS e PostgreSQL na API e Expo no app Android. A API roda no plano gratuito do Render, que desliga depois de 15 minutos sem uso e leva perto de um minuto para acordar; um monitor a chama a cada 5 minutos',
+      efeito: 'Falta: os tempos de resposta (RNF06, RNF07 e RNF08) não foram medidos, então o efeito da hospedagem neles é desconhecido, e o app não foi ensaiado em aparelho Android físico (RNF10): a matriz de suporte ainda não tem aparelhos',
+      aberto: true,
+      historias: [],
+      rnfs: ['RNF06', 'RNF07', 'RNF08', 'RNF10']
+    }
   ],
+
+  // Execução depois do replanejamento de 16/11/2026 (página Entregas e
+  // cronograma, issue #152). integradaEm é o dia, no horário de Brasília, em
+  // que o PR de cada história do MVP entrou na main; o número do PR vem da
+  // versão registrada no DoD. Quadro, DoD e Cliente não ficam aqui: a página lê
+  // de kanban.js, aplicacaoDod e validacaoCliente, para não repetir.
+  execucao: {
+    atualizadoEm: '30/11/2026',
+    integradaEm: {
+      HU25: '13/11/2026',
+      HU06: '15/11/2026', HU07: '15/11/2026', HU36: '15/11/2026', HU11: '15/11/2026', HU26: '15/11/2026',
+      HU17: '15/11/2026', HU04: '15/11/2026', HU18: '15/11/2026', HU21: '15/11/2026', HU12: '15/11/2026',
+      HU28: '15/11/2026', HU16: '15/11/2026', HU19: '15/11/2026', HU13: '15/11/2026', HU15: '15/11/2026',
+      HU02: '16/11/2026', HU20: '16/11/2026', HU22: '16/11/2026', HU05: '16/11/2026', HU10: '16/11/2026',
+      HU01: '16/11/2026', HU09: '16/11/2026'
+    }
+  },
 
   // Período da linha do tempo do cronograma.
   inicioDoSemestre: '2026-08-11',
