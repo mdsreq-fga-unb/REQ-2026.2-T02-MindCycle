@@ -905,55 +905,89 @@ export const textos = {
     medicacoes: 'Medicações',
     diagnosticos: 'Diagnósticos',
   },
-  // HU31. Sem pontuação, ranking nem linguagem de desempenho (DoD critério 5).
+  // HU31. Compara de dois a quatro meses. Sem pontuação, ranking nem linguagem
+  // de desempenho (DoD critério 5): as frases dizem só a diferença.
   comparacaoMensal: {
-    titulo: 'Comparação de meses',
-    subtitulo: 'Compare dois meses encerrados.',
-    mesA: 'Mês A',
-    mesB: 'Mês B',
+    titulo: 'Seus meses lado a lado',
+    rotulo: 'Comparação de meses',
+    subtitulo: 'Cada barra traz o nome do mês. Toque no × para tirar um mês.',
     mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
-    mesAnterior: '‹',
-    proximoMes: '›',
-    mesesIguais: 'Escolha dois meses diferentes para comparar.',
+    nomeMes: (mes: number) => MESES[mes - 1]!,
+    tirar: (nome: string) => `Tirar ${nome.toLowerCase()} da comparação`,
+    adicionar: '+ Adicionar mês',
+    adicionarLido: 'Adicionar um mês à comparação',
+    folha: {
+      titulo: 'Adicionar mês',
+      dica: 'Os meses já escolhidos ficam marcados. O mês atual ainda não terminou.',
+      anoAnterior: 'Ano anterior',
+      proximoAno: 'Próximo ano',
+      escolhido: (nome: string) => `${nome}, já está na comparação`,
+      futuro: (nome: string) => `${nome}, ainda não terminou`,
+      fechar: 'Fechar',
+    },
     carregando: 'Montando a comparação...',
-    semDados: 'Sem registro.',
+    semRegistro: 'sem registro',
+    lido: (nome: string, valor: string) => `${nome}: ${valor}`,
+    // `quantidade` já vem com a unidade: "4 dias", "2 tarefas".
+    frase: (tipo: 'mais' | 'menos' | 'igual', quantidade: string, atual: string, anterior: string) =>
+      tipo === 'igual'
+        ? `${atual} e ${anterior.toLowerCase()} ficaram iguais.`
+        : `${atual} teve ${quantidade} a ${tipo} que ${anterior.toLowerCase()}.`,
+    registros: { titulo: 'Dias com registro', unidade: (n: number) => (n === 1 ? '1 dia' : `${n} dias`) },
     ciclo: {
       titulo: 'Ciclo',
-      resumo: (n: number) =>
-        n === 1 ? '1 início de menstruação' : `${n} inícios de menstruação`,
+      dica: 'Dias entre um início de menstruação e o seguinte.',
+      inicios: (datas: string) => `Inícios: ${datas}.`,
+      unidade: (n: number) => `${n} dias`,
     },
-    checkins: {
-      titulo: 'Sintomas e disposição',
-      resumo: (dias: number, semSintomas: number) => {
-        const com = dias === 1 ? '1 dia com registro' : `${dias} dias com registro`;
-        return semSintomas > 0 ? `${com}, ${semSintomas} sem sintomas` : com;
-      },
+    tarefas: { titulo: 'Tarefas concluídas', unidade: (n: number) => (n === 1 ? '1 tarefa' : `${n} tarefas`) },
+    sintomas: {
+      titulo: 'Sintomas',
+      dica: 'Os que mais apareceram, em dias.',
+      unidade: (n: number) => (n === 1 ? '1 dia' : `${n} dias`),
+      nenhum: 'Nenhum sintoma registrado nesses meses.',
     },
-    tarefas: {
-      titulo: 'Tarefas concluídas',
-      resumo: (n: number) =>
-        n === 1 ? '1 tarefa concluída' : `${n} tarefas concluídas`,
-    },
-    atividades: {
-      titulo: 'Atividades de acolhimento',
-      resumo: (n: number) => (n === 1 ? '1 atividade' : `${n} atividades`),
+    acolhimento: {
+      titulo: 'Acolhimento',
+      unidade: (n: number) => (n === 1 ? '1 momento' : `${n} momentos`),
     },
     voltar: 'Voltar',
   },
-  // HU23. Resumo do mês sem pontuação nem cobrança: o que a usuária registrou,
-  // sem comparação com outros meses ou avaliação de desempenho.
+  // HU23. Resumo do mês sem pontuação: o que a usuária registrou e, em frases
+  // neutras, como isso se compara aos meses anteriores (só a diferença).
   retrospectivaMensal: {
     titulo: 'Retrospectiva mensal',
-    subtitulo: 'Um resumo do mês, pelo que você registrou.',
+    rotulo: 'Sua retrospectiva',
     mes: (ano: number, mes: number) => `${MESES[mes - 1]} de ${ano}`,
-    mesAnterior: 'Mês anterior',
-    proximoMes: 'Próximo mês',
+    nomeMes: (mes: number) => MESES[mes - 1]!,
+    mesCurto: (mes: number) => MESES[mes - 1]!.slice(0, 3).toLowerCase(),
+    anterior: (mes: number) => `‹ ${MESES[mes - 1]}`,
+    proximo: (mes: number) => `${MESES[mes - 1]} ›`,
+    irPara: (ano: number, mes: number) => `Ver ${MESES[mes - 1]!.toLowerCase()} de ${ano}`,
     carregando: 'Montando sua retrospectiva...',
     semDados: 'Nenhum registro encontrado neste mês.',
+    destaques: {
+      titulo: 'Seu mês em números',
+      registros: 'dias com registro',
+      ciclo: 'dias de ciclo',
+      tarefas: 'tarefas concluídas',
+      acolhimento: 'momentos de acolhimento',
+      semInicio: 'sem início neste mês',
+      comparado: (tipo: 'mais' | 'menos' | 'igual', n: number, mesAnterior: string) =>
+        tipo === 'igual'
+          ? `igual a ${mesAnterior.toLowerCase()}`
+          : `${n} a ${tipo} que em ${mesAnterior.toLowerCase()}`,
+      media: (n: number) => `sua média é ${n} dias`,
+    },
     ciclo: {
       titulo: 'Ciclo',
       vazio: 'Nenhum início de menstruação registrado neste mês.',
-      inicio: (data: string) => `Iniciou em ${data}`,
+      inicio: (data: string) => `Começou em ${data}`,
+      desde: (dias: number, anterior: string) => `${dias} dias depois do início anterior (${anterior})`,
+      primeiro: 'É o primeiro início registrado, então ainda não há intervalo.',
+      ultimos: 'Seus últimos intervalos entre ciclos',
+      ultimosLidos: (lista: string) => `Seus últimos intervalos entre ciclos: ${lista}.`,
+      item: (dias: number, mes: string) => `${dias} dias em ${mes}`,
     },
     checkins: {
       titulo: 'Sintomas e disposição',
@@ -964,23 +998,38 @@ export const textos = {
           ? `${com}, ${diasSemSintomas === 1 ? '1 deles' : `${diasSemSintomas} deles`} sem sintomas.`
           : `${com}.`;
       },
+      legenda: 'Lilás forte: disposição alta · claro: média · contorno: baixa · rosa: início da menstruação',
+      faixaLida: (alta: number, media: number, baixa: number) =>
+        `Disposição no mês: ${alta} dias alta, ${media} média e ${baixa} baixa.`,
+      maisApareceu: 'O que mais apareceu',
+      dias: (n: number) => (n === 1 ? '1 dia' : `${n} dias`),
+      tambem: (mes: string) => `também em ${mes.toLowerCase()}`,
+      novo: 'novo neste mês',
+      // Usados pela exportação (HU32).
       semSintomas: 'Sem sintomas',
       disposicao: (nivel: string) => `Disposição: ${nivel.toLowerCase()}`,
     },
     tarefas: {
       titulo: 'Tarefas concluídas',
       vazio: 'Nenhuma tarefa concluída neste mês.',
+      barrasLidas: (lista: string) => `Tarefas concluídas nos últimos meses: ${lista}.`,
+      item: (n: number | null, mes: string) => (n === null ? `${mes} sem registro` : `${n} em ${mes}`),
+      ver: (n: number) => (n === 1 ? 'Ver a tarefa' : `Ver as ${n} tarefas`),
+      esconder: 'Esconder a lista',
+      // Usados pela exportação (HU32).
       resumo: (n: number) =>
         n === 1 ? '1 tarefa concluída neste mês.' : `${n} tarefas concluídas neste mês.`,
       concluidaEm: (data: string) => `em ${data}`,
     },
     atividades: {
-      titulo: 'Atividades de acolhimento',
+      titulo: 'Acolhimento',
       vazio: 'Nenhuma atividade de acolhimento registrada neste mês.',
       resumo: (n: number) =>
-        n === 1 ? '1 atividade realizada neste mês.' : `${n} atividades realizadas neste mês.`,
+        n === 1 ? '1 momento para você neste mês.' : `${n} momentos para você neste mês.`,
+      pratica: (nome: string, vezes: number) => `${nome} · ${vezes}`,
       vezes: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
     },
+    comparar: 'Comparar com outros meses ›',
     exportar: {
       botao: 'Exportar relatório',
       titulo: (ano: number, mes: number) => `Retrospectiva ${MESES[mes - 1]} ${ano}`,
