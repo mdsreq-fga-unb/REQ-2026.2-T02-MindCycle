@@ -16,7 +16,6 @@ import { ajusteDeLayout, entradaDeEstado, saidaDeEstado } from '@/ui/transicoes'
 
 import { useCheckinsDoDia } from './consulta';
 import { FormularioCheckin } from './formulario-checkin';
-import { ResumoCheckin } from './resumo-checkin';
 
 /**
  * HU04, RNF04: o registro rápido da tela inicial. Sem registro hoje, o formulário
@@ -33,7 +32,7 @@ export function CartaoCheckin() {
   return (
     <Animated.View style={styles.cartao} layout={ajusteDeLayout(reduzido)}>
       <Texto accessibilityRole="header" style={styles.titulo}>
-        {textos.checkin.titulo}
+        {vigente && !novoRegistro ? textos.faseDoRegistro.tituloCartao : textos.checkin.titulo}
       </Texto>
       {doDia.isPending && <Texto suave>{textos.checkin.carregando}</Texto>}
       {doDia.isError && (
@@ -69,14 +68,12 @@ export function CartaoCheckin() {
           entering={entradaDeEstado(reduzido)}
           exiting={saidaDeEstado}>
           <Confirmacao>{confirmacao}</Confirmacao>
-          <Texto style={{ fontWeight: '600' }}>{textos.checkin.hoje.titulo}</Texto>
           {conta && (
             <Texto suave>
               {textos.checkin.hoje.registradoAs(horaLocal(new Date(vigente.criadoEm), conta.fuso))}
             </Texto>
           )}
           <FaseDoRegistro registro={vigente} />
-          <ResumoCheckin checkin={vigente} />
           <Botao
             titulo={textos.checkin.hoje.corrigir}
             variante="link"

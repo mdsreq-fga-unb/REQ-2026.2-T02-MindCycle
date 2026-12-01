@@ -1,27 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as ReactNative from 'react-native';
 import {
-  estimarPorSintomas,
+  FASES,
+  SINTOMAS,
   type Checkin,
   type CheckinsDoDia,
-  type EstimativaPorSintomas,
+  type Ciclo,
+  type Fase,
 } from '@mindcycle/shared';
 
 import { api } from '@/api/endpoints';
-import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { coresIntensidade } from '@/ui/tema';
 import { CartaoCheckin } from './cartao-checkin';
 
 jest.mock('@/api/endpoints', () => ({
-  api: {
-    checkinsDeHoje: jest.fn(),
-    registrarCheckin: jest.fn(),
-    corrigirCheckin: jest.fn(),
-    ciclo: jest.fn(),
-    estimarFasePorSintomas: jest.fn(),
-  },
+  api: { checkinsDeHoje: jest.fn(), registrarCheckin: jest.fn(), ciclo: jest.fn() },
 }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/sessao/sessao', () => ({
@@ -32,18 +28,23 @@ const t = textos.faseDoRegistro;
 const nomes = textos.checkin.sintomas.nomes;
 const registro: Checkin = {
   id: 'registro',
-  dataLocal: '2026-11-30',
-  criadoEm: '2026-11-30T12:00:00Z',
-  atualizadoEm: '2026-11-30T12:00:00Z',
+  dataLocal: '2026-12-01',
+  criadoEm: '2026-12-01T12:00:00Z',
+  atualizadoEm: '2026-12-01T12:00:00Z',
   disposicao: 2,
   semSintomas: false,
   sintomas: [{ sintoma: 'colica', intensidade: 1 }],
   origem: 'registro',
 };
-const chaveHoje = ['checkins', 'hoje'];
+const ciclo = (fase: Fase): Ciclo => ({
+  inicios: [],
+  perfil: null,
+  situacao: { estimada: true, fase, diaDoCiclo: 10, duracao: 28 },
+});
 
-describe('HU08: sintomas do registro, sem usar a estimativa por datas', () => {
+describe('Registro e fase: uma estimativa pelas datas, sem pontuação por sintomas', () => {
   let cliente: QueryClient;
+  let fetch: jest.Spied<typeof globalThis.fetch>;
   beforeEach(() => {
     jest.clearAllMocks();
     cliente = new QueryClient({
@@ -52,34 +53,264 @@ describe('HU08: sintomas do registro, sem usar a estimativa por datas', () => {
         mutations: { retry: false, gcTime: Infinity },
       },
     });
-    jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: registro, registros: [registro] });
+    fetch = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Sem rede'));
     jest
-      .mocked(api.estimarFasePorSintomas)
-      .mockImplementation(async ({ sintomas }) => estimarPorSintomas(sintomas));
-    jest.mocked(api.registrarCheckin).mockResolvedValue(registro);
-    // Mesmo sem perfil e com a consulta de datas indisponivel, a HU08 deve funcionar.
-    jest.mocked(api.ciclo).mockRejectedValue(new Error('HU05 nao deve ser consultada'));
+      .mocked(api.checkinsDeHoje)
+      .mockResolvedValue({ vigente: registro, registros: [registro] });
+    jest
+      .mocked(api.registrarCheckin)
+      .mockImplementation(async (dados) => ({ ...registro, ...dados }));
+    jest.mocked(api.ciclo).mockResolvedValue(ciclo('folicular'));
   });
-  afterEach(() => cliente.clear());
+  afterEach(() => {
+    cliente.clear();
+    fetch.mockRestore();
+  });
   const abrir = () =>
     render(
       <QueryClientProvider client={cliente}>
         <CartaoCheckin />
       </QueryClientProvider>,
     );
+  const mostrar = (atual: Checkin) =>
+    jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: atual, registros: [atual] });
 
-  it('envia somente os sintomas e mostra a fase sem outro formulario ou consulta a datas', async () => {
+  it('mostra fase, origem, dia, disposição e intensidade sem duplicar o resumo', async () => {
     await abrir();
-    expect(await screen.findByText(t.associados([nomes.colica]))).toBeTruthy();
-    expect(api.estimarFasePorSintomas).toHaveBeenCalledWith({ sintomas: ['colica'] });
-    expect(api.ciclo).not.toHaveBeenCalled();
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-    expect(api.registrarCheckin).not.toHaveBeenCalled();
-    expect(screen.queryByText(/datas do seu ciclo/i)).toBeNull();
-    expect(screen.queryByRole('button', { name: /comparar estilos/i })).toBeNull();
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.tituloCartao })).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.registro })).toBeTruthy();
+    expect(screen.getByText(t.origem)).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.titulo })).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.associacao('Menstrual') })).toBeTruthy();
+    expect(screen.getByText(t.diaDoCiclo(10))).toBeTruthy();
+    expect(screen.getAllByText(nomes.colica)).toHaveLength(1);
+    expect(screen.getByText('leve')).toBeTruthy();
+    expect(screen.getByText('Média')).toBeTruthy();
+    expect(screen.getByText(t.contexto)).toBeTruthy();
+    expect(screen.queryByText('Fase estimada pelos sintomas')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('salvar o primeiro registro aciona a estimativa automaticamente', async () => {
+  it('separa folicular pelas datas da associação menstrual de cólica, costas e pernas', async () => {
+    mostrar({
+      ...registro,
+      sintomas: [
+        { sintoma: 'colica', intensidade: 2 },
+        { sintoma: 'dor_nas_costas', intensidade: 1 },
+        { sintoma: 'dor_nas_pernas', intensidade: 3 },
+      ],
+    });
+    await abrir();
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Fase estimada pela data' })).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.associacao('Menstrual') })).toBeTruthy();
+    expect(
+      screen.getByText(
+        t.sintomasAssociados([nomes.colica, nomes.dor_nas_costas, nomes.dor_nas_pernas]),
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Menstrual')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('mostra associações compartilhadas sem escolher outra fase', async () => {
+    mostrar({
+      ...registro,
+      sintomas: [{ sintoma: 'sensibilidade_nos_seios', intensidade: 3 }],
+    });
+    await abrir();
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.associacao('Ovulatória') })).toBeTruthy();
+    expect(screen.getByRole('header', { name: t.associacao('Lútea') })).toBeTruthy();
+    expect(screen.queryByText('Ovulatória')).toBeNull();
+    expect(screen.queryByText('Lútea')).toBeNull();
+  });
+
+  it('atualizar os sintomas atualiza as associações sem trocar a fase pelas datas', async () => {
+    cliente.setQueryData(['ciclo'], ciclo('folicular'));
+    await abrir();
+    await screen.findByRole('header', { name: t.associacao('Menstrual') });
+    const atual: Checkin = {
+      ...registro,
+      sintomas: [{ sintoma: 'sensibilidade_nos_seios', intensidade: 1 }],
+    };
+    await act(async () =>
+      cliente.setQueryData(['checkins', 'hoje'], { vigente: atual, registros: [atual] }),
+    );
+    expect(
+      await screen.findByRole('header', { name: t.associacao('Ovulatória') }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('header', { name: t.associacao('Menstrual') })).toBeNull();
+    expect(screen.getByText('Folicular')).toBeTruthy();
+  });
+
+  it.each(
+    FASES.flatMap((fase) => ([1, 2, 3] as const).map((disposicao) => ({ fase, disposicao }))),
+  )(
+    'mantém $fase com cólica, costas e pernas, mesmo com disposição $disposicao',
+    async ({ fase, disposicao }) => {
+      mostrar({
+        ...registro,
+        disposicao,
+        sintomas: [
+          { sintoma: 'colica', intensidade: 3 },
+          { sintoma: 'dor_nas_costas', intensidade: 2 },
+          { sintoma: 'dor_nas_pernas', intensidade: 1 },
+        ],
+      });
+      jest.mocked(api.ciclo).mockResolvedValue(ciclo(fase));
+      await abrir();
+      expect(await screen.findByText(textos.ciclo.fases.porFase[fase].nome)).toBeTruthy();
+      expect(screen.getByText(t.origem)).toBeTruthy();
+      expect(screen.getByText(nomes.dor_nas_pernas)).toBeTruthy();
+      expect(screen.getByText('intensa')).toBeTruthy();
+      expect(screen.getByText('moderada')).toBeTruthy();
+      expect(screen.getByText('leve')).toBeTruthy();
+    },
+  );
+
+  it('trocar qualquer sintoma ou intensidade não sobrescreve a fase folicular', async () => {
+    cliente.setQueryData(['ciclo'], ciclo('folicular'));
+    await abrir();
+    await screen.findByText('Folicular');
+    for (const sintoma of SINTOMAS)
+      for (const intensidade of [1, 2, 3] as const) {
+        const atual = {
+          ...registro,
+          disposicao: intensidade,
+          sintomas: [{ sintoma, intensidade }],
+        };
+        await act(async () =>
+          cliente.setQueryData<CheckinsDoDia>(['checkins', 'hoje'], {
+            vigente: atual,
+            registros: [atual],
+          }),
+        );
+        await waitFor(() => {
+          expect(screen.getByText('Folicular')).toBeTruthy();
+          expect(screen.getByText(nomes[sintoma])).toBeTruthy();
+          expect(
+            screen.getByText(textos.checkin.sintomas.intensidades[intensidade]),
+          ).toBeTruthy();
+          expect(screen.getByText(textos.checkin.disposicao.niveis[intensidade])).toBeTruthy();
+        });
+      }
+    expect(api.ciclo).not.toHaveBeenCalled();
+  });
+
+  it('acompanha uma correção das datas pelo cache compartilhado com a HU05', async () => {
+    cliente.setQueryData(['ciclo'], ciclo('folicular'));
+    await abrir();
+    await screen.findByText('Folicular');
+    await act(async () => cliente.setQueryData(['ciclo'], ciclo('ovulatoria')));
+    expect(await screen.findByText('Ovulatória')).toBeTruthy();
+    expect(screen.queryByText('Folicular')).toBeNull();
+    expect(api.ciclo).not.toHaveBeenCalled();
+  });
+
+  it('reutiliza as datas em cache sem outra requisição ou POST de estimativa', async () => {
+    cliente.setQueryData(['ciclo'], ciclo('lutea'));
+    jest.mocked(api.ciclo).mockRejectedValue(new Error('Sem rede'));
+    await abrir();
+    expect(await screen.findByText('Lútea')).toBeTruthy();
+    expect(api.ciclo).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'sem_inicio',
+    'sem_duracao',
+    'irregular',
+    'fora_do_modelo',
+    'alem_da_duracao',
+  ] as const)(
+    'não inventa fase por sintomas quando o calendário informa %s',
+    async (motivo) => {
+      jest.mocked(api.ciclo).mockResolvedValue({
+        inicios: [],
+        perfil: null,
+        situacao: { estimada: false, motivo, diaDoCiclo: null },
+      });
+      await abrir();
+      expect(await screen.findByText(textos.ciclo.situacao.motivos[motivo])).toBeTruthy();
+      expect(screen.getByText(t.semEstimativa)).toBeTruthy();
+      expect(screen.getByText(nomes.colica)).toBeTruthy();
+      expect(screen.getByRole('header', { name: t.associacao('Menstrual') })).toBeTruthy();
+      for (const fase of FASES)
+        expect(screen.queryByText(textos.ciclo.fases.porFase[fase].nome)).toBeNull();
+    },
+  );
+
+  it('sem sintomas e disposição alta não presumem ovulação', async () => {
+    mostrar({ ...registro, disposicao: 3, semSintomas: true, sintomas: [] });
+    jest.mocked(api.ciclo).mockResolvedValue(ciclo('menstrual'));
+    await abrir();
+    expect(await screen.findByText('Menstrual')).toBeTruthy();
+    expect(screen.getByText(t.semSintomas)).toBeTruthy();
+    expect(screen.queryByRole('header', { name: t.associacao('Menstrual') })).toBeNull();
+    expect(screen.queryByText('Ovulatória')).toBeNull();
+    expect(screen.queryByText('Nenhum sintoma selecionado.')).toBeNull();
+  });
+
+  it('mostra carregamento sem esconder o registro ou atribuir fase provisória', async () => {
+    jest.mocked(api.ciclo).mockImplementation(() => new Promise(() => {}));
+    await abrir();
+    expect(await screen.findByText(t.carregando)).toBeTruthy();
+    expect(screen.getByText(nomes.colica)).toBeTruthy();
+    expect(screen.queryByText('Menstrual')).toBeNull();
+  });
+
+  it('mantém o registro após erro de rede e permite tentar as datas novamente', async () => {
+    jest
+      .mocked(api.ciclo)
+      .mockRejectedValueOnce(new Error('Sem rede'))
+      .mockResolvedValue(ciclo('folicular'));
+    await abrir();
+    expect(await screen.findByText(t.erro)).toBeTruthy();
+    expect(screen.getByText(nomes.colica)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: textos.conexao.tentarDeNovo }));
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+  });
+
+  it('mantém a informação textual acessível e esconde os marcadores decorativos', async () => {
+    await abrir();
+    await screen.findByText('Folicular');
+    const faixa = screen.getByTestId('faixa-fases-registro', { includeHiddenElements: true });
+    expect(faixa.props.accessibilityElementsHidden).toBe(true);
+    expect(faixa.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(screen.getAllByText('Folicular')).toHaveLength(1);
+    expect(screen.getByText('leve')).toBeTruthy();
+  });
+
+  it.each([
+    { width: 320, fontScale: 1 },
+    { width: 390, fontScale: 2 },
+  ])(
+    'empilha rótulos e intensidades em largura $width e fonte $fontScale',
+    async ({ width, fontScale }) => {
+      const dimensoes = jest
+        .spyOn(ReactNative, 'useWindowDimensions')
+        .mockReturnValue({ width, height: 800, fontScale, scale: 1 });
+      try {
+        mostrar({
+          ...registro,
+          sintomas: [{ sintoma: 'dificuldade_de_concentracao', intensidade: 3 }],
+        });
+        await abrir();
+        await screen.findByText('Folicular');
+        expect(screen.getByText(nomes.dificuldade_de_concentracao)).toBeTruthy();
+        expect(screen.getByText('intensa')).toBeTruthy();
+        expect(screen.getByTestId('sintoma-registro')).toHaveStyle({
+          flexDirection: 'column',
+        });
+      } finally {
+        dimensoes.mockRestore();
+      }
+    },
+  );
+
+  it('salvar o registro mostra o painel sem outra requisição de estimativa', async () => {
     jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: null, registros: [] });
     await abrir();
     await fireEvent.press(
@@ -87,63 +318,54 @@ describe('HU08: sintomas do registro, sem usar a estimativa por datas', () => {
     );
     await fireEvent.press(screen.getByRole('checkbox', { name: nomes.colica }));
     await fireEvent.press(screen.getByRole('button', { name: textos.checkin.registrar }));
-    expect(await screen.findByText(t.associados([nomes.colica]))).toBeTruthy();
-    expect(api.registrarCheckin).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+    expect(screen.getByText(nomes.colica)).toBeTruthy();
     expect(api.registrarCheckin).toHaveBeenCalledWith({
       disposicao: 2,
       semSintomas: false,
       sintomas: [{ sintoma: 'colica', intensidade: 1 }],
     });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('nao consulta uma estimativa antes de haver registro', async () => {
+  it('preserva o registro de dor nas pernas moderada com disposição alta', async () => {
     jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: null, registros: [] });
+    cliente.setQueryData(['ciclo'], ciclo('folicular'));
     await abrir();
-    await screen.findByRole('button', { name: textos.checkin.registrar });
-    expect(api.estimarFasePorSintomas).not.toHaveBeenCalled();
-    expect(api.ciclo).not.toHaveBeenCalled();
-  });
-
-  it('registra dor nas pernas moderada com disposicao alta e mostra possibilidades', async () => {
-    jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: null, registros: [] });
-    jest
-      .mocked(api.registrarCheckin)
-      .mockImplementation(async (dados) => ({ ...registro, ...dados }));
-    await abrir();
-    const alta = await screen.findByRole('radio', { name: textos.checkin.disposicao.niveis[3] });
+    const alta = await screen.findByRole('radio', {
+      name: textos.checkin.disposicao.niveis[3],
+    });
     await fireEvent.press(alta);
     expect(alta).toHaveStyle({ backgroundColor: coresIntensidade[3].fundo });
     await fireEvent.press(screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }));
     await fireEvent.press(
       screen.getByRole('checkbox', {
-        name: `${nomes.dor_nas_pernas}, ${textos.checkin.sintomas.intensidades[1]}`,
+        name: nomes.dor_nas_pernas + ', ' + textos.checkin.sintomas.intensidades[1],
       }),
     );
     await fireEvent.press(screen.getByRole('button', { name: textos.checkin.registrar }));
-    expect(await screen.findByText(t.variasFases)).toBeTruthy();
+    expect(await screen.findByText('Folicular')).toBeTruthy();
+    expect(screen.getByText('moderada')).toBeTruthy();
     expect(api.registrarCheckin).toHaveBeenCalledWith({
       disposicao: 3,
       semSintomas: false,
       sintomas: [{ sintoma: 'dor_nas_pernas', intensidade: 2 }],
     });
-    expect(api.estimarFasePorSintomas).toHaveBeenLastCalledWith({ sintomas: ['dor_nas_pernas'] });
-    expect(screen.getByText(t.motivos.sem_associacao)).toBeTruthy();
   });
 
-  it('preserva a exclusividade de sem sintomas e o ciclo de intensidades', async () => {
+  it('preserva sem sintomas e o ciclo de intensidades no formulário', async () => {
     jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: null, registros: [] });
     await abrir();
     await fireEvent.press(
-      await screen.findByRole('radio', {
-        name: textos.checkin.disposicao.niveis[1],
-      }),
+      await screen.findByRole('radio', { name: textos.checkin.disposicao.niveis[1] }),
     );
     await fireEvent.press(screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }));
     await fireEvent.press(
       screen.getByRole('checkbox', { name: textos.checkin.sintomas.semSintomas }),
     );
     expect(
-      screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }).props.accessibilityState.checked,
+      screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }).props.accessibilityState
+        .checked,
     ).toBe(false);
     await fireEvent.press(screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }));
     expect(
@@ -152,112 +374,27 @@ describe('HU08: sintomas do registro, sem usar a estimativa por datas', () => {
     ).toBe(false);
     for (const nivel of [1, 2, 3] as const) {
       const opcao = screen.getByRole('checkbox', {
-        name: `${nomes.dor_nas_pernas}, ${textos.checkin.sintomas.intensidades[nivel]}`,
+        name: nomes.dor_nas_pernas + ', ' + textos.checkin.sintomas.intensidades[nivel],
       });
       expect(opcao).toHaveStyle({ backgroundColor: coresIntensidade[nivel].fundo });
       await fireEvent.press(opcao);
     }
     expect(
-      screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }).props.accessibilityState.checked,
+      screen.getByRole('checkbox', { name: nomes.dor_nas_pernas }).props.accessibilityState
+        .checked,
     ).toBe(false);
     await fireEvent.press(screen.getByRole('button', { name: textos.checkin.registrar }));
     expect(await screen.findByText(textos.checkin.sintomasVazios)).toBeTruthy();
     expect(api.registrarCheckin).not.toHaveBeenCalled();
   });
 
-  it('corrigir os sintomas muda a estimativa de menstrual para lutea', async () => {
+  it('permite abrir e cancelar outro registro sem perder o painel atual', async () => {
     await abrir();
-    await screen.findByText(t.associados([nomes.colica]));
-    const corrigido: Checkin = {
-      ...registro,
-      atualizadoEm: '2026-11-30T12:01:00Z',
-      sintomas: [{ sintoma: 'irritabilidade', intensidade: 2 }],
-    };
-    await act(async () => {
-      cliente.setQueryData<CheckinsDoDia>(chaveHoje, {
-        vigente: corrigido,
-        registros: [corrigido],
-      });
-    });
-    expect(await screen.findByText(t.associados([nomes.irritabilidade]))).toBeTruthy();
-    expect(screen.queryByText(t.associados([nomes.colica]))).toBeNull();
-    expect(api.estimarFasePorSintomas).toHaveBeenLastCalledWith({ sintomas: ['irritabilidade'] });
-  });
-
-  it.each([
-    { sintomas: ['cansaco'], fases: ['Menstrual', 'Lútea'], motivo: 'ambiguos' },
-    { sintomas: ['inchaco'], fases: ['Ovulatória', 'Lútea'], motivo: 'ambiguos' },
-    {
-      sintomas: ['colica', 'irritabilidade'],
-      fases: ['Menstrual', 'Lútea'],
-      motivo: 'contraditorios',
-    },
-    {
-      sintomas: ['ansiedade'],
-      fases: ['Menstrual', 'Folicular', 'Ovulatória', 'Lútea'],
-      motivo: 'sem_associacao',
-    },
-  ] as const)(
-    'mostra possibilidades para $sintomas, sem desempatar por datas',
-    async ({ sintomas, fases, motivo }) => {
-      const atual: Checkin = {
-        ...registro,
-        sintomas: sintomas.map((sintoma) => ({ sintoma, intensidade: 1 })),
-      };
-      jest.mocked(api.checkinsDeHoje).mockResolvedValue({ vigente: atual, registros: [atual] });
-      await abrir();
-      expect(await screen.findByText(t.fasesCompativeis([...fases]))).toBeTruthy();
-      expect(screen.getByText(t.motivos[motivo])).toBeTruthy();
-      expect(api.ciclo).not.toHaveBeenCalled();
-    },
-  );
-
-  it('sem sintomas nao inventa fase folicular nem usa o registro anterior', async () => {
-    const novo: Checkin = { ...registro, id: 'novo', semSintomas: true, sintomas: [] };
-    jest
-      .mocked(api.checkinsDeHoje)
-      .mockResolvedValue({ vigente: novo, registros: [novo, registro] });
-    await abrir();
-    expect(await screen.findByText(t.semSintomas)).toBeTruthy();
-    expect(api.estimarFasePorSintomas).toHaveBeenCalledWith({ sintomas: [] });
-    expect(screen.queryByText(t.associados([nomes.colica]))).toBeNull();
-  });
-
-  it('uma resposta antiga nao sobrescreve a estimativa do registro corrigido', async () => {
-    let resolver!: (valor: EstimativaPorSintomas) => void;
-    jest.mocked(api.estimarFasePorSintomas).mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolver = resolve;
-        }),
-    );
-    await abrir();
-    await screen.findByText(t.carregando);
-    const corrigido: Checkin = {
-      ...registro,
-      sintomas: [{ sintoma: 'irritabilidade', intensidade: 1 }],
-    };
-    await act(async () => {
-      cliente.setQueryData<CheckinsDoDia>(chaveHoje, {
-        vigente: corrigido,
-        registros: [corrigido],
-      });
-    });
-    await screen.findByText(t.associados([nomes.irritabilidade]));
-    await act(async () => {
-      resolver(estimarPorSintomas(['colica']));
-    });
-    expect(screen.getByText(t.associados([nomes.irritabilidade]))).toBeTruthy();
-    expect(screen.queryByText(t.associados([nomes.colica]))).toBeNull();
-  });
-
-  it('erro da estimativa mantem o registro salvo e permite tentar novamente sem fallback por datas', async () => {
-    jest.mocked(api.estimarFasePorSintomas).mockRejectedValueOnce(new Error('rede'));
-    await abrir();
-    expect(await screen.findByText(mensagemDeErro(new Error('rede')))).toBeTruthy();
-    expect(screen.getByText(textos.checkin.hoje.titulo)).toBeTruthy();
-    expect(api.ciclo).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole('button', { name: textos.conexao.tentarDeNovo }));
-    expect(await screen.findByText(t.associados([nomes.colica]))).toBeTruthy();
+    await screen.findByText('Folicular');
+    await fireEvent.press(screen.getByRole('button', { name: textos.checkin.hoje.novo }));
+    expect(screen.getByRole('header', { name: textos.checkin.titulo })).toBeTruthy();
+    expect(screen.queryByText('Folicular')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: textos.checkin.cancelar }));
+    expect(await screen.findByText('Folicular')).toBeTruthy();
   });
 });

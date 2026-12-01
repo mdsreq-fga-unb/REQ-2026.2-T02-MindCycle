@@ -21,7 +21,17 @@ const conferir = jest.mocked(api.conferirSenha);
 
 async function chegarNaSenha() {
   await render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider
+      client={
+        new QueryClient({
+          // Sem timers de coleta de cache depois que o formulário é desmontado.
+          defaultOptions: {
+            queries: { gcTime: Infinity },
+            mutations: { gcTime: Infinity },
+          },
+        })
+      }
+    >
       <DefinirPin />
     </QueryClientProvider>,
   );
