@@ -103,8 +103,9 @@
       <h2>Como garantimos que estão certos</h2>
       <div class="two" style="margin-top: 0">
         <div class="card"><span class="phase">Verificação</span><h3>Construímos direito?</h3><p style="margin: 0">Checklist do DoR no Planejamento e do DoD ao fim de cada história. A que não atende não entra na iteração ou volta para o desenvolvimento.</p></div>
-        <div class="card"><span class="phase">Validação</span><h3>Construímos a coisa certa?</h3><p style="margin: 0">Conferimos os critérios de aceitação da história e validamos a feature com a cliente, que faz a aceitação formal.</p></div>
+        <div class="card"><span class="phase">Validação</span><h3>Construímos a coisa certa?</h3><p style="margin: 0">Conferimos os critérios de aceitação da história. Os requisitos de saúde (sintomas, ciclo e fases, conteúdos e orientações de saúde, medicações e diagnósticos) são validados com a cliente, no refinamento ou numa reunião. Os demais, a equipe valida. A validação não trava o DoR nem o DoD.</p></div>
       </div>
+      <p class="note">Mudança de processo em 30/11/2026: antes, a cliente fazia a aceitação formal de cada história ao final. Como o contato com ela é difícil e o DoR e o DoD não podem ficar parados esperando, a equipe decidiu validar com ela só os requisitos de saúde, e no próprio requisito. A situação de cada um aparece na árvore, como "Cliente", e no detalhe da história.</p>
       <h2>O que o protótipo já passou por avaliação</h2>
       <p>A Dra. Cláudia avaliou os fluxos do produto na reunião de 05/10/2026, conduzida a partir das telas do protótipo de baixa fidelidade. As telas de privacidade e de conta não foram avaliadas, e o site ainda não registra ajustes feitos nas telas.</p>
       <div class="tblw"><table>
@@ -141,8 +142,10 @@
         <div class="card"><h3>Os dois domínios</h3><p style="margin: 0">Volta ao backlog até a decisão ser registrada.</p></div>
       </div>
       <h2>Como tudo se mantém ligado</h2>
-      <ol class="chain"><li>Problema</li><li>Objetivo</li><li>Característica</li><li>Requisito</li><li>História</li></ol>
-      <p style="margin-top: 12px">A matriz de rastreabilidade garante que todo objetivo tenha ao menos uma característica e toda história esteja ligada a um objetivo. É ela que alimenta a árvore da página principal.</p>
+      <ol class="chain"><li>Problema</li><li>Objetivo</li><li>Característica</li><li>Requisito funcional e história</li><li>Critérios de aceitação e RNFs</li></ol>
+      <p style="margin-top: 12px">O requisito funcional não é uma lista separada: cada história traz o seu no próprio registro. Na HU04, por exemplo, o requisito é a declaração "Deve ser possível à usuária registrar os sintomas sentidos…", e a história e os critérios de aceitação detalham esse mesmo requisito. Por isso a árvore mostra as histórias direto sob as características, e o detalhe de cada história mostra o requisito funcional dela.</p>
+      <p class="note">Esclarecido em 30/11/2026, na issue #143: cada história do catálogo já trazia essa declaração; mudou a forma de descrever a cadeia, o critério 1 do DoR e o critério 6 do DoD, sem criar uma lista de RFs duplicada.</p>
+      <p>A matriz de rastreabilidade garante que todo objetivo tenha ao menos uma característica e toda história esteja ligada a um objetivo. É ela que alimenta a árvore da página principal. Cada vínculo entre história e RNF mostra, no detalhe da história, se o atendimento já foi verificado no DoD.</p>
       <a class="go" href="../">Ver a árvore</a>
 
       <!-- Catálogo de Metas: aberto pelo cartão acima ou pelo endereço #metas. -->
@@ -167,8 +170,8 @@
     </footer>
   </div>
 
-  <script defer src="../assets/js/dados.js"></script>
-  <script defer src="../assets/js/kanban.js"></script>
-  <script defer src="../assets/js/site.js"></script>
+  <script defer src="../assets/js/dados.js?v=42"></script>
+  <script defer src="../assets/js/kanban.js?v=42"></script>
+  <script defer src="../assets/js/site.js?v=42"></script>
 </body>
 </html>

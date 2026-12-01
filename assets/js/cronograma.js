@@ -108,7 +108,8 @@
     ? '<td' + (aberto ? ' class="ph"' : '') + '>' + texto + '</td>'
     : '<td class="ph">' + vazio + '</td>';
   $('riscos').innerHTML = DADOS.riscos.map((r) => {
-    const efeito = r.efeitoEm ? DADOS.historico[r.efeitoEm].map((e) => e.alteracao).join(' ') : r.efeito;
+    // Correções de texto registradas no histórico (correcao: true) não são efeito do risco.
+    const efeito = r.efeitoEm ? DADOS.historico[r.efeitoEm].filter((e) => !e.correcao).map((e) => e.alteracao).join(' ') : r.efeito;
     const trecho = r.video ? ' <a class="time mono" href="' + esc(video(r.video.id, r.video.tempo)) +
       '" target="_blank" rel="noopener" aria-label="Abrir o vídeo da reunião em ' + tempo(r.video.tempo) + '">▶ ' +
       tempo(r.video.tempo) + '</a>' : '';
