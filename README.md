@@ -149,9 +149,10 @@ coletiva. Regra documentada não significa regra validada nem história pronta.
 | **Riscos sem investigação** | Página Entregas e cronograma: isolamento dos dados e arquitetura ainda não têm investigação técnica registrada. |
 | **Validação do MVP consolidado com a cliente** | Páginas MVP e Priorização. A reunião de 05/10/2026 com a Dra. Cláudia Araújo Bottino tratou requisitos individuais; o conjunto do MVP e as notas ainda em hipótese aguardam a reunião de acompanhamento. |
 | **Atribuições ainda incompletas** | Atribuir cada HU do MVP no Project: quem estiver atribuída à issue aparece na árvore e no detalhe da história. |
-| **Conferência do DoR** | Verificação de 16/11/2026 no DoR revisado: 21 das 22 HUs do MVP estão prontas. Falta a HU36, que não tem critérios de aceitação. |
+| **Conferência do DoR** | Verificação de 16/11/2026 no DoR revisado, sobre as 22 HUs do MVP de então: 21 estão prontas e falta a HU36, que não tem critérios de aceitação. A HU10, incluída no MVP depois, ainda não foi conferida no DoR (não está em `dorAtendido` nem em `aplicacaoDor`). |
 | **Avaliação da usuária representativa** | Página Reuniões. O teste com a Daniela Soares cobriu usabilidade, linguagem e experiência de uso. Falta avaliar privacidade com ela, e a ordem das tarefas de HU13 não foi testada. |
 | **Validação dos refinamentos da #38** | Regras nos detalhes de HU04, HU05, HU13, HU15, HU23, HU30 e HU32. A fórmula clínica e os limites das fases em HU05 continuam pendentes de revisão da cliente; a ampliação de HU23 e o formato de exportação são propostas. |
+| **Token do quadro kanban** | Desde 16/11/2026 a publicação não consegue ler o Project (`gh project view 120 --owner mdsreq-fga-unb: unknown owner type`) e o site sai com o retrato antigo. Quem administra o repositório precisa gerar um token novo com leitura de projetos e da organização e salvá-lo no segredo `KANBAN_TOKEN`. |
 | **RNF05** | Não existe no quadro: a numeração salta de RNF04 para RNF06. Confirmar se houve descarte e registrar, ou renumerar. |
 
 ---

@@ -56,6 +56,7 @@
 
       <h2>Visão geral</h2>
       <p>O MindCycle é um aplicativo Android que conversa com uma API. Só a API acessa o banco de dados, e é ela que decide, a cada requisição, quem é a usuária e o que ela pode ver.</p>
+      <p>O diagrama e os detalhes desta página mostram o esqueleto de 14/11/2026. Desde então, os módulos marcados como previstos (cycle, checkin, tasks e planning) foram integrados, assim como o PIN, a recuperação de acesso e a exclusão da conta. A API também ganhou os módulos acolhimento, notifications, medications e diagnoses, e o módulo content não chegou a existir: os conteúdos da HU09 ficaram no próprio app. A situação atual está em <a href="#situacao">Situação</a>, no fim da página.</p>
 
       <figure class="arq">
         <svg viewBox="0 0 960 600" role="group" aria-labelledby="arq-titulo arq-desc">
@@ -199,7 +200,7 @@
           <div><dt>Criptografia</dt><dd>Os tokens ficam no <span class="mono">expo-secure-store</span>, que no Android os cifra com o Keystore do sistema, na chave <span class="mono">mindcycle.tokens</span>.</dd></div>
           <div><dt>Renovação</dt><dd>Uma requisição que recebe 401 troca o refresh token em <span class="mono">/auth/renovacao</span> e é repetida. Se várias recebem 401 ao mesmo tempo, todas esperam a mesma renovação, porque cada refresh token só vale uma vez.</dd></div>
           <div><dt>Falhas</dt><dd>Renovação recusada apaga os tokens e leva de volta para a tela de entrar. Sem rede, a sessão continua.</dd></div>
-          <div><dt>PIN · previsto</dt><dd>O PIN de pétalas <span data-ref="HU11"></span> trava a sessão ao reabrir o app. Não substitui a senha: 4 toques em 6 pétalas dão só 1.296 combinações.</dd></div>
+          <div><dt>PIN · integrado</dt><dd>O PIN <span data-ref="HU11"></span> trava a sessão ao reabrir o app. A usuária escolhe, ao definir o PIN, entre a senha de pétalas e o PIN numérico. Não substitui a senha: 4 toques em 6 pétalas dão só 1.296 combinações, e 4 dígitos dão 10.000.</dd></div>
         </dl>
       </template>
 
@@ -395,7 +396,7 @@
         <div class="card"><h3>Monorepo</h3><p style="margin: 0">App, API e pacote compartilhado no mesmo repositório, com npm workspaces. Um PR entrega a fatia vertical inteira de uma história, como o DoD pede.</p></div>
         <div class="card"><h3>Monólito modular</h3><p style="margin: 0">Uma única API, dividida em um módulo por domínio. Para uma equipe pequena e um MVP, microsserviços só trariam custo de operação.</p></div>
         <div class="card"><h3>Regras sem banco</h3><p style="margin: 0">A ordem das tarefas (HU13) e o reajuste (HU15) serão funções puras, testadas regra a regra sem depender do banco nem da tela.</p></div>
-        <div class="card"><h3>Conta e PIN</h3><p style="margin: 0">A conta usa e-mail e senha. O PIN de pétalas (HU11) trava a sessão ao reabrir o app: 4 toques em 6 pétalas dão 1.296 combinações, pouco para ser a única credencial.</p></div>
+        <div class="card"><h3>Conta e PIN</h3><p style="margin: 0">A conta usa e-mail e senha. O PIN (HU11), de pétalas ou numérico à escolha da usuária, trava a sessão ao reabrir o app: 4 toques em 6 pétalas dão 1.296 combinações, pouco para ser a única credencial.</p></div>
         <div class="card"><h3>Fase do ciclo</h3><p style="margin: 0">O cálculo da fase (HU05) fica atrás de uma interface. Até a cliente validar o modelo, a resposta é "fase não estimada", com o motivo.</p></div>
         <div class="card"><h3>Sem serviços terceiros</h3><p style="margin: 0">Nada de backend como serviço: os dados de saúde ficam num banco sob controle do projeto, coerente com a LGPD e com o perfil de software livre do cliente.</p></div>
       </div>
@@ -410,8 +411,8 @@
         </tbody>
       </table></div>
 
-      <h2>Situação</h2>
-      <p>O esqueleto está pronto: estrutura do repositório, CI, Docker, criação de conta (HU25), aceite dos termos (HU12) e as telas de entrar, cadastro, termos e "Hoje", ligadas à API. Os próximos módulos entram na ordem do MVP: PIN, recuperação e exclusão de conta; ciclo e check-in; tarefas; planejamento do dia; conteúdos e acolhimento.</p>
+      <h2 id="situacao">Situação</h2>
+      <p>Situação em 30/11/2026. A versão integrada na branch main tem as 23 histórias do MVP e seis de fora dele (HU27, HU29, HU30, HU33, HU34 e HU35), cobrindo conta e privacidade, ciclo, registro do dia, tarefas e plano do dia, acolhimento, notificações, a apresentação da proposta no primeiro uso e dados de saúde. A conclusão pelo DoD e a avaliação externa de cada história ficam na página DoR e DoD.</p>
       <p class="note">O texto dos termos de uso é um rascunho da equipe e precisa da revisão da cliente. O acompanhamento está na <a href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/issues/55">issue #55</a>.</p>
     </main>
 

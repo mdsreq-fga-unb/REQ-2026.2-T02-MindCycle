@@ -180,7 +180,7 @@ const DADOS = {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
         '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
-        '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade.' },
+        '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade. O protótipo mostra o PIN sem o tipo; a escolha entre pétalas e numérico está no app (PR #96).' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
       }
@@ -732,7 +732,7 @@ const DADOS = {
         ] }
       },
       HU11: {
-        bloqueios: ['Conciliar o PIN numérico do escopo da v1, as seis pétalas do critério de aceite e a trava de sessão com quatro toques em seis pétalas descrita na arquitetura (PR #56).'],
+        bloqueios: ['Conciliado em 30/11/2026: a primeira versão tem a senha de pétalas (seis pétalas, quatro toques, como no critério de aceite e na arquitetura do PR #56) e o PIN numérico, à escolha da usuária, sem tipo padrão.'],
         tarefas: { T02: [
           'Construir o cadastro e a entrada do PIN conforme o modelo confirmado no refinamento.',
           'Integrar a conferência do PIN ao acesso protegido da conta.'
@@ -1209,7 +1209,7 @@ const DADOS = {
       nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
+        'Ao definir o PIN, a usuária deve escolher entre a senha de pétalas e o PIN numérico, sem tipo marcado de início. Na senha de pétalas, a tela deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
         'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado (RNF03).'
       ]
     },
@@ -2129,6 +2129,11 @@ const DADOS = {
         alteracao: 'Regra 3 e critério ajustados: com ciclo regular, o calendário marca a provável data da próxima menstruação. A pendência sobre prever o próximo ciclo foi resolvida.',
         motivo: 'Decisão da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2123 }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'As páginas MVP e Priorização passam a contar a HU10: o MVP vigente tem 23 das 36 histórias.',
+        motivo: 'Issue #148: a inclusão de 16/11/2026 não tinha chegado às explicações derivadas, que ainda diziam 22. O número de outubro segue no registro da Iteração 4, como histórico.'
       }
     ],
     HU05: [
@@ -2226,6 +2231,11 @@ const DADOS = {
         correcao: true,
         alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
         motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'A senha de pétalas volta ao MVP, ao lado do PIN numérico, e a usuária escolhe o tipo ao definir o PIN, sem tipo padrão. O critério 1 passa a pedir essa escolha, e o bloqueio do backlog fica conciliado.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): a redução de escopo para o PIN numérico não chegou a valer, porque o PR #96 entregou os dois tipos.'
       }
     ],
     HU13: [
@@ -2491,6 +2501,11 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Classificação no MVP: evolutivo.',
         motivo: 'A primeira versão usa PIN numérico; as pétalas ficam para depois.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Classificação no MVP: atendido na primeira versão. A senha de pétalas é um dos dois tipos de PIN, à escolha da usuária.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): o PR #96 entregou as pétalas e o PIN numérico, e a cliente aprovou a senha de pétalas em 25/11/2026.'
       }
     ],
     HU33: [
@@ -3204,7 +3219,7 @@ const DADOS = {
     {
       risco: 'Senha de pétalas cara demais para o MVP',
       quando: 'Elaboração: estimativa técnica da equipe na priorização',
-      resultado: 'O gesto de pétalas encarecia a primeira versão',
+      resultado: 'O gesto de pétalas encarecia a primeira versão, mas o PR #96 entregou os dois tipos de PIN na Iteração 6',
       efeitoEm: 'HU11',
       aberto: false,
       historias: ['HU11'],
