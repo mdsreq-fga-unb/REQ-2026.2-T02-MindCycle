@@ -5,6 +5,7 @@ import Svg, { Circle, Ellipse } from 'react-native-svg';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useSugestoesAcolhimento } from '@/features/acolhimento/consulta';
 import { SecaoFavoritas, useFavoritas } from '@/features/acolhimento/favoritas';
+import { PRATICAS_COM_GUIA } from '@/features/acolhimento/guia-pratica';
 import { ListaSugestoes } from '@/features/acolhimento/lista-sugestoes';
 import { useCorDaFaseHoje } from '@/features/ciclo/cor-da-fase';
 import { useSessao } from '@/sessao/sessao';
@@ -12,6 +13,14 @@ import { textos } from '@/textos';
 import { Aviso, Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { useAtualizarTela } from '@/ui/atualizar-tela';
 import { cores, espaco } from '@/ui/tema';
+import { PRATICAS_ACOLHIMENTO } from '@mindcycle/shared';
+
+// Para a apresentação: fixa 3 das práticas com guia em vez do sorteio diário
+// de SUGESTOES_POR_DIA. Reverter para o sorteio normal depois.
+const IDS_APRESENTACAO = new Set(['respiracao_478', 'scan_corporal', 'relaxamento_progressivo']);
+const sugestoesApresentacao = PRATICAS_ACOLHIMENTO.filter(
+  (p) => IDS_APRESENTACAO.has(p.id) && PRATICAS_COM_GUIA.has(p.id as Parameters<typeof PRATICAS_COM_GUIA.has>[0]),
+).map(({ id, duracaoMinutos }) => ({ id, duracaoMinutos }));
 
 // Flor com quatro pétalas em rose, coral e lilac — representa o cuidado com si.
 function IlustracaoAcolhimento() {
@@ -91,7 +100,7 @@ export default function Acolhimento() {
       {sugestoes.data && conta && (
         <>
           <ListaSugestoes
-            sugestoes={sugestoes.data.sugestoes}
+            sugestoes={sugestoesApresentacao}
             controle={favoritas.controle}
             hoje={conta.hoje}
           />
