@@ -9,11 +9,12 @@ export type Nivel = z.infer<typeof nivelSchema>;
 export const DURACAO_MINIMA_MINUTOS = 5;
 export const DURACAO_MAXIMA_MINUTOS = 720;
 
-// Sem data planejada explícita, mantém o cadastro no hoje local da usuária.
+// HU17. A duração é opcional (decisão da cliente); a data planejada não vem do
+// app: nasce no "hoje" da usuária, no momento do cadastro, e só muda pelo
+// adiamento (HU18) ou pelo reajuste (HU15).
 export const cadastroTarefaSchema = z.object({
   titulo: z.string().trim().min(1).max(120),
   prazo: dataLocalSchema,
-  dataPlanejada: dataLocalSchema.optional(),
   prioridade: nivelSchema,
   energia: nivelSchema,
   duracaoMinutos: z
@@ -27,7 +28,6 @@ export type CadastroTarefaDto = z.infer<typeof cadastroTarefaSchema>;
 
 /** HU16: altera os dados da tarefa, sem mover seu planejamento ou sua conclusão. */
 export const atualizacaoTarefaSchema = cadastroTarefaSchema
-  .omit({ dataPlanejada: true })
   .extend({ duracaoMinutos: cadastroTarefaSchema.shape.duracaoMinutos.nullable() })
   .strict();
 export type AtualizacaoTarefaDto = z.infer<typeof atualizacaoTarefaSchema>;
@@ -47,7 +47,9 @@ export const LIMITE_MOTIVO_ADIAMENTO = 300;
 export const adiamentoTarefaSchema = z
   .object({
     dataPlanejada: dataLocalSchema,
-    motivo: motivoAdiamentoSchema,
+    // HU18: perguntar o motivo está "Em decisão" com a cliente (25/11/2026) e não
+    // pode virar cobrança (critério 2), então informar é opcional.
+    motivo: motivoAdiamentoSchema.optional(),
     descricaoMotivo: z.string().trim().min(1).max(LIMITE_MOTIVO_ADIAMENTO).optional(),
   })
   .strict()

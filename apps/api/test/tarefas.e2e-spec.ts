@@ -49,26 +49,16 @@ describe('Tarefas (HU17)', () => {
   }
 
   describe('cadastro', () => {
-    it('permite planejar para uma data escolhida no cadastro, sem criar um adiamento', async () => {
+    it('ignora uma data planejada vinda do app: ela nasce no hoje da usuária (HU17)', async () => {
       const conta = await novaConta();
       const { body } = await conta
         .cadastrar({ ...tarefaCompleta, dataPlanejada: '2026-11-18' })
         .expect(201);
-      expect(body.dataPlanejada).toBe('2026-11-18');
-      expect(body.prazo).toBe(tarefaCompleta.prazo);
+      expect(body.dataPlanejada).toBe(HOJE);
       expect(
         await prisma.movimentacaoTarefa.count({ where: { tarefaId: body.id } }),
       ).toBe(0);
     });
-    it.each(['2026-02-30', '18/11/2026', '2026-11-13', null])(
-      'recusa data planejada inválida no cadastro: %j',
-      async (dataPlanejada) => {
-        const conta = await novaConta();
-        await conta.cadastrar({ ...tarefaCompleta, dataPlanejada }).expect(400);
-        const lista = await conta.listar().expect(200);
-        expect(lista.body).toEqual([]);
-      },
-    );
     it('registra a tarefa com todos os campos, planejada para hoje', async () => {
       const conta = await novaConta();
       const { body } = await conta.cadastrar(tarefaCompleta).expect(201);

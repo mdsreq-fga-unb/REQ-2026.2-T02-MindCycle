@@ -10,7 +10,6 @@ export const CodigoErro = {
   CodigoRecuperacaoInvalido: 'CODIGO_RECUPERACAO_INVALIDO',
   PrazoNoPassado: 'PRAZO_NO_PASSADO',
   DataAdiamentoInvalida: 'DATA_ADIAMENTO_INVALIDA',
-  DataPlanejamentoInvalida: 'DATA_PLANEJAMENTO_INVALIDA',
   TarefaConcluida: 'TAREFA_CONCLUIDA',
   TarefaAlterada: 'TAREFA_ALTERADA',
   PinIncorreto: 'PIN_INCORRETO',

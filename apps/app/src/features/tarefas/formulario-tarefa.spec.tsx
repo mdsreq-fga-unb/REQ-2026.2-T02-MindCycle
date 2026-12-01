@@ -58,50 +58,21 @@ describe('Escolha da data planejada no cadastro', () => {
     return { aoConcluir };
   }
 
-  it('começa em hoje, mas envia a data escolhida pela usuária', async () => {
+  it('cadastra sem pedir a data planejada, que nasce no hoje da usuária (HU17)', async () => {
     jest.mocked(api.cadastrarTarefa).mockResolvedValue(tarefa);
     const { aoConcluir } = await abrir();
-    expect(screen.getByLabelText(textos.tarefas.nova.campoPlanejada).props.value).toBe(
-      '15/11/2026',
-    );
-    await fireEvent.changeText(
-      screen.getByLabelText(textos.tarefas.nova.campoPlanejada),
-      '18/11/2026',
-    );
+    expect(screen.queryByText(textos.tarefas.item.rotuloPlanejamento)).toBeNull();
     await fireEvent.press(screen.getByText(textos.tarefas.nova.botao));
     await waitFor(() => expect(aoConcluir).toHaveBeenCalledWith(tarefa));
-    expect(api.cadastrarTarefa).toHaveBeenCalledWith(
-      expect.objectContaining({ dataPlanejada: '2026-11-18', prazo: '2026-11-20' }),
-    );
-  });
-
-  it.each(['', '30/02/2026', '14/11/2026'])(
-    'não envia uma data planejada inválida: %s',
-    async (data) => {
-      await abrir();
-      await fireEvent.changeText(
-        screen.getByLabelText(textos.tarefas.nova.campoPlanejada),
-        data,
-      );
-      await fireEvent.press(screen.getByText(textos.tarefas.nova.botao));
-      expect(api.cadastrarTarefa).not.toHaveBeenCalled();
-    },
-  );
-
-  it('avisa se o planejamento ultrapassa a data limite', async () => {
-    await abrir();
-    await fireEvent.changeText(
-      screen.getByLabelText(textos.tarefas.nova.campoPlanejada),
-      '21/11/2026',
-    );
-    expect(screen.getByText(textos.tarefas.item.depoisDoLimite)).toBeTruthy();
+    const enviado = jest.mocked(api.cadastrarTarefa).mock.calls[0]![0];
+    expect(enviado).toEqual(expect.objectContaining({ prazo: '2026-11-20' }));
+    expect(enviado).not.toHaveProperty('dataPlanejada');
   });
 
   it('não envia a data planejada na edição comum, que continua usando o adiamento', async () => {
     jest.mocked(api.editarTarefa).mockResolvedValue(tarefa);
     const { aoConcluir } = await abrir(true);
-    expect(screen.queryByLabelText(textos.tarefas.nova.campoPlanejada)).toBeNull();
-    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.salvar));
+        await fireEvent.press(screen.getByText(textos.tarefas.detalhe.salvar));
     await waitFor(() => expect(aoConcluir).toHaveBeenCalledWith(tarefa));
     expect(api.editarTarefa).toHaveBeenCalledWith(tarefa.id, {
       titulo: 'Ler',

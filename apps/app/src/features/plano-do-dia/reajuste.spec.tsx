@@ -132,7 +132,7 @@ describe('Tarefas que ficaram para amanhã (HU15)', () => {
       .map((no) => [no.props.children].flat().join(''));
     expect(comNumero.length).toBeGreaterThan(0);
     for (const texto of comNumero) {
-      expect(texto).toMatch(/^(Data limite: \d{2}\/\d{2}\/\d{4}|\dª)$/);
+      expect(texto).toMatch(/^(Prazo: \d{2}\/\d{2}\/\d{4}|\dª)$/);
     }
   });
 

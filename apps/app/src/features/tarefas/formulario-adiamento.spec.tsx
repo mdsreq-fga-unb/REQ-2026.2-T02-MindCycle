@@ -59,11 +59,23 @@ describe('Adiamento com motivo e datas distintas', () => {
     expect(screen.queryByRole('radio', { name: 'Prefiro não detalhar' })).toBeNull();
   });
 
-  it('pede uma opção sem enviar a alteração quando nenhum motivo foi escolhido', async () => {
+  it('adia sem motivo: informar é opcional e não vira cobrança (HU18)', async () => {
+    jest.mocked(api.adiarTarefa).mockResolvedValue({ ...tarefa, dataPlanejada: '2026-11-16' });
     await abrir();
     await fireEvent.press(screen.getByText(textos.tarefas.adiamento.salvar));
-    expect(screen.getByText(textos.tarefas.adiamento.motivoObrigatorio)).toBeTruthy();
-    expect(api.adiarTarefa).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(api.adiarTarefa).toHaveBeenCalledWith(tarefa.id, { dataPlanejada: '2026-11-16' }),
+    );
+  });
+
+  it('tocar de novo no motivo escolhido desmarca', async () => {
+    await abrir();
+    const pausa = () =>
+      screen.getByRole('radio', { name: textos.tarefas.adiamento.motivos.pausa });
+    await fireEvent.press(pausa());
+    expect(pausa().props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(pausa());
+    expect(pausa().props.accessibilityState.checked).toBe(false);
   });
 
   it.each(motivosAdiamento)(

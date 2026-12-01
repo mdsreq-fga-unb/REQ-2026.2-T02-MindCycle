@@ -66,10 +66,6 @@ export function FormularioAdiamento({
       setErroLocal(textos.erros[CodigoErro.DataAdiamentoInvalida]);
       return;
     }
-    if (!motivo) {
-      setErroLocal(textos.tarefas.adiamento.motivoObrigatorio);
-      return;
-    }
     if (motivo === 'outro' && !descricaoMotivo.trim()) {
       setErroLocal(textos.tarefas.adiamento.textoObrigatorio);
       return;
@@ -77,7 +73,7 @@ export function FormularioAdiamento({
     setErroLocal(undefined);
     adiamento.mutate({
       dataPlanejada: novaData,
-      motivo,
+      ...(motivo ? { motivo } : {}),
       ...(motivo === 'outro' ? { descricaoMotivo: descricaoMotivo.trim() } : {}),
     });
   }
@@ -119,8 +115,9 @@ export function FormularioAdiamento({
               disabled: adiamento.isPending,
             }}
             disabled={adiamento.isPending}
+            // Tocar de novo desmarca: o motivo é opcional (HU18, critério 2).
             onPress={() => {
-              setMotivo(opcao);
+              setMotivo((atual) => (atual === opcao ? undefined : opcao));
               setErroLocal(undefined);
               adiamento.reset();
             }}

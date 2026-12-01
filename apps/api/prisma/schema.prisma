@@ -130,7 +130,7 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-// HU17. A data planejada é escolhida no cadastro (hoje por padrão) e muda pelo adiamento (HU18)
+// HU17. A data planejada nasce no dia do cadastro e só muda pelo adiamento (HU18)
 // ou pelo reajuste (HU15); o prazo final não muda com ela.
 model Tarefa {
   id             String    @id @default(uuid()) @db.Uuid
@@ -235,7 +235,7 @@ model MovimentacaoTarefa {
   dataAnterior DateTime                 @map("data_anterior") @db.Date
   dataNova     DateTime                 @map("data_nova") @db.Date
   origem       OrigemMovimentacaoTarefa
-  /// Motivo escolhido no adiamento manual; null em movimentos anteriores ou automáticos.
+  /// Motivo do adiamento manual, opcional (HU18); null quando não informado ou automático.
   motivo       String?
   descricaoMotivo String? @map("descricao_motivo")
   criadaEm     DateTime                 @map("criada_em") @db.Timestamptz

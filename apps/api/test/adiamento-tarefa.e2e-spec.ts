@@ -67,6 +67,19 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     });
   });
 
+  it('adia sem motivo: informar é opcional (HU18, critério 2)', async () => {
+    const conta = await preparar();
+    await conta.adiar({ dataPlanejada: '2026-11-17' }).expect(200);
+    const [movimento] = await prisma.movimentacaoTarefa.findMany({
+      where: { tarefaId: conta.tarefa.id },
+    });
+    expect(movimento).toMatchObject({
+      origem: 'usuaria',
+      motivo: null,
+      descricaoMotivo: null,
+    });
+  });
+
   it('permite escolher depois do prazo sem alterar o prazo final', async () => {
     const conta = await preparar();
     const { body } = await conta
@@ -146,7 +159,6 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
 
   it.each([
     {},
-    { dataPlanejada: '2026-11-17' },
     { dataPlanejada: '2026-11-17', motivo: '' },
     { dataPlanejada: '2026-11-17', motivo: 'texto livre' },
     { dataPlanejada: '2026-11-17', motivo: null },

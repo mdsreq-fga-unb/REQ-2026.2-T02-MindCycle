@@ -24,7 +24,11 @@ import { FormularioAdiamento } from './formulario-adiamento';
 import { chaveTarefas } from './consulta';
 import { aplicarTarefa } from './cache';
 
-/** HU17. As datas começam em hoje, mas a usuária pode planejar para outro dia. */
+/**
+ * HU17. A data planejada não é escolhida no cadastro: nasce no hoje da usuária e
+ * só muda pelo adiamento (HU18) ou pelo reajuste (HU15). Na edição, o adiamento
+ * fica à mão.
+ */
 export function FormularioTarefa({
   hoje,
   tarefa,
@@ -47,7 +51,6 @@ export function FormularioTarefa({
   const [adiando, setAdiando] = useState(false);
   const [confirmacao, setConfirmacao] = useState<string>();
   const diaPlanejado = lerDataBr(planejada);
-  const diaLimite = lerDataBr(prazo);
   const cadastro = useMutation({
     mutationFn: (dados: CadastroTarefaDto) =>
       tarefa
@@ -95,10 +98,6 @@ export function FormularioTarefa({
     if (!tarefa && prazoLido < hoje) {
       return textos.erros[CodigoErro.PrazoNoPassado];
     }
-    const planejadaLida = lerDataBr(planejada);
-    if (!tarefa && !planejadaLida) return textos.tarefas.nova.planejadaInvalida;
-    if (!tarefa && planejadaLida! < hoje)
-      return textos.erros[CodigoErro.DataPlanejamentoInvalida];
     if (prioridade === undefined) {
       return textos.tarefas.nova.prioridadeVazia;
     }
@@ -125,7 +124,6 @@ export function FormularioTarefa({
       prioridade,
       energia,
       duracaoMinutos,
-      ...(!tarefa ? { dataPlanejada: planejadaLida! } : {}),
     };
   }
 
@@ -168,7 +166,7 @@ export function FormularioTarefa({
         editable={!cadastro.isPending}
         autoCapitalize="sentences"
       />
-      {tarefa ? (
+      {tarefa && (
         <View style={styles.planejamento}>
           <View style={styles.data}>
             <Texto style={tipos.legenda}>{textos.tarefas.item.rotuloPlanejamento}</Texto>
@@ -188,16 +186,6 @@ export function FormularioTarefa({
             />
           )}
         </View>
-      ) : (
-        <Campo
-          rotulo={textos.tarefas.nova.campoPlanejada}
-          value={planejada}
-          onChangeText={editando((nova: string) => setPlanejada(mascararDataBr(nova)))}
-          keyboardType="number-pad"
-          maxLength={10}
-          editable={!cadastro.isPending}
-          placeholder={textos.tarefas.nova.formatoPrazo}
-        />
       )}
       <Campo
         rotulo={textos.tarefas.nova.campoPrazo}
@@ -208,9 +196,6 @@ export function FormularioTarefa({
         editable={!cadastro.isPending}
         placeholder={textos.tarefas.nova.formatoPrazo}
       />
-      {!tarefa && diaPlanejado && diaLimite && diaPlanejado > diaLimite && (
-        <Texto suave>{textos.tarefas.item.depoisDoLimite}</Texto>
-      )}
       <SeletorNivel
         rotulo={textos.tarefas.nova.campoPrioridade}
         rotulos={textos.tarefas.niveis}

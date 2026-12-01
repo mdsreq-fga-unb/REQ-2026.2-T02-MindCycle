@@ -49,12 +49,13 @@ automatico nao sao implementadas pela HU18.
 
 ## Refinamento do adiamento em 01/12/2026
 
-- Motivo obrigatorio por escolha: pausa, imprevisto, mudanca de prioridades,
-  mais tempo ou "Outro motivo". Somente "Outro motivo"
-  pede texto, com ate 300 caracteres, sem guardar rascunhos de outra opcao.
-- "Planejado para" e o dia de execucao. "Data limite" e quando a tarefa
-  precisa estar pronta. Adiar muda apenas o primeiro.
-- O formulario mostra o campo da nova data e uma linha da data limite
+- Motivo opcional: pausa, imprevisto, mudanca de prioridades, mais tempo ou
+  "Outro motivo". Perguntar o motivo esta "Em decisao" com a cliente (25/11) e
+  nao pode virar cobranca (criterio 2), entao da para adiar sem escolher nada.
+  Somente "Outro motivo" pede texto, com ate 300 caracteres.
+- "Planejada para" e o dia de execucao. "Prazo" e quando a tarefa precisa
+  estar pronta. Adiar muda apenas o primeiro.
+- O formulario mostra o campo da nova data e uma linha do prazo
   preservada, sem repetir um resumo das datas. Se passar do limite, avisa e indica a edicao
   da tarefa para uma eventual mudanca do limite; nao muda essa data sozinha.
 - O mesmo formulario aparece nos cartoes da lista, na edicao do cartao e no planejamento da Hoje.
