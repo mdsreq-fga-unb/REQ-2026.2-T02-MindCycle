@@ -8,9 +8,11 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import {
+  conferenciaSenhaSchema,
   definicaoPinSchema,
   remocaoPinSchema,
   verificacaoPinSchema,
+  type ConferenciaSenhaDto,
   type DefinicaoPinDto,
   type RemocaoPinDto,
   type VerificacaoPinDto,
@@ -32,6 +34,17 @@ export class PinController {
     @Body({ schema: definicaoPinSchema }) body: DefinicaoPinDto,
   ): Promise<void> {
     await this.pin.definir(usuaria, body.tipo, body.pin, body.senha);
+  }
+
+  // Só confere a senha, sem mudar nada: a tela pergunta antes de pedir o PIN.
+  // O PUT acima segue exigindo a senha, então pular esta rota não abre nada.
+  @Post('senha')
+  @HttpCode(204)
+  async conferirSenha(
+    @CurrentUser() usuaria: UsuariaAutenticada,
+    @Body({ schema: conferenciaSenhaSchema }) body: ConferenciaSenhaDto,
+  ): Promise<void> {
+    await this.pin.conferirSenha(usuaria, body.senha);
   }
 
   @Delete()

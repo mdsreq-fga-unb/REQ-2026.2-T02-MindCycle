@@ -1,13 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 import { CodigoErro } from '@mindcycle/shared';
 
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useHistoricoCheckins } from '@/features/checkin/consulta';
 import { FormularioCheckin } from '@/features/checkin/formulario-checkin';
 import { textos } from '@/textos';
-import { Aviso, Botao, Confirmacao, Tela, Texto, Titulo } from '@/ui/componentes';
+import { Aviso, Botao, Tela, Texto, Titulo } from '@/ui/componentes';
 import { espaco } from '@/ui/tema';
 
 // HU04. Abre por cima das abas, a partir do cartão da aba Hoje ou de "Meus registros".
@@ -16,7 +15,6 @@ import { espaco } from '@/ui/tema';
 export default function RegistroCorrigir() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const historico = useHistoricoCheckins();
-  const [corrigido, setCorrigido] = useState(false);
   const registro = historico.data?.find((checkin) => checkin.id === id);
 
   return (
@@ -36,10 +34,16 @@ export default function RegistroCorrigir() {
       )}
       {historico.data && !registro && <Aviso>{textos.erros[CodigoErro.NaoEncontrado]}</Aviso>}
       {registro && (
-        <>
-          <Confirmacao>{corrigido && textos.checkin.corrigido}</Confirmacao>
-          <FormularioCheckin registro={registro} aoConcluir={() => setCorrigido(true)} />
-        </>
+        <FormularioCheckin
+          registro={registro}
+          aoConcluir={() => {
+            // Como as outras telas de formulário, fecha ao salvar. O resumo
+            // atualizado na tela de origem mostra a correção; o leitor de tela
+            // também anuncia.
+            AccessibilityInfo.announceForAccessibility(textos.checkin.corrigido);
+            voltar();
+          }}
+        />
       )}
       <Botao titulo={textos.checkin.corrigirTela.voltar} variante="link" onPress={voltar} />
     </Tela>

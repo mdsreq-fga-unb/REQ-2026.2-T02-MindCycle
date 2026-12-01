@@ -25,7 +25,8 @@ import { espaco } from '@/ui/tema';
 type Etapa = 'tipo' | 'senha' | 'pin' | 'confirmacao';
 
 // HU11: definir ou trocar o PIN e o tipo dele. Pede o tipo, a senha, o PIN e o
-// mesmo PIN de novo; o servidor confere a senha ao salvar. O tipo vem antes
+// mesmo PIN de novo. A senha é conferida logo na etapa dela, para ninguém
+// escolher um PIN à toa com a senha errada, e de novo ao salvar. O tipo vem antes
 // porque é a escolha que muda o resto da tela, e a senha só pesa quando a
 // usuária já sabe o que vai fazer.
 export default function DefinirPin() {
@@ -64,6 +65,21 @@ export default function DefinirPin() {
       return;
     }
     volta.current = setTimeout(trocar, duracoes.media);
+  }
+
+  const conferirSenha = useMutation({
+    mutationFn: api.conferirSenha,
+    onSuccess: () => {
+      setAviso(undefined);
+      setEtapa('pin');
+    },
+    onError: (e) => setAviso(mensagemDeErroDeSenha(e)),
+  });
+
+  function seguirDaSenha() {
+    if (senha && !conferirSenha.isPending) {
+      conferirSenha.mutate(senha);
+    }
   }
 
   const salvar = useMutation({
@@ -148,17 +164,13 @@ export default function DefinirPin() {
             onChangeText={setSenha}
             secureTextEntry
             autoComplete="current-password"
-            onSubmitEditing={() => senha && setEtapa('pin')}
+            onSubmitEditing={seguirDaSenha}
           />
           <Aviso>{aviso}</Aviso>
           <Botao
             titulo={textos.pin.definir.continuar}
-            onPress={() => {
-              if (senha) {
-                setAviso(undefined);
-                setEtapa('pin');
-              }
-            }}
+            carregando={conferirSenha.isPending}
+            onPress={seguirDaSenha}
           />
         </>
       )}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import type { AtividadeAcolhimento, PraticaAcolhimento, SugestaoAcolhimento } from '@mindcycle/shared';
 import { PRATICAS_ACOLHIMENTO, lerDataBr, mascararDataBr } from '@mindcycle/shared';
@@ -10,6 +10,7 @@ import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
 import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
 
 import { useAtividadesDoDia, useRegistrarAtividade, useRemoverAtividade } from './consulta';
+import { GuiaPratica, PRATICAS_COM_GUIA } from './guia-pratica';
 
 const t = textos.acolhimento.sugestoes;
 const tf = textos.acolhimento.favoritas;
@@ -126,6 +127,8 @@ function CartaoSugestao({
   const registrar = useRegistrarAtividade();
   const remover = useRemoverAtividade();
   const ocupada = registrar.isPending || remover.isPending;
+  const temGuia = PRATICAS_COM_GUIA.has(sugestao.id as Parameters<typeof PRATICAS_COM_GUIA.has>[0]);
+  const [guiaAberto, setGuiaAberto] = useState(false);
 
   function aoRegistrar() {
     if (!hoje) return;
@@ -143,6 +146,16 @@ function CartaoSugestao({
     });
   }
 
+  function aoConcluirGuia() {
+    setGuiaAberto(false);
+    if (hoje) {
+      registrar.mutate(
+        { pratica: sugestao.id, dataLocal: hoje },
+        { onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.registrada(nome)) },
+      );
+    }
+  }
+
   return (
     <View style={styles.cartao}>
       <View accessible accessibilityLabel={t.rotuloAcessivel(nome, sugestao.duracaoMinutos)} style={styles.conteudo}>
@@ -154,14 +167,24 @@ function CartaoSugestao({
         {hoje && (
           <>
             <View style={styles.acoes}>
-              <Botao
-                titulo={ta.registrar}
-                rotuloAcessivel={ta.rotuloRegistrar(nome)}
-                variante="secundario"
-                carregando={registrar.isPending}
-                desabilitado={ocupada}
-                onPress={aoRegistrar}
-              />
+              {temGuia ? (
+                <Botao
+                  titulo={ta.iniciar}
+                  rotuloAcessivel={ta.rotuloIniciar(nome)}
+                  variante="secundario"
+                  desabilitado={ocupada}
+                  onPress={() => setGuiaAberto(true)}
+                />
+              ) : (
+                <Botao
+                  titulo={ta.registrar}
+                  rotuloAcessivel={ta.rotuloRegistrar(nome)}
+                  variante="secundario"
+                  carregando={registrar.isPending}
+                  desabilitado={ocupada}
+                  onPress={aoRegistrar}
+                />
+              )}
               {contagem > 0 && (
                 <Botao
                   titulo={ta.desfazer(contagem)}
@@ -175,6 +198,14 @@ function CartaoSugestao({
             </View>
             {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
             {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
+            {temGuia && (
+              <GuiaPratica
+                pratica={sugestao.id}
+                visivel={guiaAberto}
+                onConcluir={aoConcluirGuia}
+                onFechar={() => setGuiaAberto(false)}
+              />
+            )}
           </>
         )}
       </View>
@@ -192,6 +223,16 @@ function CartaoSugestao({
 // ── Formulário para registrar qualquer prática (incluindo dias passados) ──────
 
 function FormularioOutraAtividade({ hoje, aoFechar }: { hoje: string; aoFechar: () => void }) {
+  const [entradaY]       = useState(() => new Animated.Value(16));
+  const [entradaOpacity] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(entradaY,       { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(entradaOpacity, { toValue: 1, duration: 260, useNativeDriver: true }),
+    ]).start();
+  }, [entradaY, entradaOpacity]);
+
   const [praticaSelecionada, setPraticaSelecionada] = useState<PraticaAcolhimento | null>(null);
   const [textoData, setTextoData] = useState('');
   const [erroData, setErroData] = useState<string>();
@@ -207,7 +248,12 @@ function FormularioOutraAtividade({ hoje, aoFechar }: { hoje: string; aoFechar: 
   }
 
   return (
-    <View style={styles.formulario}>
+    <Animated.View
+      style={[
+        styles.formulario,
+        { transform: [{ translateY: entradaY }], opacity: entradaOpacity },
+      ]}
+    >
       <Texto style={styles.titulo}>{ta.selecionarPratica}</Texto>
       <View style={styles.gradeParaticas}>
         {PRATICAS_ACOLHIMENTO.map((p) => {
@@ -229,7 +275,7 @@ function FormularioOutraAtividade({ hoje, aoFechar }: { hoje: string; aoFechar: 
       {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
       <Botao titulo={ta.salvar} carregando={registrar.isPending} desabilitado={!praticaSelecionada || textoData.length < 10} onPress={aoSalvar} />
       <Botao titulo={ta.cancelar} variante="link" onPress={aoFechar} />
-    </View>
+    </Animated.View>
   );
 }
 

@@ -28,6 +28,7 @@ import { FundoMare } from './fundos/fundo-mare';
 import { FundoPapel } from './fundos/fundo-papel';
 import { curvaSuave, duracoes, molaSuave, molaToque, useMovimentoReduzido } from './movimento';
 import { Pressionavel } from './pressionavel';
+import { entradaDeEstado, saidaDeEstado } from './transicoes';
 import { PuxarParaAtualizar } from './puxar-para-atualizar';
 import { cores, espaco, larguraMaxima, papeis, raio, tipos } from './tema';
 
@@ -314,13 +315,18 @@ function PassoContador({
 
 /** Confirmação de uma ação que deu certo: em plum, sem alarde, e lida pelo leitor de tela. */
 export function Confirmacao({ children }: PropsWithChildren) {
+  const reduzido = useMovimentoReduzido();
   if (!children) {
     return null;
   }
   return (
-    <Text accessibilityLiveRegion="polite" style={styles.confirmacao}>
+    <Animated.Text
+      accessibilityLiveRegion="polite"
+      entering={entradaDeEstado(reduzido)}
+      exiting={saidaDeEstado}
+      style={styles.confirmacao}>
       {children}
-    </Text>
+    </Animated.Text>
   );
 }
 
@@ -526,13 +532,18 @@ export function Chip({
 
 /** Mensagem de erro: borda na cor da marca e texto em ink, sem vermelho de alarme. */
 export function Aviso({ children }: PropsWithChildren) {
+  const reduzido = useMovimentoReduzido();
   if (!children) {
     return null;
   }
   return (
-    <View accessibilityRole="alert" style={styles.aviso}>
+    <Animated.View
+      accessibilityRole="alert"
+      entering={entradaDeEstado(reduzido)}
+      exiting={saidaDeEstado}
+      style={styles.aviso}>
       <Text style={styles.texto}>{children}</Text>
-    </View>
+    </Animated.View>
   );
 }
 
