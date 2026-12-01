@@ -149,14 +149,15 @@ const MC = (() => {
 
   // Situação de um vínculo HU–RNF. O vínculo diz que o RNF se aplica; o
   // atendimento depende do resultado do critério 2 do DoD da história, cuja
-  // evidência cita cada RNF verificado.
+  // evidência cita cada RNF verificado. Num critério 2 reprovado,
+  // `rnfsReprovados` diz quais RNFs falharam; sem a lista, todos reprovam.
   function situacaoVinculo(h, idRnf) {
     if (!noMvp(h)) return 'Fora do MVP';
     if (RNF_TEMPO.includes(idRnf)) return 'Não medido';
     if (idRnf === 'RNF10') return 'Sem ensaio físico';
     const c = ((DADOS.aplicacaoDod[h.id] || {}).criterios || {})['2'];
     if (!c || !c.resultado) return 'Não verificado';
-    if (c.resultado === 'Reprovado') return 'Reprovado';
+    if (c.resultado === 'Reprovado' && (!c.rnfsReprovados || c.rnfsReprovados.includes(idRnf))) return 'Reprovado';
     return (c.evidencia || '').includes(idRnf) ? 'Verificado' : 'Sem evidência';
   }
 
@@ -467,17 +468,21 @@ const MC = (() => {
 
   // Pedidos da cliente sobre a história (DADOS.pedidosCliente), com a situação
   // de cada um e o momento do vídeo.
-  const CLASSE_PEDIDO = { 'A implementar': 'tcor', 'Para depois': 'ghost', 'Em decisão': 'tbk' };
+  // `app` diz o que o app tem hoje para o pedido, na versão de P.conferencia.
+  const CLASSE_PEDIDO = { 'Implementado': 'fill', 'A implementar': 'tcor', 'Para depois': 'ghost', 'Em decisão': 'tbk' };
   function pedidosDaCliente(h) {
     const P = DADOS.pedidosCliente;
     const itens = P ? P.itens.filter((p) => p.historias.includes(h.id)) : [];
     if (!itens.length) return '';
+    const C = P.conferencia;
     return '<h3 style="margin-top: 16px">Pedidos da cliente em ' + esc(P.data) + '</h3>' +
       '<ul class="evs ped">' + itens.map((p) => '<li><span class="tag ' + (CLASSE_PEDIDO[p.situacao] || '') + '" style="margin: 0">' +
-        esc(p.situacao) + '</span><span>' + esc(p.texto) + '</span>' +
+        esc(p.situacao) + '</span><span>' + esc(p.texto) +
+        (p.app ? '<span class="state" style="display: block; margin-top: 2px">No app: ' + esc(p.app) + '</span>' : '') + '</span>' +
         '<a class="time mono" href="' + esc(video(P.reuniao, p.tempo)) + '" target="_blank" rel="noopener" aria-label="Abrir o vídeo da reunião em ' +
         tempo(p.tempo) + '">▶ ' + tempo(p.tempo) + '</a></li>').join('') + '</ul>' +
-      '<p class="state" style="margin-top: 6px">A implementar: o critério já foi atualizado e falta o app. Para depois e em decisão: a história ainda não mudou.</p>';
+      '<p class="state" style="margin-top: 6px">Implementado: o app já atende ao pedido. A implementar: o critério já foi atualizado e falta o app. Para depois e em decisão: a história ainda não mudou.' +
+        (C ? ' Situação do app conferida em ' + esc(C.data) + ', no código da ' + esc(C.versao) + '.' : '') + '</p>';
   }
 
   // RNFs da história com a situação de cada vínculo: o vínculo mostra que o RNF
