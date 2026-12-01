@@ -12,6 +12,14 @@ import { textos } from '@/textos';
 
 import { ListaSugestoes } from './lista-sugestoes';
 
+// Os testes de HU21 verificam apenas a renderização de nome/duração/instrução.
+// Os hooks de HU24 são mockados para que o componente renderize sem QueryClient.
+jest.mock('./consulta', () => ({
+  useAtividadesDoDia: jest.fn(() => ({ data: [] })),
+  useRegistrarAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+  useRemoverAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+}));
+
 // O render da @testing-library/react-native 14 é assíncrono: sem o await, o
 // screen fica vazio e todo caso falha com "`render` function has not been called".
 const t = textos.acolhimento.sugestoes;
@@ -19,7 +27,7 @@ const t = textos.acolhimento.sugestoes;
 describe('ListaSugestoes (HU21)', () => {
   it('mostra o nome, a duração e como fazer cada prática', async () => {
     const sugestoes = sugestoesDoDia('2026-11-15');
-    await render(<ListaSugestoes sugestoes={sugestoes} />);
+    await render(<ListaSugestoes sugestoes={sugestoes} hoje="2026-11-15" />);
 
     for (const sugestao of sugestoes) {
       expect(screen.getByText(t.nomes[sugestao.id])).toBeTruthy();
@@ -35,7 +43,7 @@ describe('ListaSugestoes (HU21)', () => {
       { id: 'respiracao_lenta', duracaoMinutos: 3 },
       { id: 'caminhada_curta', duracaoMinutos: 10 },
     ];
-    await render(<ListaSugestoes sugestoes={sugestoes} />);
+    await render(<ListaSugestoes sugestoes={sugestoes} hoje="2026-11-15" />);
 
     expect(screen.getByText('3 min')).toBeTruthy();
     expect(screen.getByText('10 min')).toBeTruthy();
@@ -45,7 +53,7 @@ describe('ListaSugestoes (HU21)', () => {
   // sozinho não diz se ela cabe na pausa (RNF11).
   it('anuncia nome e duração juntos para o leitor de tela', async () => {
     await render(
-      <ListaSugestoes sugestoes={[{ id: 'caminhada_curta', duracaoMinutos: 10 }]} />,
+      <ListaSugestoes sugestoes={[{ id: 'caminhada_curta', duracaoMinutos: 10 }]} hoje="2026-11-15" />,
     );
 
     expect(screen.getByLabelText('Caminhada curta, 10 min')).toBeTruthy();
@@ -114,7 +122,7 @@ describe('ListaSugestoes (HU21)', () => {
   });
 
   it('avisa quando o dia não tem sugestão', async () => {
-    await render(<ListaSugestoes sugestoes={[]} />);
+    await render(<ListaSugestoes sugestoes={[]} hoje="2026-11-15" />);
 
     expect(screen.getByText(t.vazio)).toBeTruthy();
   });
@@ -127,7 +135,7 @@ describe('ListaSugestoes (HU21)', () => {
       id: pratica.id,
       duracaoMinutos: pratica.duracaoMinutos,
     }));
-    await render(<ListaSugestoes sugestoes={todas} />);
+    await render(<ListaSugestoes sugestoes={todas} hoje="2026-11-15" />);
 
     for (const pratica of PRATICAS_ACOLHIMENTO) {
       expect(t.nomes[pratica.id]?.trim()).toBeTruthy();

@@ -300,7 +300,7 @@ describe('Lista reajustada logo depois do registro (HU15, RNF07)', () => {
     expect(screen.getByLabelText(t.rotuloTrazer(pesada.titulo))).toBeTruthy();
     expect(screen.getByText(textos.hoje.plano.disposicao('Baixa'))).toBeTruthy();
     // As datas planejadas mudaram: a lista da aba Tarefas é refeita.
-    expect(invalidar).toHaveBeenCalledWith({ queryKey: ['tarefas'], exact: true });
+    expect(invalidar).toHaveBeenCalledWith({ queryKey: ['tarefas', 'abertas'], exact: true });
   });
 
   it('a confirmação de uma tarefa trazida de volta some quando um novo registro refaz o plano', async () => {
@@ -339,7 +339,7 @@ describe('Lista reajustada logo depois do registro (HU15, RNF07)', () => {
       await cliente.refetchQueries({ queryKey: chavePlanoDoDia });
     });
 
-    expect(invalidar).toHaveBeenCalledWith({ queryKey: ['tarefas'], exact: true });
+    expect(invalidar).toHaveBeenCalledWith({ queryKey: ['tarefas', 'abertas'], exact: true });
   });
 });
 

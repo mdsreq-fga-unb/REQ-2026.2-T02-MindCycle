@@ -77,13 +77,28 @@ chave da API. O remetente precisa estar verificado no Brevo (Senders).
 ## Atualizar a API
 
 Um merge na `main` publica a imagem nova no GHCR, mas o Render não percebe sozinho
-uma imagem nova. Depois que o workflow **Publicar imagem da API** terminar, abra o
-serviço no Render e use Manual Deploy > Deploy latest reference. Para voltar a uma
-versão anterior, troque a imagem do serviço para a tag `sha-<commit>` desejada.
+uma imagem nova. Por isso o workflow **Publicar imagem da API** termina chamando o
+Deploy Hook do serviço, que pede ao Render para puxar a tag `main` e aplicar as
+migrations ao subir. Só execuções na `main` publicam a tag `main` e chamam o
+hook: rodar o workflow à mão em outra branch publica apenas a `sha-<commit>`.
 
-Para automatizar, o Render dá um Deploy Hook (Settings > Deploy Hook). Guardado
-como o secret `RENDER_DEPLOY_HOOK` no GitHub, o workflow de publicação pode
-chamá-lo ao fim; esse passo ainda não existe porque o secret não foi criado.
+O workflow verde quer dizer que o Render aceitou o pedido, não que a API nova já
+está no ar: o deploy entra numa fila e, se a migration falhar, o Render mantém a
+versão anterior. Para ter certeza, confira o deploy no painel do Render ou abra o
+`/saude` depois de alguns minutos.
+
+Para ligar isso, uma vez só: no Render, abra o serviço e copie o link em
+Settings > Deploy Hook; no GitHub, salve-o como o secret `RENDER_DEPLOY_HOOK`
+(Settings > Secrets and variables > Actions). O link é segredo: quem tem ele
+dispara deploys.
+
+Sem o secret, o workflow só avisa que o deploy é manual. Nesse caso, depois que a
+publicação terminar, abra o serviço no Render e use Manual Deploy > Deploy latest
+reference. Se o app recém-gerado receber 404 em rotas novas, é sinal de que o
+Render ficou na versão anterior. Para voltar a uma versão anterior, troque a imagem
+do serviço para a tag `sha-<commit>` desejada. Enquanto ela estiver lá, o hook
+reimplanta essa versão, e não a `main`; depois de corrigir, volte a imagem para
+`:main` para o deploy automático voltar a valer.
 
 ## Limites e cuidados
 

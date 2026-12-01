@@ -60,7 +60,7 @@ export default function RecuperarAcesso() {
 
   if (etapa === 'email') {
     return (
-      <Tela>
+      <Tela fundo="ceu">
         <Titulo>{textos.recuperar.titulo}</Titulo>
         <Texto suave>{textos.recuperar.subtitulo}</Texto>
         <Campo
@@ -85,7 +85,7 @@ export default function RecuperarAcesso() {
   }
 
   return (
-    <Tela>
+    <Tela fundo="ceu">
       <Titulo>{textos.recuperar.tituloCodigo}</Titulo>
       <Texto suave>{textos.recuperar.codigoEnviado(email)}</Texto>
       <Campo

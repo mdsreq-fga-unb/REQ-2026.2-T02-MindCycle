@@ -9,7 +9,7 @@ import { Botao, Tela, Titulo } from '@/ui/componentes';
 export default function TermosConsultar() {
   const termos = useTermos();
   return (
-    <Tela>
+    <Tela fundo="papel">
       <Titulo>{textos.termos.consultar}</Titulo>
       <ConteudoTermos consulta={termos} />
       <Botao

@@ -4,7 +4,7 @@ import { formatarDataBr, horaLocal, type Checkin } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
 import { Botao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { espaco, papeis, raio, sombra } from '@/ui/tema';
 
 import { ResumoCheckin } from './resumo-checkin';
 
@@ -42,9 +42,8 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
 });

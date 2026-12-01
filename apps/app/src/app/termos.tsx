@@ -27,7 +27,7 @@ export default function TermosDeUso() {
   });
 
   return (
-    <Tela>
+    <Tela fundo="papel">
       <Titulo>{textos.termos.titulo}</Titulo>
       <Texto suave>{textos.termos.subtitulo}</Texto>
       <ConteudoTermos consulta={termos} />

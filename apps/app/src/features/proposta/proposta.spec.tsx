@@ -11,16 +11,32 @@ import PropostaConsultar from '@/app/(app)/proposta-consultar';
 import Proposta from '@/app/proposta';
 import { textos } from '@/textos';
 
-jest.mock('@/api/endpoints', () => ({ api: { marcarPropostaVista: jest.fn() } }));
+jest.mock('@/api/endpoints', () => ({
+  api: { marcarPropostaVista: jest.fn(), atividadesDeHoje: jest.fn() },
+}));
+// A miniatura da prática renderiza ListaSugestoes, que usa react-query: os hooks
+// de HU24 são mockados para a tela renderizar sem QueryClient.
+jest.mock('@/features/acolhimento/consulta', () => ({
+  useAtividadesDoDia: jest.fn(() => ({ data: [] })),
+  useRegistrarAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+  useRemoverAtividade: jest.fn(() => ({ mutate: jest.fn(), isPending: false, isError: false })),
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), canGoBack: () => false },
 }));
 // As seções do PIN e das notificações têm testes e dados próprios: aqui a aba
 // Conta é só o caminho.
 jest.mock('@/features/conta/secao-pin', () => ({ SecaoPin: () => null }));
+// A Conta pinta a onda do fundo com a fase de hoje e liga o puxar para atualizar.
+jest.mock('@/features/ciclo/cor-da-fase', () => ({ useCorDaFaseHoje: () => '#EC6F9C' }));
+jest.mock('@/ui/atualizar-tela', () => ({ useAtualizarTela: () => async () => {} }));
 jest.mock('@/features/notificacoes/secao-notificacoes', () => ({
   SecaoNotificacoes: () => null,
 }));
+// A cor da onda do fundo vem da consulta do ciclo, que este teste não monta.
+jest.mock('@/features/ciclo/cor-da-fase', () => ({ useCorDaFaseHoje: () => '#EC6F9C' }));
+// O puxar para atualizar refaz as consultas pelo QueryClient, que este teste não monta.
+jest.mock('@/ui/atualizar-tela', () => ({ useAtualizarTela: () => async () => {} }));
 jest.mock('@/sessao/sessao', () => ({
   useSessao: () => ({ conta: undefined, sair: jest.fn() }),
 }));

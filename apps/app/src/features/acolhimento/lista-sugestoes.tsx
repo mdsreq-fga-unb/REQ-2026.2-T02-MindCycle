@@ -1,10 +1,16 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import type { PraticaAcolhimento, SugestaoAcolhimento } from '@mindcycle/shared';
+import type { AtividadeAcolhimento, PraticaAcolhimento, SugestaoAcolhimento } from '@mindcycle/shared';
+import { PRATICAS_ACOLHIMENTO, lerDataBr, mascararDataBr } from '@mindcycle/shared';
 
+import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
-import { Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { Aviso, Botao, Campo, Texto } from '@/ui/componentes';
+import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
+
+import { useAtividadesDoDia, useRegistrarAtividade, useRemoverAtividade } from './consulta';
+import { GuiaPratica, PRATICAS_COM_GUIA } from './guia-pratica';
 
 const t = textos.acolhimento.sugestoes;
 const tf = textos.acolhimento.favoritas;
@@ -98,25 +104,218 @@ export function CartaoPratica({
   );
 }
 
-/**
- * HU21: as práticas sugeridas para o dia. A sugestão é um convite, e aceitar ou
- * não é fora do app; o único toque possível é guardá-la como favorita (HU33).
- */
+const ta = textos.acolhimento.atividades;
+
+// ── Cartão de uma sugestão do dia (HU21 + HU24 + HU33) ───────────────────────
+
+function CartaoSugestao({
+  sugestao,
+  hoje,
+  atividadesHoje,
+  controle,
+}: {
+  sugestao: SugestaoAcolhimento;
+  hoje?: string;
+  atividadesHoje: AtividadeAcolhimento[];
+  controle?: ControleFavoritas;
+}) {
+  const nome = t.nomes[sugestao.id];
+  const registradas = atividadesHoje.filter((a) => a.pratica === sugestao.id);
+  const contagem = registradas.length;
+  const favorita = controle?.favoritas.has(sugestao.id) ?? false;
+
+  const registrar = useRegistrarAtividade();
+  const remover = useRemoverAtividade();
+  const ocupada = registrar.isPending || remover.isPending;
+  const temGuia = PRATICAS_COM_GUIA.has(sugestao.id as Parameters<typeof PRATICAS_COM_GUIA.has>[0]);
+  const [guiaAberto, setGuiaAberto] = useState(false);
+
+  function aoRegistrar() {
+    if (!hoje) return;
+    registrar.mutate(
+      { pratica: sugestao.id, dataLocal: hoje },
+      { onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.registrada(nome)) },
+    );
+  }
+
+  function aoDesfazer() {
+    const ultimo = registradas.at(-1);
+    if (!ultimo) return;
+    remover.mutate(ultimo.id, {
+      onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.desfeita(nome)),
+    });
+  }
+
+  function aoConcluirGuia() {
+    setGuiaAberto(false);
+    if (hoje) {
+      registrar.mutate(
+        { pratica: sugestao.id, dataLocal: hoje },
+        { onSuccess: () => AccessibilityInfo.announceForAccessibility(ta.registrada(nome)) },
+      );
+    }
+  }
+
+  return (
+    <View style={styles.cartao}>
+      <View accessible accessibilityLabel={t.rotuloAcessivel(nome, sugestao.duracaoMinutos)} style={styles.conteudo}>
+        <View style={styles.cabecalho}>
+          <Texto style={styles.nome}>{nome}</Texto>
+          <Texto suave>{t.duracao(sugestao.duracaoMinutos)}</Texto>
+        </View>
+        <Texto suave>{t.comoFazer[sugestao.id]}</Texto>
+        {hoje && (
+          <>
+            <View style={styles.acoes}>
+              {temGuia ? (
+                <Botao
+                  titulo={ta.iniciar}
+                  rotuloAcessivel={ta.rotuloIniciar(nome)}
+                  variante="secundario"
+                  desabilitado={ocupada}
+                  onPress={() => setGuiaAberto(true)}
+                />
+              ) : (
+                <Botao
+                  titulo={ta.registrar}
+                  rotuloAcessivel={ta.rotuloRegistrar(nome)}
+                  variante="secundario"
+                  carregando={registrar.isPending}
+                  desabilitado={ocupada}
+                  onPress={aoRegistrar}
+                />
+              )}
+              {contagem > 0 && (
+                <Botao
+                  titulo={ta.desfazer(contagem)}
+                  rotuloAcessivel={ta.rotuloDesfazer(nome)}
+                  variante="link"
+                  carregando={remover.isPending}
+                  desabilitado={ocupada}
+                  onPress={aoDesfazer}
+                />
+              )}
+            </View>
+            {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
+            {remover.isError && <Aviso>{mensagemDeErro(remover.error)}</Aviso>}
+            {temGuia && (
+              <GuiaPratica
+                pratica={sugestao.id}
+                visivel={guiaAberto}
+                onConcluir={aoConcluirGuia}
+                onFechar={() => setGuiaAberto(false)}
+              />
+            )}
+          </>
+        )}
+      </View>
+      {controle && (
+        <BotaoFavorita
+          nome={nome}
+          favorita={favorita}
+          onPress={() => controle.aoAlternar(sugestao.id, !favorita)}
+        />
+      )}
+    </View>
+  );
+}
+
+// ── Formulário para registrar qualquer prática (incluindo dias passados) ──────
+
+function FormularioOutraAtividade({ hoje, aoFechar }: { hoje: string; aoFechar: () => void }) {
+  const [entradaY]       = useState(() => new Animated.Value(16));
+  const [entradaOpacity] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(entradaY,       { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(entradaOpacity, { toValue: 1, duration: 260, useNativeDriver: true }),
+    ]).start();
+  }, [entradaY, entradaOpacity]);
+
+  const [praticaSelecionada, setPraticaSelecionada] = useState<PraticaAcolhimento | null>(null);
+  const [textoData, setTextoData] = useState('');
+  const [erroData, setErroData] = useState<string>();
+  const registrar = useRegistrarAtividade();
+
+  function aoSalvar() {
+    if (!praticaSelecionada) return;
+    const dataLocal = lerDataBr(textoData);
+    if (!dataLocal) { setErroData(ta.dataInvalida); return; }
+    if (dataLocal > hoje) { setErroData(ta.dataFutura); return; }
+    setErroData(undefined);
+    registrar.mutate({ pratica: praticaSelecionada, dataLocal }, { onSuccess: aoFechar });
+  }
+
+  return (
+    <Animated.View
+      style={[
+        styles.formulario,
+        { transform: [{ translateY: entradaY }], opacity: entradaOpacity },
+      ]}
+    >
+      <Texto style={styles.titulo}>{ta.selecionarPratica}</Texto>
+      <View style={styles.gradeParaticas}>
+        {PRATICAS_ACOLHIMENTO.map((p) => {
+          const marcada = praticaSelecionada === p.id;
+          return (
+            <Botao key={p.id} titulo={t.nomes[p.id]} variante={marcada ? 'primario' : 'secundario'} onPress={() => setPraticaSelecionada(p.id)} />
+          );
+        })}
+      </View>
+      <Campo
+        rotulo={ta.selecionarData}
+        placeholder={ta.formatoData}
+        value={textoData}
+        onChangeText={(v) => { setTextoData(mascararDataBr(v)); setErroData(undefined); }}
+        keyboardType="numeric"
+        maxLength={10}
+      />
+      {erroData && <Aviso>{erroData}</Aviso>}
+      {registrar.isError && <Aviso>{mensagemDeErro(registrar.error)}</Aviso>}
+      <Botao titulo={ta.salvar} carregando={registrar.isPending} desabilitado={!praticaSelecionada || textoData.length < 10} onPress={aoSalvar} />
+      <Botao titulo={ta.cancelar} variante="link" onPress={aoFechar} />
+    </Animated.View>
+  );
+}
+
+// ── Componente principal exportado ────────────────────────────────────────────
+
 export function ListaSugestoes({
   sugestoes,
   controle,
+  hoje,
 }: {
   sugestoes: SugestaoAcolhimento[];
   controle?: ControleFavoritas;
+  hoje?: string;
 }) {
+  const [abrindoOutra, setAbrindoOutra] = useState(false);
+  const atividadesHoje = useAtividadesDoDia();
+
   if (sugestoes.length === 0) {
     return <Texto suave>{t.vazio}</Texto>;
   }
+
   return (
     <View style={styles.lista}>
       {sugestoes.map((sugestao) => (
-        <CartaoPratica key={sugestao.id} pratica={sugestao} controle={controle} />
+        <CartaoSugestao
+          key={sugestao.id}
+          sugestao={sugestao}
+          hoje={hoje}
+          atividadesHoje={atividadesHoje.data ?? []}
+          controle={controle}
+        />
       ))}
+
+      {hoje && (
+        abrindoOutra ? (
+          <FormularioOutraAtividade hoje={hoje} aoFechar={() => setAbrindoOutra(false)} />
+        ) : (
+          <Botao titulo={ta.outraAtividade} variante="link" onPress={() => setAbrindoOutra(true)} />
+        )
+      )}
     </View>
   );
 }
@@ -130,13 +329,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: espaco.md,
     gap: espaco.sm,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
   conteudo: { flex: 1, gap: espaco.xs },
-  // A duração fica ao lado do nome, e desce para baixo dele na fonte ampliada.
   cabecalho: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -144,8 +341,6 @@ const styles = StyleSheet.create({
     gap: espaco.sm,
   },
   nome: { fontWeight: '700' },
-  // 48 x 48 de área de toque; a margem negativa encosta o desenho no canto do
-  // cartão sem aumentar o espaço interno dele.
   coracao: {
     minWidth: 48,
     minHeight: 48,
@@ -156,4 +351,20 @@ const styles = StyleSheet.create({
     borderRadius: raio.botao,
   },
   pressionado: { opacity: 0.6 },
+  acoes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    marginTop: espaco.xs,
+  },
+  formulario: {
+    gap: espaco.sm,
+    padding: espaco.md,
+    borderRadius: raio.campo,
+    backgroundColor: cores.blush,
+    borderWidth: 1,
+    borderColor: cores.lilac,
+  },
+  titulo: { fontWeight: '700' },
+  gradeParaticas: { gap: espaco.xs },
 });

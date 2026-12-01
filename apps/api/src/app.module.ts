@@ -16,6 +16,7 @@ import { DiagnosesModule } from './modules/diagnoses/diagnoses.module.js';
 import { MedicationsModule } from './modules/medications/medications.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { PlanningModule } from './modules/planning/planning.module.js';
+import { RetrospectivaModule } from './modules/retrospectiva/retrospectiva.module.js';
 import { TasksModule } from './modules/tasks/tasks.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SaudeController } from './saude.controller.js';
@@ -62,6 +63,7 @@ import { SaudeController } from './saude.controller.js';
     MedicationsModule,
     DiagnosesModule,
     NotificationsModule,
+    RetrospectivaModule,
   ],
   controllers: [SaudeController],
   providers: [{ provide: APP_PIPE, useClass: StandardSchemaValidationPipe }],

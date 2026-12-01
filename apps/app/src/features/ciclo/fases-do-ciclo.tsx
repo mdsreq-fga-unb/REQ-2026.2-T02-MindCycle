@@ -1,9 +1,10 @@
 import { FASES, type Fase } from '@mindcycle/shared';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { textos } from '@/textos';
 import { Texto } from '@/ui/componentes';
+import { Pressionavel } from '@/ui/pressionavel';
 import { cores, coresFase, coresFaseSuave, espaco, raio } from '@/ui/tema';
 
 /**
@@ -37,23 +38,22 @@ export function FasesDoCiclo({
           return (
             // router.push em vez de <Link asChild>: o Link descarta o estilo em
             // função do Pressable, e a etiqueta perdia a cor e o retorno do toque.
-            <Pressable
+            <Pressionavel
               key={fase}
               accessibilityRole="button"
               accessibilityLabel={atual ? t.rotuloAtual(nome) : t.rotuloAcessivel(nome)}
               accessibilityHint={t.dicaAcessivel}
               onPress={() => router.push({ pathname: '/fase/[fase]', params: { fase } })}
               hitSlop={4}
-              style={({ pressed }) => [
+              style={[
                 styles.etiqueta,
                 { backgroundColor: coresFaseSuave[fase] },
                 atual && styles.atual,
-                pressed && styles.pressionada,
               ]}>
               <View style={[styles.ponto, { backgroundColor: coresFase[fase] }]} />
               <Text style={styles.nome}>{nome.toLowerCase()}</Text>
               {atual && <Text style={styles.marcaAtual}>{t.atual}</Text>}
-            </Pressable>
+            </Pressionavel>
           );
         })}
       </View>
@@ -77,7 +77,6 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   atual: { borderColor: cores.ink },
-  pressionada: { opacity: 0.8, transform: [{ scale: 0.96 }] },
   ponto: { width: 10, height: 10, borderRadius: 5 },
   nome: { fontSize: 14, fontWeight: '700', color: cores.ink },
   marcaAtual: { fontSize: 14, fontWeight: '600', color: cores.ink },

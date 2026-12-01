@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import {
   CodigoErro,
@@ -17,13 +17,16 @@ import { OpcaoTipoPin } from '@/features/conta/opcao-tipo-pin';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Campo, Tela, Texto, Titulo } from '@/ui/componentes';
+import { duracoes, useMovimentoReduzido } from '@/ui/movimento';
+import type { RetornoPin } from '@/ui/pin-comum';
 import { PinEntrada } from '@/ui/pin-entrada';
 import { espaco } from '@/ui/tema';
 
 type Etapa = 'tipo' | 'senha' | 'pin' | 'confirmacao';
 
 // HU11: definir ou trocar o PIN e o tipo dele. Pede o tipo, a senha, o PIN e o
-// mesmo PIN de novo; o servidor confere a senha ao salvar. O tipo vem antes
+// mesmo PIN de novo. A senha é conferida logo na etapa dela, para ninguém
+// escolher um PIN à toa com a senha errada, e de novo ao salvar. O tipo vem antes
 // porque é a escolha que muda o resto da tela, e a senha só pesa quando a
 // usuária já sabe o que vai fazer.
 export default function DefinirPin() {
@@ -35,27 +38,74 @@ export default function DefinirPin() {
   const [senha, setSenha] = useState('');
   const [primeiro, setPrimeiro] = useState<Pin>();
   const [aviso, setAviso] = useState<string>();
+  const [retorno, setRetorno] = useState<RetornoPin>();
+  const reduzido = useMovimentoReduzido();
+  const volta = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (volta.current) {
+        clearTimeout(volta.current);
+      }
+    },
+    [],
+  );
+
+  // Mostra o balanço do erro na flor antes de trocar de etapa; com movimento
+  // reduzido, troca na hora.
+  function falhar(seguir: () => void) {
+    setRetorno({ tipo: 'erro', chave: Date.now() });
+    const trocar = () => {
+      // A etapa seguinte nasce sem o erro, para a flor nova não balançar de novo.
+      setRetorno(undefined);
+      seguir();
+    };
+    if (reduzido) {
+      trocar();
+      return;
+    }
+    volta.current = setTimeout(trocar, duracoes.media);
+  }
+
+  const conferirSenha = useMutation({
+    mutationFn: api.conferirSenha,
+    onSuccess: () => {
+      setAviso(undefined);
+      setEtapa('pin');
+    },
+    onError: (e) => setAviso(mensagemDeErroDeSenha(e)),
+  });
+
+  function seguirDaSenha() {
+    if (senha && !conferirSenha.isPending) {
+      conferirSenha.mutate(senha);
+    }
+  }
 
   const salvar = useMutation({
     mutationFn: api.definirPin,
-    onSuccess: async () => {
-      // A sessão atual já provou quem é: sem isto, a conta com PIN novo
-      // travaria o app na hora.
-      destravar();
-      await queryClient.invalidateQueries({ queryKey: ['conta'] });
-      router.back();
-    },
+    onSuccess: () => setRetorno({ tipo: 'acerto', chave: Date.now() }),
     onError: (e) => {
-      setAviso(mensagemDeErroDeSenha(e));
-      setPrimeiro(undefined);
-      // Senha errada volta para a senha; qualquer outra falha, para o PIN.
-      setEtapa(
-        e instanceof ErroApi && e.codigo === CodigoErro.CredenciaisInvalidas
-          ? 'senha'
-          : 'pin',
-      );
+      falhar(() => {
+        setAviso(mensagemDeErroDeSenha(e));
+        setPrimeiro(undefined);
+        // Senha errada volta para a senha; qualquer outra falha, para o PIN.
+        setEtapa(
+          e instanceof ErroApi && e.codigo === CodigoErro.CredenciaisInvalidas
+            ? 'senha'
+            : 'pin',
+        );
+      });
     },
   });
+
+  // Depois da animação de acerto: a sessão atual já provou quem é, e sem o
+  // destravar a conta com PIN novo travaria o app na hora.
+  async function concluir() {
+    destravar();
+    await queryClient.invalidateQueries({ queryKey: ['conta'] });
+    router.back();
+  }
 
   function escolher(pin: Pin) {
     setPrimeiro(pin);
@@ -65,9 +115,11 @@ export default function DefinirPin() {
 
   function confirmar(pin: Pin) {
     if (!tipo || !primeiro || primeiro.some((valor, i) => valor !== pin[i])) {
-      setPrimeiro(undefined);
-      setAviso(textos.pin.definir.diferente);
-      setEtapa('pin');
+      falhar(() => {
+        setPrimeiro(undefined);
+        setAviso(textos.pin.definir.diferente);
+        setEtapa('pin');
+      });
       return;
     }
     // O servidor valida a faixa do tipo; aqui o tipo e o PIN vêm do mesmo componente.
@@ -112,17 +164,13 @@ export default function DefinirPin() {
             onChangeText={setSenha}
             secureTextEntry
             autoComplete="current-password"
-            onSubmitEditing={() => senha && setEtapa('pin')}
+            onSubmitEditing={seguirDaSenha}
           />
           <Aviso>{aviso}</Aviso>
           <Botao
             titulo={textos.pin.definir.continuar}
-            onPress={() => {
-              if (senha) {
-                setAviso(undefined);
-                setEtapa('pin');
-              }
-            }}
+            carregando={conferirSenha.isPending}
+            onPress={seguirDaSenha}
           />
         </>
       )}
@@ -138,7 +186,13 @@ export default function DefinirPin() {
         <>
           <Texto>{textos.pin.definir.confirmar}</Texto>
           <Texto suave>{textos.pin.definir.confirmarSubtitulo}</Texto>
-          <PinEntrada tipo={tipo} aoCompletar={confirmar} desabilitado={salvar.isPending} />
+          <PinEntrada
+            tipo={tipo}
+            aoCompletar={confirmar}
+            desabilitado={salvar.isPending}
+            retorno={retorno}
+            aoTerminarAcerto={() => void concluir()}
+          />
         </>
       )}
       <Botao

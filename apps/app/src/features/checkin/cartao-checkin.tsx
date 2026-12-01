@@ -3,11 +3,15 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { horaLocal } from '@mindcycle/shared';
 
+import Animated from 'react-native-reanimated';
+
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { useSessao } from '@/sessao/sessao';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { useMovimentoReduzido } from '@/ui/movimento';
+import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
+import { ajusteDeLayout, entradaDeEstado, saidaDeEstado } from '@/ui/transicoes';
 
 import { useCheckinsDoDia } from './consulta';
 import { FormularioCheckin } from './formulario-checkin';
@@ -24,8 +28,9 @@ export function CartaoCheckin() {
   const [confirmacao, setConfirmacao] = useState<string>();
 
   const vigente = doDia.data?.vigente;
+  const reduzido = useMovimentoReduzido();
   return (
-    <View style={styles.cartao}>
+    <Animated.View style={styles.cartao} layout={ajusteDeLayout(reduzido)}>
       <Texto accessibilityRole="header" style={styles.titulo}>
         {textos.checkin.titulo}
       </Texto>
@@ -41,7 +46,11 @@ export function CartaoCheckin() {
         </View>
       )}
       {doDia.data && (!vigente || novoRegistro) && (
-        <>
+        <Animated.View
+          key="formulario"
+          style={styles.bloco}
+          entering={entradaDeEstado(reduzido)}
+          exiting={saidaDeEstado}>
           {!vigente && <Texto suave>{textos.checkin.subtitulo}</Texto>}
           <FormularioCheckin
             aoConcluir={() => {
@@ -50,10 +59,14 @@ export function CartaoCheckin() {
             }}
             aoCancelar={novoRegistro ? () => setNovoRegistro(false) : undefined}
           />
-        </>
+        </Animated.View>
       )}
       {vigente && !novoRegistro && (
-        <>
+        <Animated.View
+          key="resumo"
+          style={styles.bloco}
+          entering={entradaDeEstado(reduzido)}
+          exiting={saidaDeEstado}>
           <Confirmacao>{confirmacao}</Confirmacao>
           <Texto style={{ fontWeight: '600' }}>{textos.checkin.hoje.titulo}</Texto>
           {conta && (
@@ -77,14 +90,14 @@ export function CartaoCheckin() {
               setNovoRegistro(true);
             }}
           />
-        </>
+        </Animated.View>
       )}
       <Botao
         titulo={textos.checkin.hoje.verRegistros}
         variante="link"
         onPress={() => router.push('/registros')}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -92,10 +105,10 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.md,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.cartao,
+  bloco: { gap: espaco.md },
 });

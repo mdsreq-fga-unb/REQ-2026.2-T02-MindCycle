@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import type { Tarefa } from '@mindcycle/shared';
@@ -73,5 +74,32 @@ describe('Lista de tarefas concluidas (HU20)', () => {
     );
     expect(screen.getByLabelText(textos.tarefas.adiamento.rotuloAbrir(feita.titulo))).toBeTruthy();
     expect(screen.queryByText(textos.tarefas.concluidaEm('14/11/2026'))).toBeNull();
+  });
+});
+
+describe('Cartão de tarefa em aberto', () => {
+  const aberta = { ...feita, concluidaEm: null, dataPlanejada: '2026-11-14', prazo: '2026-11-15' };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('diz as datas em relação a hoje', async () => {
+    await render(<ListaTarefas tarefas={[aberta]} hoje="2026-11-14" fuso="America/Sao_Paulo" />);
+    expect(screen.getByText(textos.tarefas.item.quando('hoje', 'amanhã'))).toBeTruthy();
+  });
+
+  it('"Adiar" abre o adiamento sem abrir o detalhe da tarefa', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    await render(
+      <QueryClientProvider client={queryClient}>
+        <ListaTarefas tarefas={[aberta]} hoje="2026-11-14" fuso="America/Sao_Paulo" />
+      </QueryClientProvider>,
+    );
+
+    await fireEvent.press(screen.getByLabelText(textos.tarefas.adiamento.rotuloAbrir(feita.titulo)));
+
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText(textos.tarefas.adiamento.rotuloAbrir(feita.titulo))).toBeNull();
   });
 });

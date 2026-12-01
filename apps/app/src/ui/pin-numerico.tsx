@@ -1,9 +1,17 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { PIN_DIGITOS, type Pin } from '@mindcycle/shared';
 
 import { textos } from '@/textos';
 
-import { BotaoApagarPin, MarcadoresPin, useSequenciaPin } from './pin-comum';
+import {
+  BotaoApagarPin,
+  MarcadoresPin,
+  useRetornoPin,
+  useSequenciaPin,
+  type RetornoPin,
+} from './pin-comum';
+import { Pressionavel } from './pressionavel';
 import { cores, espaco, raio } from './tema';
 
 // Alvos de pelo menos 56 dp, maiores que os 44 do mínimo, para o teclado ser
@@ -18,42 +26,47 @@ type Props = {
   aoCompletar: (pin: Pin) => void;
   /** Ignora toques, por exemplo enquanto o servidor confere o PIN. */
   desabilitado?: boolean;
+  /** Resultado da conferência: no erro o teclado balança e os marcadores esvaziam. */
+  retorno?: RetornoPin;
+  /** Chamada ao fim da animação de acerto. */
+  aoTerminarAcerto?: () => void;
 };
 
 // PIN numérico: o mesmo contrato do PinPetalas, num teclado de 0 a 9. Os
 // dígitos digitados não aparecem na tela, só os marcadores.
-export function PinNumerico({ aoCompletar, desabilitado }: Props) {
-  const { toques, adicionar, apagarUltimo, podeApagar } = useSequenciaPin(
+export function PinNumerico({ aoCompletar, desabilitado, retorno, aoTerminarAcerto }: Props) {
+  // Depois de um acerto, toques ficam ignorados até a tela seguir.
+  const acerto = retorno?.tipo === 'acerto';
+  const { toques, adicionar, apagarUltimo, zerar, podeApagar } = useSequenciaPin(
     PIN_DIGITOS,
     aoCompletar,
-    desabilitado,
+    desabilitado || acerto,
   );
+  // No teclado o acerto não gira: só o balanço do erro e o fim da animação importam.
+  const { estilo } = useRetornoPin({ retorno, aoTerminarAcerto, zerar, girar: false });
 
   return (
     <View style={styles.bloco}>
       <MarcadoresPin toques={toques} total={PIN_DIGITOS} />
-      <View accessibilityLabel={textos.pin.numerico.teclado} style={styles.teclado}>
+      <Animated.View accessibilityLabel={textos.pin.numerico.teclado} style={[styles.teclado, estilo]}>
         {linhas.map((linha) => (
           <View key={linha[0]} style={styles.linha}>
             {linha.map((digito) => (
-              <Pressable
+              <Pressionavel
                 key={digito}
+                escalaPressionado={0.94}
                 accessibilityRole="button"
                 accessibilityLabel={textos.pin.numerico.digito(digito)}
                 accessibilityState={{ disabled: desabilitado }}
                 disabled={desabilitado}
                 onPress={() => adicionar(digito)}
-                style={({ pressed }) => [
-                  styles.tecla,
-                  desabilitado && styles.desabilitada,
-                  pressed && styles.pressionada,
-                ]}>
+                style={[styles.tecla, desabilitado && styles.desabilitada]}>
                 <Text style={styles.digito}>{digito}</Text>
-              </Pressable>
+              </Pressionavel>
             ))}
           </View>
         ))}
-      </View>
+      </Animated.View>
       <BotaoApagarPin
         rotulo={textos.pin.numerico.apagar}
         ativo={podeApagar}
@@ -79,5 +92,4 @@ const styles = StyleSheet.create({
   },
   digito: { fontSize: 28, fontWeight: '700', color: cores.ink },
   desabilitada: { opacity: 0.6 },
-  pressionada: { backgroundColor: cores.blush },
 });

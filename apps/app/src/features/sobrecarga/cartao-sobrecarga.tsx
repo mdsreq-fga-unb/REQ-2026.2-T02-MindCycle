@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
+
+import Animated from 'react-native-reanimated';
 
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { useMovimentoReduzido } from '@/ui/movimento';
+import { espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
+import { ajusteDeLayout, entradaDeEstado, saidaDeEstado } from '@/ui/transicoes';
 
 import { useSinalizarSobrecarga } from './consulta';
 
@@ -40,13 +44,18 @@ export function CartaoSobrecarga() {
     });
   }
 
+  const reduzido = useMovimentoReduzido();
   return (
-    <View style={styles.cartao}>
+    <Animated.View style={styles.cartao} layout={ajusteDeLayout(reduzido)}>
       <Texto accessibilityRole="header" style={styles.titulo}>
         {t.titulo}
       </Texto>
       {confirmando ? (
-        <>
+        <Animated.View
+          key="pergunta"
+          style={styles.bloco}
+          entering={entradaDeEstado(reduzido)}
+          exiting={saidaDeEstado}>
           <Texto>{t.pergunta}</Texto>
           {sinalizacao.isError && <Aviso>{mensagemDeErro(sinalizacao.error)}</Aviso>}
           <Botao
@@ -57,14 +66,18 @@ export function CartaoSobrecarga() {
           />
           {/* Sempre disponível: numa conexão parada, a usuária não fica presa. */}
           <Botao titulo={t.cancelar} variante="link" onPress={() => setConfirmando(false)} />
-        </>
+        </Animated.View>
       ) : (
-        <>
+        <Animated.View
+          key="convite"
+          style={styles.bloco}
+          entering={entradaDeEstado(reduzido)}
+          exiting={saidaDeEstado}>
           {confirmacao ? <Confirmacao>{confirmacao}</Confirmacao> : <Texto suave>{t.convite}</Texto>}
           <Botao titulo={t.abrir} variante="link" onPress={abrir} />
-        </>
+        </Animated.View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -72,10 +85,10 @@ const styles = StyleSheet.create({
   cartao: {
     padding: espaco.md,
     gap: espaco.sm,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.cartao,
+  bloco: { gap: espaco.sm },
 });

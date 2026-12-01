@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import {
   formatarDataBr,
   type RecomendacaoReajustada,
@@ -12,10 +13,20 @@ import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { FormularioAdiamento } from '@/features/tarefas/formulario-adiamento';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { Etiqueta } from '@/ui/etiqueta';
+import { dataRelativa } from '@/features/tarefas/data-relativa';
+import { duracoes } from '@/ui/movimento';
+import { cores, espaco, papeis, raio, sombra, tipos } from '@/ui/tema';
 
 import { useDesfazerReajuste, useRecomendacaoDoDia } from './consulta';
-import { avisoDoDesfazer, TarefasMovidas } from './tarefas-movidas';
+import {
+  avisoDoDesfazer,
+  CabecalhoDasMovidas,
+  CartaoDaMovida,
+  estiloCartaoMovida,
+} from './tarefas-movidas';
+
+const transicao = LinearTransition.duration(duracoes.layout);
 
 /**
  * HU13: as tarefas do dia na ordem que a API calcula. Tarefa urgente acima da
@@ -83,6 +94,49 @@ export function ListaDoDia({ recomendacao }: { recomendacao: RecomendacaoReajust
     setAdiando(undefined);
   }
 
+  const itens = [
+    ...recomendacao.tarefas.map((tarefa, indice) => (
+      <Animated.View key={tarefa.id} style={styles.cartao} layout={transicao}>
+        <ItemDoDia
+          tarefa={tarefa}
+          numero={indice + 1}
+          hoje={recomendacao.hoje}
+          adiando={adiando === tarefa.id}
+          aoAbrirAdiamento={() => {
+            setConfirmacao(undefined);
+            setAdiando(tarefa.id);
+          }}
+          aoFecharAdiamento={() => setAdiando(undefined)}
+          aoAdiar={(data) => {
+            setAdiando((atual) => (atual === tarefa.id ? undefined : atual));
+            setConfirmacao(textos.tarefas.adiamento.confirmado(formatarDataBr(data)));
+          }}
+        />
+      </Animated.View>
+    )),
+    mensagem?.falhou ? (
+      <Aviso key="mensagem-aviso">{mensagem.texto}</Aviso>
+    ) : (
+      <Confirmacao key="mensagem-confirmacao">{mensagem?.texto}</Confirmacao>
+    ),
+    ...(recomendacao.movidas.length > 0
+      ? [
+          <Animated.View key="movidas-cabecalho" style={styles.cabecalhoMovidas}>
+            <CabecalhoDasMovidas />
+          </Animated.View>,
+        ]
+      : []),
+    ...recomendacao.movidas.map((tarefa) => (
+      <Animated.View key={tarefa.id} style={estiloCartaoMovida} layout={transicao}>
+        <CartaoDaMovida
+          tarefa={tarefa}
+          trazendo={desfazer.isPending ? desfazer.variables : undefined}
+          aoTrazer={trazer}
+        />
+      </Animated.View>
+    )),
+  ];
+
   return (
     <>
       <Confirmacao>{confirmacao}</Confirmacao>
@@ -111,38 +165,16 @@ export function ListaDoDia({ recomendacao }: { recomendacao: RecomendacaoReajust
           {recomendacao.tarefas.length === 0 && (
             <Texto suave>{textos.reajuste.diaLivre}</Texto>
           )}
-          <View style={styles.lista}>
-            {recomendacao.tarefas.map((tarefa, indice) => (
-              <ItemDoDia
-                key={tarefa.id}
-                tarefa={tarefa}
-                numero={indice + 1}
-                hoje={recomendacao.hoje}
-                adiando={adiando === tarefa.id}
-                aoAbrirAdiamento={() => {
-                  setConfirmacao(undefined);
-                  setAdiando(tarefa.id);
-                }}
-                aoFecharAdiamento={() => setAdiando(undefined)}
-                aoAdiar={(data) => {
-                  setAdiando((atual) => (atual === tarefa.id ? undefined : atual));
-                  setConfirmacao(textos.tarefas.adiamento.confirmado(formatarDataBr(data)));
-                }}
-              />
-            ))}
-          </View>
-          {mensagem?.falhou ? (
-            <Aviso>{mensagem.texto}</Aviso>
-          ) : (
-            <Confirmacao>{mensagem?.texto}</Confirmacao>
-          )}
-          {recomendacao.movidas.length > 0 && (
-            <TarefasMovidas
-              movidas={recomendacao.movidas}
-              trazendo={desfazer.isPending ? desfazer.variables : undefined}
-              aoTrazer={trazer}
-            />
-          )}
+          {/*
+            As tarefas de hoje e as movidas ficam num único array de filhos sob o
+            mesmo pai, cada uma com a sua key: assim a que passa de uma seção
+            para a outra desliza até o novo lugar em vez de sumir e reaparecer.
+            A lista já está na tela quando os dados chegam; a transição só roda
+            quando ela muda.
+          */}
+          <Animated.View style={styles.lista} layout={transicao}>
+            {itens}
+          </Animated.View>
         </>
       )}
     </>
@@ -167,7 +199,7 @@ function ItemDoDia({
   aoAdiar: (dataPlanejada: string) => void;
 }) {
   return (
-    <View style={styles.cartao}>
+    <>
       <View
         style={styles.cabecalho}
         accessible
@@ -175,16 +207,14 @@ function ItemDoDia({
         <Texto style={styles.posicao}>{textos.hoje.plano.posicao(numero)}</Texto>
         <Texto style={[styles.destaque, styles.tituloItem]}>{tarefa.titulo}</Texto>
       </View>
-      <Texto suave>{textos.tarefas.item.prazo(formatarDataBr(tarefa.prazo))}</Texto>
-      <Texto suave>
-        {[
-          textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade]),
-          textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia]),
-        ].join(' · ')}
-      </Texto>
-      {tarefa.duracaoMinutos !== null && (
-        <Texto suave>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Texto>
-      )}
+      <Texto style={tipos.apoio}>{textos.tarefas.item.prazo(dataRelativa(tarefa.prazo, hoje))}</Texto>
+      <View style={styles.etiquetas}>
+        <Etiqueta>{textos.tarefas.item.prioridade(textos.tarefas.niveis[tarefa.prioridade])}</Etiqueta>
+        <Etiqueta>{textos.tarefas.item.energia(textos.tarefas.niveis[tarefa.energia])}</Etiqueta>
+        {tarefa.duracaoMinutos !== null && (
+          <Etiqueta>{textos.tarefas.item.duracao(tarefa.duracaoMinutos)}</Etiqueta>
+        )}
+      </View>
       {tarefa.avisoAdiamento && (
         <>
           <Texto style={styles.aviso}>{textos.hoje.plano.avisoAdiamento}</Texto>
@@ -205,32 +235,33 @@ function ItemDoDia({
           )}
         </>
       )}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   secao: { gap: espaco.sm },
-  titulo: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
+  titulo: tipos.secao,
   lista: { gap: espaco.sm },
+  etiquetas: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs, marginTop: espaco.xs },
+  cabecalhoMovidas: { gap: espaco.sm },
   cartao: {
     padding: espaco.md,
     gap: espaco.xs,
-    borderRadius: raio.campo,
-    backgroundColor: cores.white,
-    borderWidth: 1,
-    borderColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficie,
+    ...sombra.cartao,
   },
   cabecalho: { flexDirection: 'row', gap: espaco.sm, alignItems: 'baseline' },
-  posicao: { color: cores.plum, fontWeight: '700' },
+  posicao: { ...tipos.cartao, color: papeis.acentoTexto },
   tituloItem: { flex: 1 },
-  destaque: { fontWeight: '700' },
+  destaque: tipos.cartao,
   // Em plum, como a confirmação: informa sem alarme nem cobrança.
   aviso: { color: cores.plum },
   vazio: {
     gap: espaco.sm,
     padding: espaco.md,
-    borderRadius: raio.campo,
-    backgroundColor: cores.blush,
+    borderRadius: raio.cartao,
+    backgroundColor: papeis.superficieSuave,
   },
 });

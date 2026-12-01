@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { diasEntre, type DataLocal } from './datas.js';
+import { diasEntre, dataLocalSchema, type DataLocal } from './datas.js';
 
 // HU21. O que torna uma sugestão válida é ela apresentar uma prática BREVE de
 // autocuidado, e "breve" aqui é um limite de verdade, não uma intenção: nenhuma
@@ -16,31 +16,31 @@ export const DURACAO_MAXIMA_PRATICA_MINUTOS = 10;
 /** Quantas sugestões o dia oferece. Poucas, para a escolha não virar peso. */
 export const SUGESTOES_POR_DIA = 3;
 
-// A lista é PROVISÓRIA: a cliente ainda vai entregar as práticas que ela quer
-// oferecer (pendência da #78). Estas servem para a tela e os testes rodarem, e
-// são práticas genéricas e sem recomendação de saúde. Os ids são estáveis (podem
-// ser gravados mais tarde, se alguma HU precisar); os rótulos e as descrições
-// moram em textos.ts do app. Trocar a lista é mexer nesta constante e nos
-// rótulos, mantendo toda duração dentro do teto acima.
+// Práticas com embasamento em revisões sistemáticas e ensaios clínicos — ver
+// docs/qualidade/hu21-sugestoes-acolhimento.md para as referências completas.
+// Os ids são estáveis (gravados no banco); rótulos e descrições ficam em
+// textos.ts. Toda duração deve ficar dentro do teto DURACAO_MAXIMA_PRATICA_MINUTOS.
 export const PRATICAS_ACOLHIMENTO = [
-  { id: 'respiracao_lenta', duracaoMinutos: 3 },
-  { id: 'alongamento_curto', duracaoMinutos: 5 },
-  { id: 'pausa_sem_tela', duracaoMinutos: 5 },
-  { id: 'beber_agua', duracaoMinutos: 1 },
-  { id: 'caminhada_curta', duracaoMinutos: 10 },
-  { id: 'musica_calma', duracaoMinutos: 5 },
-  { id: 'anotar_tres_coisas', duracaoMinutos: 5 },
-  { id: 'compressa_morna', duracaoMinutos: 10 },
-  { id: 'respiracao_478', duracaoMinutos: 4 },
-  { id: 'automassagem_abdominal', duracaoMinutos: 5 },
-  { id: 'postura_legs_up', duracaoMinutos: 5 },
-  { id: 'scan_corporal', duracaoMinutos: 5 },
-  { id: 'cha_de_ervas', duracaoMinutos: 5 },
-  { id: 'escrita_expressiva', duracaoMinutos: 10 },
-  { id: 'autocompaixao', duracaoMinutos: 5 },
-  { id: 'relaxamento_progressivo', duracaoMinutos: 8 },
-  { id: 'olhar_pela_janela', duracaoMinutos: 5 },
-  { id: 'movimento_livre', duracaoMinutos: 5 },
+  // ── Já existentes ──────────────────────────────────────────────────────────
+  { id: 'respiracao_lenta',         duracaoMinutos: 3  },
+  { id: 'alongamento_curto',        duracaoMinutos: 5  },
+  { id: 'pausa_sem_tela',           duracaoMinutos: 5  },
+  { id: 'beber_agua',               duracaoMinutos: 1  },
+  { id: 'caminhada_curta',          duracaoMinutos: 10 },
+  { id: 'musica_calma',             duracaoMinutos: 5  },
+  { id: 'anotar_tres_coisas',       duracaoMinutos: 5  },
+  { id: 'compressa_morna',          duracaoMinutos: 10 },
+  // ── Novas (embasadas) ──────────────────────────────────────────────────────
+  { id: 'respiracao_478',           duracaoMinutos: 4  }, // Jerath et al., 2015
+  { id: 'automassagem_abdominal',   duracaoMinutos: 5  }, // Kim et al., 2018
+  { id: 'postura_legs_up',          duracaoMinutos: 5  }, // Yang & Kim, 2016
+  { id: 'scan_corporal',            duracaoMinutos: 5  }, // Kabat-Zinn, MBSR
+  { id: 'cha_de_ervas',             duracaoMinutos: 5  }, // Rahnama et al., 2012
+  { id: 'escrita_expressiva',       duracaoMinutos: 10 }, // Pennebaker, 1997
+  { id: 'autocompaixao',            duracaoMinutos: 5  }, // Neff & Germer, 2013
+  { id: 'relaxamento_progressivo',  duracaoMinutos: 8  }, // Jacobson, 1938
+  { id: 'olhar_pela_janela',        duracaoMinutos: 5  }, // Kaplan, 1995
+  { id: 'movimento_livre',          duracaoMinutos: 5  }, // Koch et al., 2019
 ] as const;
 
 export type PraticaAcolhimento = (typeof PRATICAS_ACOLHIMENTO)[number]['id'];
@@ -146,4 +146,25 @@ export function mensagemDoDia(data: DataLocal): MensagemAcolhimentoId {
   const passo = diasEntre(EPOCA, data);
   const indice = ((passo % total) + total) % total;
   return MENSAGENS_ACOLHIMENTO[indice]!;
+}
+
+// ── HU24 ──────────────────────────────────────────────────────────────────────
+
+/**
+ * Corpo do POST para registrar que a usuária realizou uma prática.
+ * `dataLocal` é informado pelo app (pode ser o dia atual ou um dia anterior);
+ * datas futuras são rejeitadas pela API.
+ */
+export const registroAtividadeSchema = z.object({
+  pratica: praticaAcolhimentoSchema,
+  dataLocal: dataLocalSchema,
+});
+export type RegistroAtividadeDto = z.infer<typeof registroAtividadeSchema>;
+
+/** Uma realização de prática de acolhimento registrada pela usuária. */
+export interface AtividadeAcolhimento {
+  id: string;
+  pratica: PraticaAcolhimento;
+  dataLocal: DataLocal;
+  registradoEm: string;
 }

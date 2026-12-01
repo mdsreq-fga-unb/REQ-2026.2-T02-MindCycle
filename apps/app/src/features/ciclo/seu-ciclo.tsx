@@ -6,7 +6,6 @@ import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto, Titulo } from '@/ui/componentes';
-import { fonteTitulo } from '@/ui/tema';
 
 import { useCheckinsDoDia } from '@/features/checkin/consulta';
 
@@ -37,7 +36,7 @@ export function SeuCiclo({ ciclo, hoje }: { ciclo: Ciclo; hoje: string }) {
 
   return (
     <>
-      <Titulo style={{ fontFamily: fonteTitulo, fontWeight: 'normal' }}>{t.titulo}</Titulo>
+      <Titulo>{t.titulo}</Titulo>
       <SituacaoDoCiclo situacao={ciclo.situacao} />
       {/* O que ela informou continua visível, mesmo sem estimativa. */}
       {ciclo.inicios[0] && (

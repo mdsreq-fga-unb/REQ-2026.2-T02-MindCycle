@@ -1,15 +1,26 @@
 import type { SituacaoCiclo } from '@mindcycle/shared';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  useAnimatedProps,
+  useAnimatedReaction,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import Svg, { Circle } from 'react-native-svg';
 
 import { textos } from '@/textos';
 import { Texto } from '@/ui/componentes';
+import { curvaSuave, duracoes, useMovimentoReduzido } from '@/ui/movimento';
 import { cores, coresFase, coresFaseSuave, espaco, fonteTitulo, raio } from '@/ui/tema';
 
 const TAMANHO = 92;
 const TRACO = 8;
 const RAIO = (TAMANHO - TRACO) / 2;
 const VOLTA = 2 * Math.PI * RAIO;
+
+const CirculoAnimado = Animated.createAnimatedComponent(Circle);
 
 /**
  * HU05: a situação do ciclo hoje. O anel mostra quanto do ciclo já passou; a
@@ -19,6 +30,33 @@ const VOLTA = 2 * Math.PI * RAIO;
 export function SituacaoDoCiclo({ situacao }: { situacao: SituacaoCiclo }) {
   const t = textos.ciclo.situacao;
   const progresso = situacao.estimada ? situacao.diaDoCiclo / situacao.duracao : 0;
+  const dia = situacao.diaDoCiclo;
+  const reduzido = useMovimentoReduzido();
+
+  // O arco se preenche de cheio-vazio até o progresso, e o número conta de 0 até o
+  // dia, só na tela: o rótulo acessível já nasce com o valor final. Com movimento
+  // reduzido, tudo nasce no valor final.
+  const preenchido = useSharedValue(reduzido ? 1 : 0);
+  const [numero, setNumero] = useState(reduzido ? dia : dia === null ? null : 0);
+  useEffect(() => {
+    if (reduzido) {
+      preenchido.value = 1;
+      return;
+    }
+    preenchido.value = withTiming(1, { duration: duracoes.anel, easing: curvaSuave });
+  }, [reduzido, preenchido]);
+  useAnimatedReaction(
+    () => (dia === null ? null : Math.round(dia * preenchido.value)),
+    (atual, anterior) => {
+      if (atual !== anterior) {
+        scheduleOnRN(setNumero, atual);
+      }
+    },
+    [dia],
+  );
+  const propsArco = useAnimatedProps(() => ({
+    strokeDashoffset: VOLTA * (1 - progresso * preenchido.value),
+  }));
 
   return (
     <View accessibilityRole="summary" style={styles.cartao}>
@@ -42,14 +80,15 @@ export function SituacaoDoCiclo({ situacao }: { situacao: SituacaoCiclo }) {
             fill="none"
           />
           {situacao.estimada && (
-            <Circle
+            <CirculoAnimado
               cx={TAMANHO / 2}
               cy={TAMANHO / 2}
               r={RAIO}
               stroke={coresFase[situacao.fase]}
               strokeWidth={TRACO}
               strokeLinecap="round"
-              strokeDasharray={`${VOLTA * progresso} ${VOLTA}`}
+              strokeDasharray={`${VOLTA} ${VOLTA}`}
+              animatedProps={propsArco}
               fill="none"
               // Começa no alto do anel, como um relógio.
               transform={`rotate(-90 ${TAMANHO / 2} ${TAMANHO / 2})`}
@@ -61,7 +100,7 @@ export function SituacaoDoCiclo({ situacao }: { situacao: SituacaoCiclo }) {
           {t.rotuloAnel}
         </Text>
         <Text maxFontSizeMultiplier={1.3} style={styles.numeroDia}>
-          {situacao.diaDoCiclo ?? '–'}
+          {numero ?? '–'}
         </Text>
         {situacao.estimada && (
           <Text maxFontSizeMultiplier={1.3} style={styles.deDias}>

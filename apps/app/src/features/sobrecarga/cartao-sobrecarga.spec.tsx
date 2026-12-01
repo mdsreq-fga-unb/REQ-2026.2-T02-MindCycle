@@ -15,7 +15,9 @@ jest.mock('@/api/endpoints', () => ({ api: { sinalizarSobrecarga: jest.fn() } })
 // Os outros cartões da aba Hoje têm testes próprios e buscam dados da API: aqui
 // eles ficam de fora, e a tela é só o caminho até a sinalização.
 jest.mock('@/features/checkin/cartao-checkin', () => ({ CartaoCheckin: () => null }));
+jest.mock('@/features/acolhimento/cartao-mensagem', () => ({ CartaoMensagem: () => null }));
 jest.mock('@/features/plano-do-dia/plano-do-dia', () => ({ PlanoDoDia: () => null }));
+jest.mock('@/features/hoje/cabecalho-hoje', () => ({ CabecalhoDaHoje: () => null }));
 
 const t = textos.sobrecarga;
 const sinalizar = jest.mocked(api.sinalizarSobrecarga);

@@ -7,7 +7,8 @@ import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Campo, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { BlocoAnimado } from '@/ui/bloco-animado';
+import { espaco, papeis, raio, sombra } from '@/ui/tema';
 
 const t = textos.diagnosticos;
 export const chaveDiagnosticos = ['diagnosticos'] as const;
@@ -105,24 +106,27 @@ export function GerenciarDiagnosticos() {
         </View>
       )}
       {diagnosticos?.map((diagnostico) => (
-        <ItemDiagnostico
-          key={diagnostico.id}
-          diagnostico={diagnostico}
-          confirmando={removendoId === diagnostico.id}
-          removendo={remocao.isPending && remocao.variables === diagnostico.id}
-          aoPedirRemocao={() => pedirRemocao(diagnostico.id)}
-          aoConfirmar={() => remocao.mutate(diagnostico.id)}
-          aoCancelar={() => {
-            if (!remocao.isPending) setRemovendoId(undefined);
-          }}
-        />
+        <BlocoAnimado key={diagnostico.id}>
+          <ItemDiagnostico
+            diagnostico={diagnostico}
+            confirmando={removendoId === diagnostico.id}
+            removendo={remocao.isPending && remocao.variables === diagnostico.id}
+            aoPedirRemocao={() => pedirRemocao(diagnostico.id)}
+            aoConfirmar={() => remocao.mutate(diagnostico.id)}
+            aoCancelar={() => {
+              if (!remocao.isPending) setRemovendoId(undefined);
+            }}
+          />
+        </BlocoAnimado>
       ))}
       <Aviso>{remocao.isError && mensagemDeErro(remocao.error)}</Aviso>
       {diagnosticos && !adicionando && (
-        <Botao titulo={t.adicionar} onPress={abrirFormulario} />
+        <BlocoAnimado key="adicionar">
+          <Botao titulo={t.adicionar} onPress={abrirFormulario} />
+        </BlocoAnimado>
       )}
       {diagnosticos && adicionando && (
-        <View style={styles.cartao}>
+        <BlocoAnimado key="novo" style={styles.cartao}>
           <Texto accessibilityRole="header" style={styles.nome}>
             {t.novoTitulo}
           </Texto>
@@ -145,7 +149,7 @@ export function GerenciarDiagnosticos() {
             desabilitado={registro.isPending}
             onPress={fecharFormulario}
           />
-        </View>
+        </BlocoAnimado>
       )}
     </>
   );
@@ -193,9 +197,8 @@ const styles = StyleSheet.create({
     gap: espaco.sm,
     padding: espaco.md,
     borderRadius: raio.cartao,
-    borderWidth: 1,
-    borderColor: cores.blush,
-    backgroundColor: cores.white,
+    ...sombra.cartao,
+    backgroundColor: papeis.superficie,
   },
   linhaItem: {
     flexDirection: 'row',

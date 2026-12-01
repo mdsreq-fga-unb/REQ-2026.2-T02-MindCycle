@@ -7,7 +7,9 @@ import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
 import { Aviso, Botao, Confirmacao, Texto } from '@/ui/componentes';
-import { cores, espaco, raio } from '@/ui/tema';
+import { cores, espaco, papeis, raio, sombra } from '@/ui/tema';
+
+import { BlocoAnimado } from '@/ui/bloco-animado';
 
 import { chaveMedicacoes, useMedicacoes } from './consulta';
 import { FormularioMedicacao } from './formulario-medicacao';
@@ -67,33 +69,34 @@ export function GerenciarMedicacoes() {
           <Texto suave>{t.vazio.texto}</Texto>
         </View>
       )}
-      {medicacoes?.map((medicacao) =>
-        acao?.tipo === 'alterar' && acao.id === medicacao.id ? (
-          <View key={medicacao.id} style={styles.cartao}>
-            <FormularioMedicacao
+      {medicacoes?.map((medicacao) => (
+        <BlocoAnimado key={medicacao.id}>
+          {acao?.tipo === 'alterar' && acao.id === medicacao.id ? (
+            <View style={styles.cartao}>
+              <FormularioMedicacao
+                medicacao={medicacao}
+                aoCancelar={() => setAcao(undefined)}
+                aoConcluir={() => concluir(t.alterada)}
+              />
+            </View>
+          ) : (
+            <ItemMedicacao
               medicacao={medicacao}
-              aoCancelar={() => setAcao(undefined)}
-              aoConcluir={() => concluir(t.alterada)}
+              confirmandoExclusao={acao?.tipo === 'excluir' && acao.id === medicacao.id}
+              excluindo={exclusao.isPending && exclusao.variables === medicacao.id}
+              aoAlterar={() => abrir({ tipo: 'alterar', id: medicacao.id })}
+              aoPedirExclusao={() => abrir({ tipo: 'excluir', id: medicacao.id })}
+              aoConfirmarExclusao={() => exclusao.mutate(medicacao.id)}
+              aoCancelarExclusao={() => {
+                if (!exclusao.isPending) setAcao(undefined);
+              }}
             />
-          </View>
-        ) : (
-          <ItemMedicacao
-            key={medicacao.id}
-            medicacao={medicacao}
-            confirmandoExclusao={acao?.tipo === 'excluir' && acao.id === medicacao.id}
-            excluindo={exclusao.isPending && exclusao.variables === medicacao.id}
-            aoAlterar={() => abrir({ tipo: 'alterar', id: medicacao.id })}
-            aoPedirExclusao={() => abrir({ tipo: 'excluir', id: medicacao.id })}
-            aoConfirmarExclusao={() => exclusao.mutate(medicacao.id)}
-            aoCancelarExclusao={() => {
-              if (!exclusao.isPending) setAcao(undefined);
-            }}
-          />
-        ),
-      )}
+          )}
+        </BlocoAnimado>
+      ))}
       <Aviso>{exclusao.isError && mensagemDeErro(exclusao.error)}</Aviso>
       {acao?.tipo === 'nova' ? (
-        <View style={styles.cartao}>
+        <BlocoAnimado key="nova" style={styles.cartao}>
           <Texto accessibilityRole="header" style={styles.nome}>
             {t.novaTitulo}
           </Texto>
@@ -101,9 +104,13 @@ export function GerenciarMedicacoes() {
             aoCancelar={() => setAcao(undefined)}
             aoConcluir={() => concluir(t.cadastrada)}
           />
-        </View>
+        </BlocoAnimado>
       ) : (
-        medicacoes && <Botao titulo={t.adicionar} onPress={() => abrir({ tipo: 'nova' })} />
+        medicacoes && (
+          <BlocoAnimado key="adicionar">
+            <Botao titulo={t.adicionar} onPress={() => abrir({ tipo: 'nova' })} />
+          </BlocoAnimado>
+        )
       )}
     </>
   );
@@ -170,9 +177,8 @@ const styles = StyleSheet.create({
     gap: espaco.sm,
     padding: espaco.md,
     borderRadius: raio.cartao,
-    borderWidth: 1,
-    borderColor: cores.blush,
-    backgroundColor: cores.white,
+    ...sombra.cartao,
+    backgroundColor: papeis.superficie,
   },
   vazio: { gap: espaco.xs, paddingVertical: espaco.sm },
   cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, flexWrap: 'wrap' },
