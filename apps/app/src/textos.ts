@@ -973,6 +973,9 @@ export const textos = {
       tarefas: 'tarefas concluídas',
       acolhimento: 'momentos de acolhimento',
       semInicio: 'sem início neste mês',
+      // Usado pela exportação (HU32): não há dado de meses anteriores para medir o
+      // intervalo entre início, então mostra a contagem de início(s) no mês.
+      inicios: (n: number) => (n === 1 ? '1 início de ciclo' : `${n} inícios de ciclo`),
       comparado: (tipo: 'mais' | 'menos' | 'igual', n: number, mesAnterior: string) =>
         tipo === 'igual'
           ? `igual a ${mesAnterior.toLowerCase()}`
@@ -1033,6 +1036,8 @@ export const textos = {
     exportar: {
       botao: 'Exportar relatório',
       titulo: (ano: number, mes: number) => `Retrospectiva ${MESES[mes - 1]} ${ano}`,
+      // Acolhedora e neutra: não condiciona o cuidado à quantidade de registros do mês.
+      mensagem: 'Olhar para o seu mês já é um gesto de cuidado com você.',
       rodape: (data: string) => `Gerado pelo MindCycle em ${data}`,
       erro: 'Não foi possível exportar. Tente de novo.',
     },
