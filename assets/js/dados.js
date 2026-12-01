@@ -383,7 +383,7 @@ const DADOS = {
     HU01: {
       versao: 'PR #119, commit 8cf089d',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'sintomas-da-fase.spec.tsx: "lista os sintomas comuns da fase estimada de hoje"; a fase vem de GET /ciclo no fuso da usuária (ciclo.e2e-spec.ts, "conta os dias no calendário do fuso").' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'sintomas-da-fase.spec.tsx: "lista os sintomas comuns da fase estimada de hoje"; a fase vem de GET /ciclo no fuso da usuária (ciclo.e2e-spec.ts, "conta os dias no calendário do fuso"). Critério 2: sintomas-da-fase.spec.tsx "sem fase estimada, não mostra nada" e situacao-do-ciclo.spec.tsx "sem estimativa (%s), informa o motivo e não mostra fase", para os cinco motivos da HU05.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: GET /ciclo só devolve a conta da sessão (ciclo.e2e-spec.ts, a consulta da outra conta vem vazia) e exige sessão (401). RNF11: inkSoft sobre ground 5,18 (tema.ts).' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #119 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #119 do GitHub.' },
@@ -427,7 +427,7 @@ const DADOS = {
     HU06: {
       versao: 'PR #94, commit b146cc7',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "registra e lista" (critério 2), "não grava nada antes do aceite dos termos" (3) e "acompanha a mudança das entradas" (1, entrada da HU05).' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "registra e lista" (critério 2), "não grava nada antes do aceite dos termos" (3) e "acompanha a mudança das entradas" (1, entrada da HU05). Critério 4: ciclo.e2e-spec.ts "recusa data no futuro…", pelo dia da usuária; no app, registrar-inicio.tsx e formulario-ciclo.tsx avisam antes de enviar.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: ConsentGuard no POST /ciclo/inicios, e2e "consentimento (RNF02)" e cascata na exclusão da usuária. RNF03: e2e de acesso negado a outra conta. RNF11: cores de tema.ts acima de 4,5.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #94 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -438,7 +438,7 @@ const DADOS = {
     HU07: {
       versao: 'PR #94, commit b146cc7',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "guarda a duração média", "guarda o ciclo irregular sem duração", "recusa duração inválida"; formulario-ciclo.spec.tsx exige duração ou ciclo irregular.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'ciclo.e2e-spec.ts: "guarda a duração média", "guarda o ciclo irregular sem duração", "recusa duração inválida"; formulario-ciclo.spec.tsx exige duração ou ciclo irregular. Critério 3: ciclo.e2e-spec.ts "recusa duração inválida ou perfil incompleto" recusa 14 e 61 dias e aceita 15 e 60; estimador-de-fase.spec.ts "com duração fora da faixa do modelo, não estima".' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF02: ConsentGuard no PUT /ciclo/perfil e e2e "consentimento (RNF02)"; cascata do perfil. RNF03: "registrar e informar só afetam a conta da sessão". RNF11: cores de tema.ts acima de 4,5.' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #94 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -449,7 +449,7 @@ const DADOS = {
     HU09: {
       versao: 'PR #120, commit ce7beb9',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conteudos.spec.ts: "só recomenda conteúdo ligado à fase ou a um sintoma registrado"; seu-ciclo.spec.tsx põe primeiro o conteúdo do sintoma do check-in de hoje.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conteudos.spec.ts: "só recomenda conteúdo ligado à fase ou a um sintoma registrado"; seu-ciclo.spec.tsx põe primeiro o conteúdo do sintoma do check-in de hoje. Critério 3: conteudos.spec.ts "sem fase estimada, usa só os sintomas" e "sem fase nem sintoma, não recomenda nada". O critério 2, pedido pela cliente em 25/11/2026, fica fora desta verificação: está a implementar.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: GET /ciclo isolado por conta (ciclo.e2e-spec.ts) e checkin.e2e-spec.ts "os GETs de uma conta não mostram os registros da outra". RNF11: plum sobre branco 5,42; inkSoft 5,73.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #120 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #120 do GitHub.' },
@@ -526,7 +526,7 @@ const DADOS = {
     HU16: {
       versao: 'PR #109, commit 82b02b0',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'atualiza a mesma tarefa sem duplicar ou mudar planejamento e cadastro\'.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'atualiza a mesma tarefa sem duplicar ou mudar planejamento e cadastro\'. Critérios 2 e 3, por inspeção, sem teste de tela: em tarefa-detalhe.tsx, Cancelar só fecha o formulário (aoCancelar), sem chamar a API; salvar a edição invalida as consultas de tarefas, que incluem a do plano do dia (formulario-tarefa.tsx e chavePlanoDoDia em plano-do-dia/consulta.ts), e a API recalcula a recomendação a cada consulta a partir das tarefas gravadas (TarefasService.abertasAte).' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: manutencao-tarefa.e2e-spec.ts \'o detalhe não expõe a tarefa de outra conta\'. RNF11: telas de tarefa com ink e inkSoft sobre branco e blush (≥4,80, tema.ts).' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #109 com o CI verde e docs/qualidade/hu16-hu19-editar-excluir.md na main.' },
         '4': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -537,7 +537,7 @@ const DADOS = {
     HU17: {
       versao: 'PR #98, commit 71a959b',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'tarefas.e2e-spec.ts \'registra a tarefa com todos os campos, planejada para hoje\' (título, prazo, prioridade e energia), com as recusas de campo vazio e prazo passado.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'tarefas.e2e-spec.ts \'registra a tarefa com todos os campos, planejada para hoje\' (título, prazo, prioridade e energia), com as recusas de campo vazio e prazo passado. Critério 3: o mesmo teste mostra a data planejada no dia do cadastro; manutencao-tarefa.e2e-spec.ts \'atualiza a mesma tarefa sem duplicar ou mudar planejamento e cadastro\' mostra que a edição não a muda; ela só muda em adiamento-tarefa.e2e-spec.ts e reajuste.e2e-spec.ts, sempre com o mesmo prazo.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: tarefas.e2e-spec.ts \'nega o acesso à tarefa de outra conta\' e \'traz só as tarefas da própria usuária\'. RNF11 pelos tokens de tema.ts (≥4,80).' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #98 com o CI verde e os testes listados no PR.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -548,7 +548,7 @@ const DADOS = {
     HU18: {
       versao: 'PR #102, commit 96febb5',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'adiamento-tarefa.e2e-spec.ts \'muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro\'.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'adiamento-tarefa.e2e-spec.ts \'muda só a data planejada e mantém título, prazo, prioridade, energia, duração e cadastro\'. Critério 5: tarefas.service.spec.ts \'recusa dia anterior ou igual ao planejado\' e \'recusa data passada mesmo que posterior ao planejamento antigo\', sem gravar nada; no app, formulario-adiamento.tsx mostra a orientação antes de enviar e mantém a data digitada.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: adiamento-tarefa.e2e-spec.ts \'não permite que outra conta adie a tarefa\'. RNF11: formulário de adiamento com ink sobre branco (13,98, tema.ts).' },
         '3': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'PR #102 com o CI verde e docs/qualidade/hu18-adiar-tarefa.md na main.' },
         '4': { resultado: 'Aprovado', data: '15/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -559,7 +559,7 @@ const DADOS = {
     HU19: {
       versao: 'PR #109, commit 82b02b0',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'remove a tarefa das consultas, listas e seu histórico em cascata\'; a recomendação lê as tarefas por TarefasService.abertasAte, então a excluída some dela também.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'manutencao-tarefa.e2e-spec.ts \'remove a tarefa das consultas, listas e seu histórico em cascata\'; a recomendação lê as tarefas por TarefasService.abertasAte, então a excluída some dela também. Critério 2, por inspeção, sem teste de tela: tarefa-detalhe.tsx só exclui depois de Confirmar exclusão; Cancelar fecha a confirmação sem chamar a API.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: manutencao-tarefa.e2e-spec.ts \'nega outra conta sem alterar a tarefa\'. RNF11 pelos tokens de tema.ts (≥4,80).' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #109 com o CI verde e docs/qualidade/hu16-hu19-editar-excluir.md na main.' },
         '4': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'Aprovação no WhatsApp; a comprovação ainda vai ser registrada.' },
@@ -570,7 +570,7 @@ const DADOS = {
     HU20: {
       versao: 'PR #115, commit 9f08da4',
       criterios: {
-        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conclusao-tarefa.e2e-spec.ts \'registra o instante e mantém os demais dados, separando abertas de concluídas\' e \'repetir a conclusão preserva a primeira data\'.' },
+        '1': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'conclusao-tarefa.e2e-spec.ts \'registra o instante e mantém os demais dados, separando abertas de concluídas\' e \'repetir a conclusão preserva a primeira data\'. Critério 3: recomendacao.e2e-spec.ts \'inclui as atrasadas e deixa de fora as concluídas e as planejadas para depois\' e cache.spec.ts \'move a tarefa confirmada de abertas para concluídas\'. O critério 2, pedido pela cliente em 25/11/2026, fica fora desta verificação: está a implementar.' },
         '2': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'RNF03: conclusao-tarefa.e2e-spec.ts \'nega concluir a tarefa de outra conta\' e \'a lista de concluídas não expõe registros de outra conta\'. RNF11 pelos tokens de tema.ts.' },
         '3': { resultado: 'Aprovado', data: '16/11/2026', evidencia: 'PR #115 com o CI verde e docs/qualidade/hu20-concluir-tarefa.md na main.' },
         '4': { resultado: 'Aprovado', revisor: 'Ana Luisa', data: '16/11/2026', evidencia: 'Aprovação no PR #115 do GitHub.' },
@@ -902,7 +902,7 @@ const DADOS = {
       esforco: { esforco: 1, complexidade: 1, lacuna: 2, consolidado: '1,3' },
       criterios: [
         'A consulta só será considerada atendida quando apresentar os sintomas comuns da fase do ciclo em que a usuária está no dia da consulta.',
-        'Quando não for possível estimar a fase (fase não estimada, conforme HU05), a consulta informa que a fase não foi estimada e orienta a usuária a registrar as entradas necessárias, sem atribuir uma fase por padrão.'
+        'Sem fase estimada (HU05), a consulta não deve listar sintomas de nenhuma fase nem atribuir uma fase por padrão; a usuária vê que a fase não foi estimada e o motivo, conforme a HU05.'
       ]
     },
     {
@@ -1096,8 +1096,8 @@ const DADOS = {
       criterios: [
         'Os dados registrados ou corrigidos são entradas da estimativa de HU05; o comportamento do cálculo e suas limitações são definidos somente naquela história.',
         'O registro só será considerado concluído quando a data de início da menstruação ficar salva no histórico da usuária.',
-        'Uma data futura não deve ser aceita como início de menstruação.',
-        'Nenhuma data pode ser salva antes do aceite dos termos (RNF02).'
+        'Nenhuma data pode ser salva antes do aceite dos termos (RNF02).',
+        'Uma data futura não deve ser aceita como início de menstruação.'
       ]
     },
     {
@@ -1151,14 +1151,16 @@ const DADOS = {
       criterios: [
         'Cada conteúdo recomendado só será considerado adequado quando estiver relacionado à fase atual ou a um sintoma registrado pela usuária.',
         'Como já existe para a cólica, desânimo, tristeza e ansiedade devem ter um conteúdo do que costuma aliviar, como exercício respiratório e caminhada, e cada sintoma registrado deve ter uma explicação do que é.',
-        'Sem fase estimada (conforme HU05), os conteúdos mostrados devem ser relacionados aos sintomas registrados; nenhum conteúdo de fase deve aparecer sem uma fase estimada.'
+        'Sem fase estimada (HU05), a recomendação deve considerar só os sintomas registrados: a fase não entra na escolha dos conteúdos.'
       ],
       regras: {
-        situacao: 'Os conteúdos de fase e de sintoma são proposta da equipe. A revisão clínica do conjunto de conteúdos pela cliente e por profissional de saúde está pendente, em especial para as explicações de sintomas e as sugestões de alívio adicionadas após a reunião de 05/10/2026.',
+        situacao: 'Os conteúdos de fase e de sintoma são proposta da equipe. A revisão clínica do conjunto de conteúdos pela cliente e por profissional de saúde está pendente, em especial para as explicações de sintomas e para as sugestões de alívio de desânimo, tristeza e ansiedade, pedidas pela cliente em 25/11/2026 e ainda a implementar.',
         itens: [
-          'Até a revisão clínica, nenhum conteúdo de fase ou de sintoma deve ser apresentado como validado: todos continuam identificados como proposta da equipe.'
+          'Até a revisão clínica, nenhum conteúdo de fase ou de sintoma deve ser apresentado como validado: todos continuam identificados como proposta da equipe.',
+          'Cada conteúdo é ligado a fases, a sintomas ou aos dois. Sem fase estimada, um conteúdo escrito para uma fase ainda pode aparecer por um sintoma ligado a ele: com cansaço registrado, aparece "Por que a energia cai na fase lútea".'
         ],
         pendencias: [
+          'Decidir se um conteúdo escrito para uma fase pode aparecer por um sintoma quando a fase não foi estimada, ou se ele deve sair da recomendação nesse caso. A segunda opção exige mudança no app.',
           'Submeter à cliente e, se possível, a profissional de saúde a lista completa de conteúdos de fase e de sintoma, verificando a adequação das explicações e das sugestões de alívio.',
           'Registrar quais conteúdos foram validados e quais permanecem como proposta da equipe.'
         ]
@@ -1283,7 +1285,7 @@ const DADOS = {
       relacionadas: ['HU04', 'HU15', 'HU17', 'HU18'],
       criterios: [
         'A recomendação só será considerada correta quando as tarefas do dia aparecerem na ordem definida pelas regras de negócio desta história.',
-        'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. Esse prazo de resposta é condição obrigatória de aceite da HU13 e está pendente de medição em Android físico; a ordenação das tarefas foi verificada, mas o RNF06 ainda não foi medido com o protocolo definido.'
+        'A recomendação do dia deve ser exibida em até 3 segundos após o acesso, conforme o método de medição do RNF06. O resultado é condição obrigatória de aceite da HU13.'
       ],
       cenarios: [
         {
@@ -1379,7 +1381,7 @@ const DADOS = {
       relacionadas: ['HU02', 'HU04', 'HU13', 'HU18'],
       criterios: [
         'O ajuste só será considerado feito quando as tarefas que ficam no dia e as que passam para o dia seguinte seguirem as regras de negócio desta história, com o prazo inalterado.',
-        'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. Esse prazo de resposta é condição obrigatória de aceite da HU15 e está pendente de medição em Android físico; o comportamento do reajuste foi verificado, mas o RNF07 ainda não foi medido com o protocolo definido.'
+        'O reajuste deve aparecer em até 2 segundos após o registro de disposição, conforme o método de medição do RNF07. O resultado é condição obrigatória de aceite da HU15.'
       ],
       cenarios: [
         {
@@ -1499,17 +1501,17 @@ const DADOS = {
       criterios: [
         'O adiamento só será considerado correto quando a tarefa aparecer na nova data com título, prioridade e prazo inalterados.',
         'O adiamento não deve gerar contador de falhas nem mensagem de cobrança.',
-        'A nova data planejada não pode ser anterior a hoje nem igual ou anterior à data planejada atual da tarefa; datas inválidas devem ser recusadas com orientação, sem apagar o valor anterior.',
         'A mudança de data feita pela usuária deve ser distinguida de uma movimentação automática de HU15; as condições de retorno automático estão definidas em HU15.',
-        'Depois do adiamento, a tarefa deve mostrar a nova data planejada e o prazo final com rótulos que não se confundam.'
+        'Depois do adiamento, a tarefa deve mostrar a nova data planejada e o prazo final com rótulos que não se confundam.',
+        'A nova data planejada não pode ser anterior a hoje nem igual ou anterior à data planejada atual da tarefa; datas inválidas devem ser recusadas com orientação, sem apagar o valor anterior.'
       ],
       regras: {
-        situacao: 'O app aceita qualquer nova data planejada futura, sem compará-la ao prazo final; é possível adiar para depois do prazo. O "Adiar" também é oferecido para tarefas já vencidas, inclusive na recomendação do dia (HU13, urgente e acima da disposição).',
+        situacao: 'O app aceita qualquer nova data planejada a partir de hoje e posterior à data planejada atual, sem compará-la ao prazo final; é possível adiar para depois do prazo. O "Adiar" também é oferecido para tarefas já vencidas, inclusive na recomendação do dia (HU13, urgente e acima da disposição).',
         itens: [
-          'Hoje não há limite superior de data no adiamento: a única regra implementada é a nova data ser futura e posterior à data planejada atual.'
+          'Hoje não há limite superior de data no adiamento: a nova data só precisa ser a partir de hoje e posterior à data planejada atual. Para uma tarefa atrasada, adiar para hoje é aceito.'
         ],
         pendencias: [
-          'A equipe deve decidir se o adiamento deve ficar limitado ao prazo final. Se sim, isso exige mudança no app (hoje o adiamento para depois do prazo é aceito, inclusive para tarefas vencidas); se não, este critério deve deixar esse comportamento explícito em vez de presumir um limite inexistente.'
+          'A equipe deve decidir se o adiamento deve ficar limitado ao prazo final. Se sim, isso exige mudança no app (hoje o adiamento para depois do prazo é aceito, inclusive para tarefas vencidas); se não, incluir um critério que diga que adiar para depois do prazo final é permitido.'
         ]
       }
     },
@@ -1544,8 +1546,8 @@ const DADOS = {
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
         'A conclusão só será considerada registrada quando a tarefa ficar marcada como concluída com a data de conclusão.',
-        'A tarefa concluída deve sair da recomendação do dia (HU13) e da lista de tarefas abertas.',
-        'Ao concluir, o app deve mostrar uma mensagem de incentivo, sem comparação, contagem nem cobrança (HU22).'
+        'Ao concluir, o app deve mostrar uma mensagem de incentivo, sem comparação, contagem nem cobrança (HU22).',
+        'A tarefa concluída deve sair da recomendação do dia (HU13) e da lista de tarefas abertas.'
       ]
     },
     {
@@ -1834,7 +1836,7 @@ const DADOS = {
       descricao: 'O tratamento dos dados deve atender à LGPD (Lei nº 13.709/2018), considerando dados de saúde como dados pessoais sensíveis.',
       classificacao: 'Externo (legislativo)',
       criterio: 'Conferir todas as condições aplicáveis; aceite dos termos isolado não comprova conformidade com a LGPD.',
-      situacao: 'Proposta da equipe para a #39, pendente de validação. Transparência e minimização incorporam o RNF-novo da documentação histórica; não há verificação do produto.',
+      situacao: 'Proposta da equipe para a #39, pendente de validação. Transparência e minimização incorporam o RNF-novo da documentação histórica. No produto, só o bloqueio antes do aceite foi verificado: o ConsentGuard responde 403 nas rotas que gravam dados de saúde sem o aceite dos termos vigentes, e os e2e "consentimento (RNF02)" e "RNF02: termos aceitos" de ciclo, check-in, sobrecarga, diagnósticos, medicações e acolhimento tentam gravar antes e depois do aceite. A exclusão da conta (HU36) tem e2e próprio em exclusao-conta.e2e-spec.ts. Inventário, revogação do consentimento e retenção não foram verificados.',
       condicoes: [
         'Transparência: informar dados coletados, finalidades, duração do tratamento, compartilhamentos, responsável e contato.',
         'Consentimento: quando aplicável, registrar manifestação específica e destacada, data e versão dos termos. Bloquear coleta de dados de saúde antes do aceite previsto em HU12.',
@@ -1856,7 +1858,7 @@ const DADOS = {
       descricao: 'Os dados pessoais de ciclo, sintomas, disposição, tarefas e demais registros da conta devem ser acessíveis somente pela própria usuária nos fluxos que os manipulam.',
       classificacao: 'Segurança da informação',
       criterio: 'Acesso próprio permitido e acesso indevido negado em todos os fluxos aplicáveis; conferir proteção criptográfica separadamente.',
-      situacao: 'Cobertura revisada na #39; criptografia incorpora a proposta histórica RNF-novo e aguarda validação e definição técnica. Verificações do produto não executadas.',
+      situacao: 'Cobertura revisada na #39; criptografia incorpora a proposta histórica RNF-novo e aguarda validação e definição técnica. No produto, o acesso exclusivo pela API foi verificado: a identidade vem da sessão, nunca de um id enviado pelo app, e os e2e marcados com RNF03 (ciclo, check-in, sobrecarga, tarefas, recomendação, reajuste, adiamento, conclusão, acolhimento, notificações, PIN, exclusão de conta e outros) usam duas contas e conferem o acesso próprio e a negação para a outra conta e sem sessão. Criptografia, armazenamento local e backups não foram verificados.',
       condicoes: [
         'Nos fluxos autenticados, validar a titularidade nas operações de leitura, criação, edição, exclusão e exportação. Cadastro da conta e solicitação de recuperação podem ocorrer sem sessão, mas não permitem acessar dados protegidos antes da comprovação de titularidade. Esconder controles não substitui autorização no serviço responsável.',
         'Proteger tarefas, recomendações, históricos, relatórios, preferências e fluxos de recuperação e exclusão, conforme as histórias ligadas.',
@@ -1894,7 +1896,7 @@ const DADOS = {
       descricao: 'A recomendação do dia deve ser exibida em até 3 segundos após o acesso.',
       classificacao: 'Desempenho',
       criterio: 'Cada uma das 5 medições por cenário e ambiente deve ser menor ou igual a 3 s; qualquer ultrapassagem reprova o ensaio.',
-      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida.',
+      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida. Enquanto o tempo não for medido, a HU13 aparecem como "Verificada, sem medir" e não têm aceite integral, porque o tempo é condição obrigatória de aceite. A medição precisa ser feita em Android físico, com o APK de teste, antes desse aceite; a data depende da escolha da ferramenta e é decisão pendente da equipe.',
       condicoes: [
         'Início: acionamento do acesso à recomendação. Fim: lista completa exibida e utilizável. Incluir comunicação, processamento e apresentação do resultado, sem incluir o tempo de preenchimento pela usuária.',
         'A média serve apenas para diagnóstico e não compensa uma execução acima do limite. Falha de operação ou ausência de resultado não conta como aprovação.'
@@ -1910,7 +1912,7 @@ const DADOS = {
       descricao: 'O reajuste da recomendação deve aparecer em até 2 segundos após o registro de disposição.',
       classificacao: 'Desempenho',
       criterio: 'Cada uma das 5 medições por cenário e ambiente deve ser menor ou igual a 2 s; qualquer ultrapassagem reprova o ensaio.',
-      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida.',
+      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida. Enquanto o tempo não for medido, a HU15 e a HU02 aparecem como "Verificada, sem medir" e não têm aceite integral, porque o tempo é condição obrigatória de aceite. A medição precisa ser feita em Android físico, com o APK de teste, antes desse aceite; a data depende da escolha da ferramenta e é decisão pendente da equipe.',
       condicoes: [
         'Início: acionamento de salvar a disposição ou sinalizar sobrecarga, em ensaios separados. Fim: lista reajustada exibida e utilizável. Incluir comunicação, processamento e apresentação do resultado, sem incluir o tempo de preenchimento pela usuária.',
         'A média serve apenas para diagnóstico e não compensa uma execução acima do limite. Falha de operação ou ausência de resultado não conta como aprovação.'
@@ -1926,7 +1928,7 @@ const DADOS = {
       descricao: 'A confirmação do registro de sintomas e disposição e da sinalização de sobrecarga deve aparecer em até 2 segundos.',
       classificacao: 'Desempenho',
       criterio: 'Cada uma das 5 medições por cenário e ambiente deve ser menor ou igual a 2 s; qualquer ultrapassagem reprova o ensaio.',
-      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida.',
+      situacao: 'Verificação adiada: fora do DoD até a equipe escolher uma ferramenta de medição. O protocolo fica documentado para quando ela for escolhida. Enquanto o tempo não for medido, a HU04 e a HU02 aparecem como "Verificada, sem medir" e não têm aceite integral, porque o tempo é condição obrigatória de aceite. A medição precisa ser feita em Android físico, com o APK de teste, antes desse aceite; a data depende da escolha da ferramenta e é decisão pendente da equipe.',
       condicoes: [
         'Início: acionamento de salvar o registro ou sinalizar sobrecarga, em ensaios separados. Fim: confirmação visível da operação concluída, sem sucesso prematuro. Incluir comunicação, processamento e apresentação do resultado, sem incluir o tempo de preenchimento pela usuária.',
         'A média serve apenas para diagnóstico e não compensa uma execução acima do limite. Falha de operação ou ausência de resultado não conta como aprovação.'
@@ -1949,7 +1951,7 @@ const DADOS = {
       descricao: 'A interface deve funcionar nos dispositivos Android suportados pelo aplicativo, adaptando-se às telas e escalas de fonte definidas na matriz de suporte.',
       classificacao: 'Suportabilidade (compatibilidade)',
       criterio: 'Todos os fluxos devem funcionar nos aparelhos e versões Android da matriz de suporte, sem controles inacessíveis ou conteúdo cortado.',
-      situacao: 'Verificação adiada: o ensaio em aparelho Android físico fica fora do DoD por enquanto.',
+      situacao: 'Verificação adiada: o ensaio em aparelho Android físico fica fora do DoD por enquanto. A matriz de suporte está em docs/qualidade/matriz-de-suporte-android.md (issue #66): Android mínimo API 24, alvo API 36 e APK de teste gerado no GitHub Actions; a tabela de aparelhos ainda não foi preenchida. Ambientes usados até agora: Expo Web no navegador (HU27, HU33 e HU35, sem emulador na máquina), o emulador do Android Studio na validação com a cliente em 25/11/2026 e o Expo Go num celular Android nos ensaios das notificações (HU03, HU14 e HU29), em 30/11/2026. Eles mostram que os fluxos rodam e ajudam a diagnosticar, mas, pela própria matriz, não aprovam compatibilidade: falta o ensaio com o APK nos aparelhos da matriz, nas escalas de fonte normal e ampliada.',
       condicoes: [
         'A plataforma desta entrega é o aplicativo React Native para Android. Não exigir compatibilidade com navegador, computador ou iOS.',
         'A matriz de suporte deve identificar versões Android, aparelhos, resolução, densidade e escalas de fonte normal e ampliada. Extrair o mínimo Android da configuração real do aplicativo, sem presumir uma versão.',
