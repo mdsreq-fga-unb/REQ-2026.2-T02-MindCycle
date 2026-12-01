@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { textos } from '@/textos';
+import { cores } from '@/ui/tema';
 
 import { CalendarioDoCiclo } from './calendario-do-ciclo';
 
@@ -73,5 +74,20 @@ describe('CalendarioDoCiclo (HU10)', () => {
 
     // 15/11 e 16/11 são dias 1 e 2: menstrual.
     expect(screen.getAllByText(t.inicial.menstrual).length).toBeGreaterThanOrEqual(2);
+  });
+
+  // RNF11: hoje o fundo é a cor cheia da fase, e inkSoft sobre ela não passa no AA.
+  it('no dia de hoje, a inicial da fase usa a tinta escura', async () => {
+    await render(<CalendarioDoCiclo inicios={inicios} perfil={regular} hoje={HOJE} />);
+
+    const diaDeHoje = screen.getByLabelText(
+      t.rotuloDia({ data: '2026-11-16', fase: 'menstrual', inicio: false, hoje: true }),
+    );
+    const outroDia = screen.getByLabelText(
+      t.rotuloDia({ data: '2026-11-15', fase: 'menstrual', inicio: true, hoje: false }),
+    );
+
+    expect(within(diaDeHoje).getByText(t.inicial.menstrual)).toHaveStyle({ color: cores.ink });
+    expect(within(outroDia).getByText(t.inicial.menstrual)).toHaveStyle({ color: cores.inkSoft });
   });
 });
