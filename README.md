@@ -145,7 +145,7 @@ coletiva. Regra documentada não significa regra validada nem história pronta.
 
 | O que | Onde |
 |---|---|
-| **Registro das Iterações 5 e 6** | `registro` de cada iteração em `fases`, em `assets/js/dados.js`. Faltam compromissos, responsáveis, resultados e impedimentos. |
+| **Registro da Iteração 5** | `registro` da iteração em `fases`, em `assets/js/dados.js`. As Iterações 6, 7 e 8 já têm compromisso, responsáveis, resultado e pendências. Falta a decisão para o ciclo seguinte nas Iterações 7 e 8, que precisa vir do grupo. |
 | **Riscos sem investigação** | Página Entregas e cronograma: isolamento dos dados e arquitetura ainda não têm investigação técnica registrada. |
 | **Validação do MVP consolidado com a cliente** | Páginas MVP e Priorização. A reunião de 05/10/2026 com a Dra. Cláudia Araújo Bottino tratou requisitos individuais; o conjunto do MVP e as notas ainda em hipótese aguardam a reunião de acompanhamento. |
 | **Atribuições ainda incompletas** | Atribuir cada HU do MVP no Project: quem estiver atribuída à issue aparece na árvore e no detalhe da história. |
