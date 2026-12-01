@@ -1,4 +1,5 @@
 import { formatarDataBr, type RetrospectivaDTO } from '@mindcycle/shared';
+import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 
@@ -172,8 +173,16 @@ export async function exportarRetrospectiva(
   dados: RetrospectivaDTO,
 ): Promise<void> {
   const html = gerarHtml(ano, mes, dados);
-  const { uri } = await Print.printToFileAsync({ html });
-  await Sharing.shareAsync(uri, {
+  // O expo-print grava o PDF numa pasta que o resto do app não pode ler no Expo Go
+  // ("Missing 'READ' permission" no expo-sharing e no expo-file-system). Por isso o
+  // PDF volta em base64 e é gravado no cache do app, com um nome legível.
+  const { base64 } = await Print.printToFileAsync({ html, base64: true });
+  if (!base64) {
+    throw new Error('O PDF veio sem conteúdo.');
+  }
+  const pdf = new File(Paths.cache, `retrospectiva-${ano}-${String(mes).padStart(2, '0')}.pdf`);
+  await pdf.write(base64, { encoding: 'base64' });
+  await Sharing.shareAsync(pdf.uri, {
     mimeType: 'application/pdf',
     dialogTitle: t.exportar.titulo(ano, mes),
     UTI: 'com.adobe.pdf',
