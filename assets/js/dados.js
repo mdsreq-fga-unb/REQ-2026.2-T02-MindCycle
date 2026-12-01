@@ -11,7 +11,7 @@
 const DADOS = {
   // Iteração em andamento. Muda a cada duas semanas, junto com o cronograma
   // (cronograma, abaixo) e o estado das iterações (fases[].iteracoes).
-  iteracaoAtual: 6,
+  iteracaoAtual: 8,
 
   // Histórias que já atenderam ao DoR. Não edite: a lista é calculada no fim
   // deste arquivo a partir de aplicacaoDor. Essa prontidao e independente
@@ -180,7 +180,7 @@ const DADOS = {
         '1': { resultado: 'SIM', motivo: 'Na árvore, sob a CP3.' },
         '2': { resultado: 'SIM', motivo: 'No formato "Como usuária, quero … para …", com ator, ação e benefício.' },
         '3': { resultado: 'SIM', motivo: '2 critérios registrados, verificáveis. O PIN de pétalas tem 6 pétalas; a usuária escolhe entre ele e o numérico (PR #96).' },
-        '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade.' },
+        '4': { resultado: 'SIM', motivo: 'Telas PIN e Eu no protótipo de baixa fidelidade. O protótipo mostra o PIN sem o tipo; a escolha entre pétalas e numérico está no app (PR #96).' },
         '5': { resultado: 'SIM', motivo: 'Must have, esforço 1,0, na Priorização.' },
         '6': { resultado: 'SIM', motivo: 'RNF03 e RNF09 se aplicam ao PIN. O PIN de pétalas atende ao RNF09; o numérico é o outro tipo, à escolha da usuária.' }
       }
@@ -732,7 +732,7 @@ const DADOS = {
         ] }
       },
       HU11: {
-        bloqueios: ['Conciliar o PIN numérico do escopo da v1, as seis pétalas do critério de aceite e a trava de sessão com quatro toques em seis pétalas descrita na arquitetura (PR #56).'],
+        bloqueios: ['Conciliado em 30/11/2026: a primeira versão tem a senha de pétalas (seis pétalas, quatro toques, como no critério de aceite e na arquitetura do PR #56) e o PIN numérico, à escolha da usuária, sem tipo padrão.'],
         tarefas: { T02: [
           'Construir o cadastro e a entrada do PIN conforme o modelo confirmado no refinamento.',
           'Integrar a conferência do PIN ao acesso protegido da conta.'
@@ -1209,7 +1209,7 @@ const DADOS = {
       nota: 'Proteção do dado sensível de saúde, com PIN de pétalas ou numérico, à escolha da usuária, na primeira versão.',
       esforco: { esforco: 1, complexidade: 1, lacuna: 1, consolidado: '1,0' },
       criterios: [
-        'A tela de PIN deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
+        'Ao definir o PIN, a usuária deve escolher entre a senha de pétalas e o PIN numérico, sem tipo marcado de início. Na senha de pétalas, a tela deve apresentar 6 pétalas selecionáveis, e o PIN deve ser formado pela sequência de 4 toques (RNF09).',
         'Uma requisição aos dados da usuária feita com a sessão de outra conta deve retornar acesso negado (RNF03).'
       ]
     },
@@ -2129,6 +2129,11 @@ const DADOS = {
         alteracao: 'Regra 3 e critério ajustados: com ciclo regular, o calendário marca a provável data da próxima menstruação. A pendência sobre prever o próximo ciclo foi resolvida.',
         motivo: 'Decisão da cliente na validação do MVP.',
         video: { id: 'sPiu1lH9LpY', tempo: 2123 }
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'As páginas MVP e Priorização passam a contar a HU10: o MVP vigente tem 23 das 36 histórias.',
+        motivo: 'Issue #148: a inclusão de 16/11/2026 não tinha chegado às explicações derivadas, que ainda diziam 22. O número de outubro segue no registro da Iteração 4, como histórico.'
       }
     ],
     HU05: [
@@ -2226,6 +2231,11 @@ const DADOS = {
         correcao: true,
         alteracao: 'Papel no MVP e glossário corrigidos: a primeira versão tem os dois tipos de PIN, pétalas e numérico, à escolha da usuária.',
         motivo: 'O PR #96 implementou os dois tipos, e a senha de pétalas foi mostrada e aprovada pela cliente em 25/11/2026; os textos ainda diziam só PIN numérico.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'A senha de pétalas volta ao MVP, ao lado do PIN numérico, e a usuária escolhe o tipo ao definir o PIN, sem tipo padrão. O critério 1 passa a pedir essa escolha, e o bloqueio do backlog fica conciliado.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): a redução de escopo para o PIN numérico não chegou a valer, porque o PR #96 entregou os dois tipos.'
       }
     ],
     HU13: [
@@ -2491,6 +2501,11 @@ const DADOS = {
         data: 'Sem data no site',
         alteracao: 'Classificação no MVP: evolutivo.',
         motivo: 'A primeira versão usa PIN numérico; as pétalas ficam para depois.'
+      },
+      {
+        data: '30/11/2026',
+        alteracao: 'Classificação no MVP: atendido na primeira versão. A senha de pétalas é um dos dois tipos de PIN, à escolha da usuária.',
+        motivo: 'Decisão da equipe em 30/11/2026, na revisão do PR #172 (issue #148): o PR #96 entregou as pétalas e o PIN numérico, e a cliente aprovou a senha de pétalas em 25/11/2026.'
       }
     ],
     HU33: [
@@ -2882,8 +2897,8 @@ const DADOS = {
   // das evidências são relativos à raiz do site; vídeos, endereços completos.
   // iteracoes[].numero liga a iteração às histórias (historias[].iteracao) e a
   // iteracaoAtual; o nome é só o que aparece na página.
-  // iteracoes[].registro: compromisso, responsaveis, resultado, pendencias e
-  // decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
+  // iteracoes[].registro: compromisso, responsaveis, resultado, dificuldades,
+  // pendencias e decisaoProxima. Campo sem fonte fica de fora e aparece como sem registro.
   fases: [
     {
       nome: 'Concepção',
@@ -3119,9 +3134,26 @@ const DADOS = {
           nome: 'Iteração 6',
           numero: 6,
           periodo: '03/11 a 16/11/2026',
-          estado: 'Executada',
+          estado: 'Encerrada com pendências',
           objetivo: 'Entregar o primeiro incremento.',
-          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 14 e 16/11, e também a HU10, que ainda vai entrar no MVP (PR #122). Cada evidência é o PR mergeado da história.',
+          registro: {
+            compromisso: 'Implementar as histórias do MVP, cada uma num PR revisado, com testes e CI verde, e publicar a API e o APK de teste.',
+            responsaveis: 'Esqueleto, hospedagem e conta: Tiago (HU25, HU36, HU26, HU11, HU06, HU07, HU17, HU04). Tarefas e termos: Arthur (HU18, HU12, HU16, HU19, HU20). Planejamento do dia e sobrecarga: Ana Luisa (HU13, HU15, HU02). Acolhimento: Luana (HU21) e Gustavo (HU22). Ciclo: Pedro Ian (HU28, HU05, HU10, HU01, HU09).',
+            resultado: 'As 23 histórias do MVP foram integradas na main entre 13 e 16/11/2026, com a API publicada no Render e o APK gerado pelo CI. Pelo DoD, 20 de 23 estão verificadas: a HU05 e a HU36 têm o critério 1 reprovado e a HU10 não tem registro. Nenhuma foi validada com a cliente.',
+            dificuldades: [
+              'O e2e do contrato do refresh token falhava de forma intermitente (PR #99).',
+              'O CI ficou vermelho no PR #100 (HU04) por tempo limite dos testes e2e, corrigido no PR #101.',
+              'O setup do e2e não rodava no Windows (PR #105).',
+              'O modelo das fases da HU05 foi implementado antes da validação da cliente, por decisão do grupo (PR #122).'
+            ],
+            pendencias: [
+              'A avaliação externa de todas as histórias ficou pendente: a situação de cada uma está na página DoR e DoD.',
+              'O modelo das fases (HU05), os sintomas comuns (HU01) e os conteúdos (HU09) aguardam a revisão da Dra. Cláudia. O PR #120 mostra a diferença: revisão, correções e checks concluídos, conteúdo ainda não validado.',
+              '12 PRs de história foram aprovados pelo WhatsApp, sem aprovação registrada no GitHub; o DoD registra que essa comprovação ainda vai ser feita.'
+            ],
+            decisaoProxima: 'Na mudança de 16/11/2026, a primeira semana da antiga Iteração 7 passou para a Construção, para manter o segundo incremento.'
+          },
+          nota: 'Todas as HUs do MVP foram implementadas nesta iteração, entre 13 e 16/11, inclusive a HU10, que entrou no MVP em 16/11 (PR #122). Cada evidência é o PR mergeado da história.',
           evidencias: [
             { tipo: 'PR #57', titulo: 'HU25: criar conta', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/57' },
             { tipo: 'PR #94', titulo: 'HU06 e HU07: registrar início da menstruação e informar características do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/94' },
@@ -3144,8 +3176,7 @@ const DADOS = {
             { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
             { tipo: 'PR #119', titulo: 'HU01: consultar sintomas comuns da fase', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/119' },
             { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
-          ],
-          atual: true
+          ]
         },
         {
           nome: 'Iteração 7',
@@ -3153,14 +3184,20 @@ const DADOS = {
           periodo: '17/11 a 23/11/2026',
           estado: 'Encerrada com pendências',
           objetivo: 'Entregar o segundo incremento.',
-          nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
-          // As histórias planejadas aqui não foram concluídas no prazo e
-          // passaram para a Iteração 8, que as mostra como vindas desta.
-          historiasPara: 8,
           registro: {
-            resultado: 'As histórias planejadas não foram concluídas até 23/11/2026, o fim da iteração, e passaram para a Iteração 8.'
+            compromisso: 'Integrar o segundo incremento e apresentar a Unidade 3.',
+            responsaveis: 'Apresentação da Unidade 3: Tiago (PR #138). Lições aprendidas: Allan (PR #137). Cronograma e glossário: Ana Luisa (PR #139).',
+            resultado: 'A equipe apresentou a Unidade 3 em 17/11/2026 e atualizou a documentação do site. As 12 histórias planejadas para esta iteração já tinham sido integradas na Iteração 6, adiantadas; nenhuma história nova entrou na semana.',
+            pendencias: [
+              'O segundo incremento, com histórias de fora do MVP, ficou para a Iteração 8.'
+            ]
           },
-          evidencias: []
+          nota: 'Esta semana era a primeira metade da antiga Iteração 7, da Transição, que tinha duas semanas. Na mudança de 16/11/2026, ela passou para a Construção para manter o segundo incremento, porque a Iteração 5 ficou na Elaboração.',
+          evidencias: [
+            { tipo: 'PR #137', titulo: 'Lições aprendidas da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/137' },
+            { tipo: 'PR #138', titulo: 'Vídeo da apresentação da Unidade 3', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/138' },
+            { tipo: 'PR #139', titulo: 'Mudança das fases no cronograma e glossário', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/139' }
+          ]
         }
       ]
     },
@@ -3188,24 +3225,27 @@ const DADOS = {
           nome: 'Iteração 8',
           numero: 8,
           periodo: '24/11 a 30/11/2026',
-          estado: 'Em andamento',
-          objetivo: 'Concluir as histórias que vieram da Iteração 7, publicar o MVP, homologá-lo e fechar a entrega.',
-          nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026. Ela recebeu as histórias da Iteração 7, que não foram concluídas no prazo.',
+          estado: 'Iteração atual',
+          objetivo: 'Publicar o MVP, homologá-lo e fechar a entrega.',
           registro: {
-            resultado: 'As histórias que vieram da Iteração 7 foram concluídas nesta iteração.'
+            compromisso: 'Integrar o segundo incremento, homologar o MVP com a cliente e fechar a entrega.',
+            responsaveis: 'Relatório de sintomas, proposta do sistema e favoritas: Tiago (HU35, HU27, HU33). Notificações: Gustavo (HU29). Medicações e diagnósticos: Pedro Ian (HU30, HU34).',
+            resultado: 'O segundo incremento, com seis histórias de fora do MVP, foi integrado entre 29 e 30/11/2026, com os PRs aprovados e o CI verde, mas nenhuma das seis tem registro no DoD. O MVP segue publicado no Render desde 14/11/2026.',
+            pendencias: [
+              'A homologação do MVP com a cliente e com as usuárias representativas não foi registrada.',
+              'Os termos de uso ganharam as seções de medicações e diagnósticos, que aguardam a revisão da cliente.'
+            ]
           },
+          nota: 'Esta semana era a segunda metade da antiga Iteração 7, da Transição, dividida em duas na mudança de 16/11/2026.',
           evidencias: [
-            { tipo: 'PR #98', titulo: 'HU17: cadastrar tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/98' },
-            { tipo: 'PR #102', titulo: 'HU18: adiar tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/102' },
-            { tipo: 'PR #106', titulo: 'HU28: consultar funcionamento do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/106' },
-            { tipo: 'PR #107', titulo: 'HU21: sugerir atividades de acolhimento', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/107' },
-            { tipo: 'PR #110', titulo: 'HU13: recomendar tarefas do dia', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/110' },
-            { tipo: 'PR #114', titulo: 'HU15: reajustar recomendação do dia', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/114' },
-            { tipo: 'PR #115', titulo: 'HU20: concluir tarefa', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/115' },
-            { tipo: 'PR #116', titulo: 'HU22: receber mensagens de acolhimento', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/116' },
-            { tipo: 'PR #118', titulo: 'HU10: visualizar calendário do ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/118' },
-            { tipo: 'PR #120', titulo: 'HU09: recomendar conteúdos sobre o ciclo', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/120' }
-          ]
+            { tipo: 'PR #159', titulo: 'HU35: exportar relatório de sintomas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/159' },
+            { tipo: 'PR #160', titulo: 'HU27: conhecer a proposta do sistema', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/160' },
+            { tipo: 'PR #161', titulo: 'HU33: atividades de acolhimento favoritas', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/161' },
+            { tipo: 'PR #162', titulo: 'HU29: gerenciar notificações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/162' },
+            { tipo: 'PR #164', titulo: 'HU30: gerenciar medicações', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/164' },
+            { tipo: 'PR #165', titulo: 'HU34: registrar diagnósticos prévios', link: 'https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/165' }
+          ],
+          atual: true
         }
       ]
     }
@@ -3224,7 +3264,7 @@ const DADOS = {
     {
       risco: 'Senha de pétalas cara demais para o MVP',
       quando: 'Elaboração: estimativa técnica da equipe na priorização',
-      resultado: 'O gesto de pétalas encarecia a primeira versão',
+      resultado: 'O gesto de pétalas encarecia a primeira versão, mas o PR #96 entregou os dois tipos de PIN na Iteração 6',
       efeitoEm: 'HU11',
       aberto: false,
       historias: ['HU11'],
