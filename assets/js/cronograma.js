@@ -53,20 +53,22 @@
     const r = it.registro || {};
     // Só aparece o campo que tem registro.
     const linha = (rotulo, valor) => valor ? '<div class="dlr"><dt>' + rotulo + '</dt><dd>' + valor + '</dd></div>' : '';
-    // Histórias feitas: as HUs dos PRs de história da iteração (tipo "PR #…") e as planejadas para ela.
-    const ids = new Set(DADOS.historias.filter((h) => h.iteracao === it.numero).map((h) => h.id));
-    it.evidencias.filter((e) => /^PR #/.test(e.tipo)).forEach((e) => (e.titulo.match(/HU\d{2}/g) || []).forEach((id) => ids.add(id)));
-    // Histórias de iterações anteriores que passaram para esta (historiasPara) contam como desta.
-    DADOS.fases.flatMap((f) => f.iteracoes).filter((o) => o.historiasPara === it.numero)
-      .forEach((o) => DADOS.historias.filter((h) => h.iteracao === o.numero).forEach((h) => ids.add(h.id)));
-    const feitas = DADOS.historias.filter((h) => ids.has(h.id)).sort((a, b) => a.id.localeCompare(b.id));
-    // A iteração que passou as histórias adiante só as planejou.
-    const planejadas = it.estado === 'Prevista' || it.historiasPara;
+    // Planejadas: as HUs com a iteração no campo `iteracao`. Feitas: as HUs dos PRs de
+    // história integrados nela (evidências do tipo "PR #…"). As duas aparecem separadas
+    // porque a história planejada para uma iteração pode ter sido feita em outra.
+    const chips = (lista) => lista.length && '<div class="rfl">' + lista.map(chipHistoria).join('') + '</div>';
+    const ordenar = (lista) => lista.sort((a, b) => a.id.localeCompare(b.id));
+    const planejadas = ordenar(DADOS.historias.filter((h) => h.iteracao === it.numero));
+    const idsFeitas = new Set();
+    it.evidencias.filter((e) => /^PR #/.test(e.tipo)).forEach((e) => (e.titulo.match(/HU\d{2}/g) || []).forEach((id) => idsFeitas.add(id)));
+    const feitas = ordenar(DADOS.historias.filter((h) => idsFeitas.has(h.id)));
     const corpo =
       linha('Compromisso', r.compromisso && esc(r.compromisso)) +
-      linha(planejadas ? 'Histórias planejadas' : 'Histórias feitas', feitas.length && '<div class="rfl">' + feitas.map(chipHistoria).join('') + '</div>') +
+      linha('Histórias planejadas', chips(planejadas)) +
+      (it.estado === 'Prevista' ? '' : linha('Histórias feitas', chips(feitas))) +
       linha('Responsáveis', r.responsaveis && esc(r.responsaveis)) +
       linha('Resultado', r.resultado && esc(r.resultado)) +
+      linha('Dificuldades', r.dificuldades && r.dificuldades.length && r.dificuldades.map(esc).join('<br>')) +
       linha('Pendências', r.pendencias && r.pendencias.length && r.pendencias.map(esc).join('<br>')) +
       linha('Decisão para a próxima', r.decisaoProxima && esc(r.decisaoProxima));
     return corpo ? '<h3 style="margin-top: 18px">Planejado e realizado</h3><dl class="dl">' + corpo + '</dl>' : '';

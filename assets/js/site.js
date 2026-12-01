@@ -74,7 +74,9 @@ const MC = (() => {
     if (!c || c.status === 'Backlog') return '';
     const titulo = c.derivado ? 'Pelas HUs do MVP no quadro Kanban: ' + c.feitas + ' de ' + c.total + ' concluídas'
       : 'Status no quadro Kanban (issue #' + c.numero + ')';
-    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo) + '">' + esc(c.rotulo) + '</span>';
+    // O estado vem do retrato do quadro: a data e a ressalva vão junto, no título.
+    const retrato = ' · retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') + '; não equivale ao DoD';
+    return '<span class="qs qs-' + c.classe + '" title="' + esc(titulo + retrato) + '">' + esc(c.rotulo) + '</span>';
   }
 
   // ---------------------------------------------------------------------
@@ -308,7 +310,8 @@ const MC = (() => {
     const cartao = noQuadro(h.id);
     if (cartao && cartao.status !== 'Backlog') {
       tags.push('<a class="ptag qs-tag qs-' + cartao.classe + '" href="' + esc(cartao.url) + '" target="_blank" rel="noopener" ' +
-        'title="Estado da issue no quadro Kanban. Concluída quer dizer código integrado, não aceite.">Quadro: ' +
+        'title="' + esc('Estado da issue no quadro Kanban, retrato de ' + KANBAN.atualizadoEm.slice(0, 10).split('-').reverse().join('/') +
+        '. Concluída quer dizer código integrado, não aceite.') + '">Quadro: ' +
         esc(cartao.rotulo) + ' · #' + cartao.numero + '</a>');
     }
     // A verificação técnica e a validação com a cliente ficam ao lado do quadro,
@@ -518,12 +521,20 @@ const MC = (() => {
         (h.criterios.length
           ? '<ol class="ol">' + h.criterios.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ol>'
           : '<p class="ph" style="margin: 0">Sem critérios registrados no Story Map.</p>') +
+        (h.observacoes
+          ? '<h3 style="margin-top: 16px">Observações</h3><ul class="ol">' + h.observacoes.map((o) => '<li>' + esc(o) + '</li>').join('') + '</ul>' : '') +
         (h.regras
           ? '<h3 style="margin-top: 16px">Regras de negócio</h3>' +
             '<p class="note" style="margin: 0 0 8px">' + esc(h.regras.situacao) + '</p>' +
             (h.regras.origem ? '<p><a class="lnk" href="https://github.com/mdsreq-fga-unb/REQ-2026.2-T02-MindCycle/pull/' +
               esc(h.regras.origem) + '" target="_blank" rel="noopener">Origem: PR #' + esc(h.regras.origem) + '</a></p>' : '') +
             '<ol class="ol">' + h.regras.itens.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>' +
+            (h.regras.cenarios
+              ? '<h3 style="margin-top: 16px">Cenários de verificação</h3>' +
+                (h.regras.justificativa ? '<p class="note" style="margin: 0 0 8px">' + esc(h.regras.justificativa) + '</p>' : '') +
+                '<ol class="ol">' + h.regras.cenarios.map((c) =>
+                  '<li><b>' + esc(c.tipo) + ': ' + esc(c.nome) + '.</b> Dado ' + esc(c.dado) + ', quando ' + esc(c.quando) +
+                  ', então ' + esc(c.entao) + '.</li>').join('') + '</ol>' : '') +
             (h.regras.pendencias
               ? '<h3 style="margin-top: 16px">Decisões pendentes</h3><ul class="ol">' +
                 h.regras.pendencias.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '')
