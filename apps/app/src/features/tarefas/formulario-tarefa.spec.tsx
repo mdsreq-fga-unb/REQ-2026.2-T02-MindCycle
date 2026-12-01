@@ -9,7 +9,7 @@ import { FormularioTarefa } from './formulario-tarefa';
 
 jest.mock('expo-router', () => ({ router: { canGoBack: () => true, back: jest.fn() } }));
 jest.mock('@/api/endpoints', () => ({
-  api: { cadastrarTarefa: jest.fn(), editarTarefa: jest.fn() },
+  api: { cadastrarTarefa: jest.fn(), editarTarefa: jest.fn(), adiarTarefa: jest.fn() },
 }));
 
 const tarefa: Tarefa = {
@@ -110,5 +110,59 @@ describe('Escolha da data planejada no cadastro', () => {
       energia: 2,
       duracaoMinutos: null,
     });
+  });
+
+  it('oferece adiamento na edição e mantém os campos não salvos após confirmar', async () => {
+    jest.mocked(api.adiarTarefa).mockResolvedValue({ ...tarefa, dataPlanejada: '2026-11-19' });
+    jest
+      .mocked(api.editarTarefa)
+      .mockResolvedValue({ ...tarefa, titulo: 'Novo rascunho', dataPlanejada: '2026-11-19' });
+    await abrir(true);
+    await fireEvent.changeText(
+      screen.getByLabelText(textos.tarefas.nova.campoTitulo),
+      'Novo rascunho',
+    );
+    await fireEvent.changeText(screen.getByLabelText(textos.tarefas.nova.campoDuracao), '45');
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.abrir));
+    expect(screen.queryByText(textos.tarefas.detalhe.salvar)).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('radio', { name: textos.tarefas.adiamento.motivos.pausa }),
+    );
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.salvar));
+    await screen.findByText(textos.tarefas.adiamento.confirmado);
+    expect(screen.getByText('19/11/2026')).toBeTruthy();
+    expect(screen.getByLabelText(textos.tarefas.nova.campoTitulo).props.value).toBe(
+      'Novo rascunho',
+    );
+    expect(screen.getByLabelText(textos.tarefas.nova.campoDuracao).props.value).toBe('45');
+    expect(api.editarTarefa).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText(textos.tarefas.detalhe.salvar));
+    await waitFor(() =>
+      expect(api.editarTarefa).toHaveBeenCalledWith(tarefa.id, {
+        titulo: 'Novo rascunho',
+        prazo: tarefa.prazo,
+        prioridade: 2,
+        energia: 2,
+        duracaoMinutos: 45,
+      }),
+    );
+    expect(api.adiarTarefa).toHaveBeenCalledWith(tarefa.id, {
+      dataPlanejada: '2026-11-19',
+      motivo: 'pausa',
+    });
+  });
+
+  it('volta ao rascunho da edição ao cancelar o adiamento', async () => {
+    await abrir(true);
+    await fireEvent.changeText(
+      screen.getByLabelText(textos.tarefas.nova.campoTitulo),
+      'Rascunho preservado',
+    );
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.abrir));
+    await fireEvent.press(screen.getByText(textos.tarefas.adiamento.cancelar));
+    expect(screen.getByLabelText(textos.tarefas.nova.campoTitulo).props.value).toBe(
+      'Rascunho preservado',
+    );
+    expect(api.adiarTarefa).not.toHaveBeenCalled();
   });
 });

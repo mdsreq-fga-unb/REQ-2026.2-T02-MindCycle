@@ -150,6 +150,7 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     { dataPlanejada: '2026-11-17', motivo: '' },
     { dataPlanejada: '2026-11-17', motivo: 'texto livre' },
     { dataPlanejada: '2026-11-17', motivo: null },
+    { dataPlanejada: '2026-11-17', motivo: 'nao_detalhar' },
     { dataPlanejada: '2026-11-17', motivo: 'outro' },
     { dataPlanejada: '2026-11-17', motivo: 'outro', descricaoMotivo: '   ' },
     {
@@ -159,7 +160,7 @@ describe('Adiar tarefa pela API (HU18, RNF03)', () => {
     },
     {
       dataPlanejada: '2026-11-17',
-      motivo: 'nao_detalhar',
+      motivo: 'pausa',
       descricaoMotivo: 'rascunho',
     },
     { dataPlanejada: '2026-02-30', motivo: 'pausa' },

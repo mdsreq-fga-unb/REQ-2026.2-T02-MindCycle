@@ -38,7 +38,7 @@ Base integrada: `main` em `64bc067` (inclui HU04 e o timeout dos e2e).
 ## Integracao com HU15
 
 O adiamento manual usa `PATCH /tarefas/:id/adiamento`, com corpo
-`{ "dataPlanejada": "AAAA-MM-DD", "motivo": "nao_detalhar" }`.
+`{ "dataPlanejada": "AAAA-MM-DD", "motivo": "pausa" }`.
 A resposta tem o mesmo formato de `Tarefa`.
 O historico usa `MovimentacaoTarefa`, com datas anterior/nova, origem `usuaria`
 e motivo escolhido. Movimentos antigos e automaticos mantem `motivo: null`.
@@ -50,14 +50,16 @@ automatico nao sao implementadas pela HU18.
 ## Refinamento do adiamento em 01/12/2026
 
 - Motivo obrigatorio por escolha: pausa, imprevisto, mudanca de prioridades,
-  mais tempo, "Outro motivo" ou "Prefiro nao detalhar". Somente "Outro motivo"
+  mais tempo ou "Outro motivo". Somente "Outro motivo"
   pede texto, com ate 300 caracteres, sem guardar rascunhos de outra opcao.
 - "Planejado para" e o dia de execucao. "Data limite" e quando a tarefa
   precisa estar pronta. Adiar muda apenas o primeiro.
 - O formulario mostra o campo da nova data e uma linha da data limite
   preservada, sem repetir um resumo das datas. Se passar do limite, avisa e indica a edicao
   da tarefa para uma eventual mudanca do limite; nao muda essa data sozinha.
-- O mesmo formulario aparece na lista, no detalhe e no planejamento da Hoje.
+- O mesmo formulario aparece nos cartoes da lista, na edicao do cartao e no planejamento da Hoje.
+  Na edicao, "Adiar" fica ao lado da data planejada e preserva os outros campos
+  ainda nao salvos ao abrir, cancelar ou confirmar o adiamento.
 - O cadastro permite escolher "Planejado para" (hoje por padrao). A API
   preserva hoje para clientes sem o novo campo e recusa planejamento passado.
   A edicao comum nao altera o planejamento; esse caminho segue no adiamento.
@@ -79,6 +81,12 @@ Apos os ajustes de texto livre e data no cadastro: 221 testes de shared,
 111 unitarios da API, 403 do app e 142 e2e de tarefas, adiamento, manutencao,
 recomendacao, reajuste e exclusao de conta aprovados, sobre a mesma base.
 As demais suites e2e nao foram repetidas nesta segunda rodada.
+
+Apos retirar a opcao de nao detalhar e refinar a interface: 221 testes de
+shared, 427 testes do app, 111 unitarios da API e 31 e2e de adiamento aprovados.
+Tipos e lint passaram em todos os workspaces. O contrato recusa
+a opcao removida sem reescrever registros historicos. Os testes de edicao
+cobrem a preservacao do rascunho ao cancelar e ao confirmar o adiamento.
 
 ## Pendencias humanas do DoD
 

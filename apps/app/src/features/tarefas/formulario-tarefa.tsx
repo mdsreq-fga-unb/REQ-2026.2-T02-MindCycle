@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import {
   CodigoErro,
   DURACAO_MAXIMA_MINUTOS,
@@ -16,7 +17,9 @@ import {
 import { api } from '@/api/endpoints';
 import { mensagemDeErro } from '@/api/mensagem-de-erro';
 import { textos } from '@/textos';
-import { Aviso, Botao, Campo, SeletorNivel, Texto } from '@/ui/componentes';
+import { Aviso, Botao, Campo, Confirmacao, SeletorNivel, Texto } from '@/ui/componentes';
+import { espaco, papeis, tipos } from '@/ui/tema';
+import { FormularioAdiamento } from './formulario-adiamento';
 
 import { chaveTarefas } from './consulta';
 import { aplicarTarefa } from './cache';
@@ -41,6 +44,8 @@ export function FormularioTarefa({
   const [energia, setEnergia] = useState<Nivel | undefined>(tarefa?.energia);
   const [duracao, setDuracao] = useState(tarefa?.duracaoMinutos?.toString() ?? '');
   const [erroLocal, setErroLocal] = useState<string>();
+  const [adiando, setAdiando] = useState(false);
+  const [confirmacao, setConfirmacao] = useState<string>();
   const diaPlanejado = lerDataBr(planejada);
   const diaLimite = lerDataBr(prazo);
   const cadastro = useMutation({
@@ -53,7 +58,7 @@ export function FormularioTarefa({
         : api.cadastrarTarefa(dados),
     onSuccess: async (salva) => {
       await aplicarTarefa(queryClient, salva);
-      await queryClient.invalidateQueries({ queryKey: chaveTarefas });
+      void queryClient.invalidateQueries({ queryKey: chaveTarefas });
       if (aoConcluir) {
         aoConcluir(salva);
         return;
@@ -134,8 +139,27 @@ export function FormularioTarefa({
       cadastro.reset();
     };
 
+  if (adiando && tarefa) {
+    return (
+      <>
+        <Texto style={tipos.cartao}>{titulo}</Texto>
+        <FormularioAdiamento
+          tarefa={{ ...tarefa, dataPlanejada: diaPlanejado ?? tarefa.dataPlanejada }}
+          hoje={hoje}
+          aoCancelar={() => setAdiando(false)}
+          aoConcluir={(atualizada) => {
+            setPlanejada(formatarDataBr(atualizada.dataPlanejada));
+            setAdiando(false);
+            setConfirmacao(textos.tarefas.adiamento.confirmado);
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <>
+      <Confirmacao>{confirmacao}</Confirmacao>
       <Campo
         rotulo={textos.tarefas.nova.campoTitulo}
         value={titulo}
@@ -145,9 +169,25 @@ export function FormularioTarefa({
         autoCapitalize="sentences"
       />
       {tarefa ? (
-        <Texto suave>
-          {textos.tarefas.item.dataPlanejada(formatarDataBr(tarefa.dataPlanejada))}
-        </Texto>
+        <View style={styles.planejamento}>
+          <View style={styles.data}>
+            <Texto style={tipos.legenda}>{textos.tarefas.item.rotuloPlanejamento}</Texto>
+            <Texto style={tipos.corpo}>{planejada}</Texto>
+          </View>
+          {!tarefa.concluidaEm && (
+            <Botao
+              titulo={textos.tarefas.adiamento.abrir}
+              variante="secundario"
+              desabilitado={cadastro.isPending}
+              onPress={() => {
+                setErroLocal(undefined);
+                setConfirmacao(undefined);
+                cadastro.reset();
+                setAdiando(true);
+              }}
+            />
+          )}
+        </View>
       ) : (
         <Campo
           rotulo={textos.tarefas.nova.campoPlanejada}
@@ -213,3 +253,16 @@ export function FormularioTarefa({
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  planejamento: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: espaco.md,
+    paddingVertical: espaco.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: papeis.superficieSuave,
+  },
+  data: { flexGrow: 1, flexBasis: 140, gap: espaco.xs },
+});

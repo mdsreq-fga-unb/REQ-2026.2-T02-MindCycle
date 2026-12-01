@@ -41,7 +41,7 @@ describe('Contrato do adiamento (HU18)', () => {
       }).success,
     ).toBe(true);
   });
-  it.each([undefined, null, '', 'invalido', 1])(
+  it.each([undefined, null, '', 'invalido', 'nao_detalhar', 1])(
     'recusa motivo ausente ou inválido: %s',
     (motivo) => {
       expect(
@@ -78,7 +78,7 @@ describe('Contrato do adiamento (HU18)', () => {
     expect(
       adiamentoTarefaSchema.safeParse({
         dataPlanejada: '2028-02-29',
-        motivo: 'nao_detalhar',
+        motivo: 'pausa',
         descricaoMotivo: 'rascunho antigo',
       }).success,
     ).toBe(false);

@@ -56,6 +56,7 @@ describe('Adiamento com motivo e datas distintas', () => {
     expect(screen.queryByText('16/11/2026')).toBeNull();
     expect(screen.getByText(textos.tarefas.adiamento.limiteMantido('20/11/2026'))).toBeTruthy();
     expect(screen.getAllByRole('radio')).toHaveLength(motivosAdiamento.length);
+    expect(screen.queryByRole('radio', { name: 'Prefiro não detalhar' })).toBeNull();
   });
 
   it('pede uma opção sem enviar a alteração quando nenhum motivo foi escolhido', async () => {
@@ -92,7 +93,7 @@ describe('Adiamento com motivo e datas distintas', () => {
     },
   );
 
-  it('exige texto em Outro motivo e não envia rascunho ao trocar para Prefiro não detalhar', async () => {
+  it('exige texto em Outro motivo e não envia rascunho ao trocar para uma opção pronta', async () => {
     jest.mocked(api.adiarTarefa).mockResolvedValue({ ...tarefa, dataPlanejada: '2026-11-16' });
     await abrir();
     await fireEvent.press(
@@ -106,14 +107,14 @@ describe('Adiamento com motivo e datas distintas', () => {
       'Texto pessoal',
     );
     await fireEvent.press(
-      screen.getByRole('radio', { name: textos.tarefas.adiamento.motivos.nao_detalhar }),
+      screen.getByRole('radio', { name: textos.tarefas.adiamento.motivos.pausa }),
     );
     expect(screen.queryByLabelText(textos.tarefas.adiamento.campoMotivo)).toBeNull();
     await fireEvent.press(screen.getByText(textos.tarefas.adiamento.salvar));
     await waitFor(() =>
       expect(api.adiarTarefa).toHaveBeenCalledWith(tarefa.id, {
         dataPlanejada: '2026-11-16',
-        motivo: 'nao_detalhar',
+        motivo: 'pausa',
       }),
     );
   });
@@ -134,7 +135,7 @@ describe('Adiamento com motivo e datas distintas', () => {
       await abrir();
       await fireEvent.press(
         screen.getByRole('radio', {
-          name: textos.tarefas.adiamento.motivos.nao_detalhar,
+          name: textos.tarefas.adiamento.motivos.pausa,
         }),
       );
       await fireEvent.changeText(
@@ -196,7 +197,7 @@ describe('Adiamento com motivo e datas distintas', () => {
     const { aoConcluir } = await abrir();
     await fireEvent.press(
       screen.getByRole('radio', {
-        name: textos.tarefas.adiamento.motivos.nao_detalhar,
+        name: textos.tarefas.adiamento.motivos.pausa,
       }),
     );
     await fireEvent.press(screen.getByText(textos.tarefas.adiamento.salvar));
@@ -204,7 +205,7 @@ describe('Adiamento com motivo e datas distintas', () => {
     expect(aoConcluir).not.toHaveBeenCalled();
     expect(
       screen.getByRole('radio', {
-        name: textos.tarefas.adiamento.motivos.nao_detalhar,
+        name: textos.tarefas.adiamento.motivos.pausa,
       }).props.accessibilityState.checked,
     ).toBe(true);
     jest.mocked(api.adiarTarefa).mockResolvedValue({ ...tarefa, dataPlanejada: '2026-11-16' });

@@ -38,7 +38,6 @@ export const motivosAdiamento = [
   'prioridades',
   'mais_tempo',
   'outro',
-  'nao_detalhar',
 ] as const;
 export const motivoAdiamentoSchema = z.enum(motivosAdiamento);
 export type MotivoAdiamento = z.infer<typeof motivoAdiamentoSchema>;

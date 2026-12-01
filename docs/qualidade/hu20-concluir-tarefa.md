@@ -16,7 +16,7 @@ integrada depois, sem conflito. Este PR acrescenta apenas a conclusao de tarefas
   traz as concluidas da conta, da mais recente para a mais antiga.
 - Ambas as novas rotas exigem sessao. Concluir uma tarefa de outra conta e
   negado; a lista nao expoe registros de outra usuaria (RNF03).
-- O detalhe oferece `Concluir tarefa`; apos a resposta confirmada, mostra a
+- O cartao oferece `Concluir tarefa`; apos a resposta confirmada, mostra a
   data no fuso da usuaria. O app separa `Em aberto` e `Concluidas`.
 - Antes de enviar a conclusao, o app pede confirmacao. Cancelar nao envia a
   operacao. A reconsulta ocorre em segundo plano
@@ -46,7 +46,7 @@ no banco e no contrato compartilhado integrado pela #79.
   remocao desses dados ao excluir a conta.
 - Jest do app: amplia os testes de cache da #79 para movimentacao entre listas,
   repeticao, ordenacao, edicao de concluida e exclusao do historico.
-- Testes de tela verificam a data no fuso da usuaria, o detalhe da concluida,
+- Testes de tela verificam a data no fuso da usuaria, o cartao da concluida,
   a mensagem de lista vazia e a disponibilidade de adiamento apenas nas abertas.
 - Os testes de confirmacao verificam cancelamento sem envio e envio somente
   apos confirmar, sem bloquear os controles por uma reconsulta lenta.
@@ -87,9 +87,33 @@ npm exec -w @mindcycle/app -- expo export --platform android --max-workers 1 --o
   Nenhuma dependencia foi instalada. Comandos pesados foram executados um por
   vez, com um worker e limite de 512 MiB de heap por processo Node.
 
+## Retorno visual e tatil (01/12/2026)
+
+Apos a confirmacao da API, a lista mostra um check animado e uma mensagem
+curta. O retorno tatil e opcional: falha ou ausencia de suporte nao impedem a
+conclusao. Com movimento reduzido, o check aparece sem animacao. Abrir uma
+tarefa ja concluida nao dispara novamente o retorno de sucesso.
+
+`conclusao-tarefa.spec.tsx` cobre confirmacao, erro sem feedback, retorno no
+Android mesmo sem suporte tatil e abertura de uma tarefa previamente concluida.
+O efeito visual e a vibracao ainda precisam de conferencia no aparelho.
+
+Adiamento, conclusao, reabertura e exclusao ficam nos proprios cartoes.
+O toque no corpo do cartao inicia uma onda rosa a partir do ponto tocado e abre
+uma tela de edicao nas abertas ou de consulta nas concluidas. A consulta nao
+oferece campos editaveis, mesmo quando aberta diretamente pela rota. Com
+movimento reduzido, a navegacao e imediata,
+sem a onda. A caneta aparece apenas nas abertas; o check decorativo do titulo
+foi removido. Tarefas
+concluidas continuam identificadas pela aba e pela data de conclusao.
+Salvar ou cancelar retorna a lista. O X pede confirmacao antes de excluir,
+nas duas listas; reabrir tambem exige confirmacao.
+As mensagens de conclusao, reabertura e exclusao permanecem visiveis mesmo
+quando a acao retira o ultimo cartao da lista atual.
+
 ## Conferencia humana
 
-- [ ] Concluir uma tarefa e conferir a data no detalhe e em `Concluidas`.
+- [ ] Concluir uma tarefa e conferir a data no cartao em `Concluidas`.
 - [ ] Conferir que ela saiu de `Em aberto`, sem duplicar em `Concluidas`.
 - [ ] Fechar/reabrir o app e verificar a persistencia da conclusao.
 - [ ] Conferir a data perto da meia-noite no fuso do aparelho.
